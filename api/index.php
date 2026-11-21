@@ -19,6 +19,9 @@ require_once __DIR__ . '/../src/Services/GeminiLegalService.php';
 require_once __DIR__ . '/../src/Services/AuthService.php';
 require_once __DIR__ . '/../src/Services/B2BService.php';
 require_once __DIR__ . '/../src/Services/WhatsAppService.php';
+require_once __DIR__ . '/../src/Services/RateLimiter.php';
+
+use Services\RateLimiter;
 
 $pdo = Database::getInstance();
 $action = isset($_GET['action']) ? $_GET['action'] : '';
@@ -262,9 +265,16 @@ try {
             ]);
             break;
 
-        // Descarga / visualización segura de PDF oficial de documento (SOL-0257 / SN-110)
+        // Descarga / visualización segura de PDF oficial de documento (SOL-0257 / SN-110 / SOL-0339)
         case 'download_document_pdf':
         case 'download_pdf':
+            // Blindaje Rate Limiting (SOL-0339): máx 30 descargas por IP en 10 minutos
+            $rlPdf = RateLimiter::hit('download_pdf', null, 30, 600);
+            if (!$rlPdf['allowed']) {
+                header('Content-Type: application/json');
+                jsonResponse(false, null, 'Demasiadas solicitudes de descarga. Por favor espera ' . $rlPdf['retry_after'] . ' segundos antes de reintentar.', 429);
+            }
+
             $code = isset($_GET['code']) ? trim($_GET['code']) : '';
             if (empty($code)) {
                 header('Content-Type: application/json');
@@ -278,6 +288,42 @@ try {
             if (!$doc) {
                 header('Content-Type: application/json');
                 jsonResponse(false, null, 'Documento no encontrado', 404);
+            }
+
+            // [SOL-0339] Blindaje de Acceso por Token / Sesión (Anti-Enumeración & Ley 19.628)
+            // Si el documento NO está completamente finalizado ('COMPLETADO'), exigir que quien consulta
+            // proporcione el token de acceso de firmante o sea el usuario creador autenticado.
+            $isPubliclyAccessible = ($doc['estado'] === 'COMPLETADO');
+            if (!$isPubliclyAccessible) {
+                $providedToken = trim($_GET['token'] ?? '');
+                $isAuthorized = false;
+
+                // 1. Validar si el token coincide con algún firmante del documento
+                if (!empty($providedToken)) {
+                    $stmtTokenCheck = $pdo->prepare("SELECT id FROM document_signers WHERE document_id = ? AND token_acceso = ? LIMIT 1");
+                    $stmtTokenCheck->execute([$doc['id'], $providedToken]);
+                    if ($stmtTokenCheck->fetch()) {
+                        $isAuthorized = true;
+                    }
+                }
+
+                // 2. Validar si es el usuario dueño autenticado en sesión
+                if (!$isAuthorized) {
+                    $sessionUser = AuthService::getCurrentUser();
+                    if ($sessionUser && ((int)$sessionUser['id'] === (int)$doc['user_id'])) {
+                        $isAuthorized = true;
+                    }
+                }
+
+                // 3. Validar si es administrador autenticado
+                if (!$isAuthorized && !empty($_SESSION['admin_auth'])) {
+                    $isAuthorized = true;
+                }
+
+                if (!$isAuthorized) {
+                    header('Content-Type: application/json');
+                    jsonResponse(false, null, 'Acceso restringido. Este documento está en proceso de firma y requiere el enlace oficial con token de firmante o inicio de sesión.', 403);
+                }
             }
 
             // Si aún no tiene PDF generado o r2_key vacía, intentar generarlo en caliente
@@ -798,49 +844,81 @@ try {
         // MÓDULO DE AUTENTICACIÓN Y CLIENTES (PORTAL)
         // ==========================================
 
-        // 10. Login con Email y Contraseña
+        // 10. Login con Email y Contraseña (SOL-0339: Rate Limiting)
         case 'auth_login':
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
                 jsonResponse(false, null, 'Método no permitido', 405);
             }
+
+            // Rate Limit por IP (máx 10 intentos en 15 minutos)
+            $rlLogin = RateLimiter::hit('login_ip', null, 10, 900);
+            if (!$rlLogin['allowed']) {
+                jsonResponse(false, null, 'Demasiados intentos fallidos de inicio de sesión. Por seguridad, tu acceso está pausado por ' . ceil($rlLogin['retry_after'] / 60) . ' minutos.', 429);
+            }
+
             $input = json_decode(file_get_contents('php://input'), true);
-            $email = $input['email'] ?? '';
+            $email = trim($input['email'] ?? '');
             $password = $input['password'] ?? '';
             $remember = !empty($input['remember']);
 
+            // Rate Limit por cuenta de email (máx 5 intentos en 15 minutos)
+            if (!empty($email)) {
+                $rlEmail = RateLimiter::hit('login_account', strtolower($email), 5, 900);
+                if (!$rlEmail['allowed']) {
+                    jsonResponse(false, null, 'Demasiados intentos sobre esta cuenta. Por favor espera ' . ceil($rlEmail['retry_after'] / 60) . ' minutos.', 429);
+                }
+            }
+
             try {
                 $sessionData = AuthService::loginWithPassword($email, $password, $remember);
+                RateLimiter::clear('login_account', strtolower($email));
                 jsonResponse(true, $sessionData);
             } catch (Exception $e) {
                 jsonResponse(false, null, $e->getMessage(), 401);
             }
             break;
 
-        // 10b. Verificación de Código 2FA WhatsApp OTP (SOL-0123)
+        // 10b. Verificación de Código 2FA WhatsApp OTP (SOL-0123 / SOL-0339)
         case 'auth_verify_otp':
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
                 jsonResponse(false, null, 'Método no permitido', 405);
             }
+
             $input = json_decode(file_get_contents('php://input'), true);
-            $email = $input['email'] ?? '';
-            $otp = $input['otp_code'] ?? '';
+            $email = trim($input['email'] ?? '');
+            $otp = trim($input['otp_code'] ?? '');
+
+            // Rate Limit de verificación OTP (máx 5 intentos de validación por correo en 5 minutos)
+            $rlOtp = RateLimiter::hit('verify_otp', strtolower($email), 5, 300);
+            if (!$rlOtp['allowed']) {
+                jsonResponse(false, null, 'Has superado el límite de intentos para este código OTP. Por favor solicita un nuevo código.', 429);
+            }
 
             try {
                 $sessionData = AuthService::verifyOtp($email, $otp);
+                RateLimiter::clear('verify_otp', strtolower($email));
+                RateLimiter::clear('login_ip');
                 jsonResponse(true, $sessionData);
             } catch (Exception $e) {
                 jsonResponse(false, null, $e->getMessage(), 400);
             }
             break;
 
-        // 10c. Reenvío de Código 2FA OTP (WhatsApp / Email - SOL-0127)
+        // 10c. Reenvío de Código 2FA OTP (WhatsApp / Email - SOL-0127 / SOL-0339)
         case 'auth_resend_otp':
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
                 jsonResponse(false, null, 'Método no permitido', 405);
             }
+
             $input = json_decode(file_get_contents('php://input'), true);
-            $email = $input['email'] ?? '';
+            $email = trim($input['email'] ?? '');
             $channel = $input['channel'] ?? null;
+
+            // Rate Limit de reenvío de OTP (máx 3 reenvíos cada 10 minutos para prevenir spam/abuso)
+            $rlResend = RateLimiter::hit('resend_otp', strtolower($email), 3, 600);
+            if (!$rlResend['allowed']) {
+                jsonResponse(false, null, 'Has solicitado demasiados reenvíos. Por favor espera ' . ceil($rlResend['retry_after'] / 60) . ' minutos antes de pedir otro código.', 429);
+            }
 
             try {
                 $resData = AuthService::resendOtp($email, $channel);

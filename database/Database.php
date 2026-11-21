@@ -38,6 +38,17 @@ class Database {
 
     public function migrateSchema() {
         try {
+            // SOL-0339: Tabla de Rate Limiting para blindaje contra fuerza bruta y DoS
+            $this->pdo->exec("
+                CREATE TABLE IF NOT EXISTS rate_limits (
+                    key TEXT PRIMARY KEY,
+                    hits INTEGER NOT NULL DEFAULT 1,
+                    last_hit INTEGER NOT NULL,
+                    reset_time INTEGER NOT NULL
+                );
+                CREATE INDEX IF NOT EXISTS idx_rate_limits_reset ON rate_limits (reset_time);
+            ");
+
             // Verificar columnas necesarias en tabla users
             $userColsStmt = $this->pdo->query("PRAGMA table_info(users);");
             $userCols = $userColsStmt->fetchAll(PDO::FETCH_COLUMN, 1);

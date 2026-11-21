@@ -15,6 +15,9 @@ $errorLogin = '';
 $infoLogin = '';
 $is2faStep = isset($_SESSION['admin_2fa_pending']) && $_SESSION['admin_2fa_pending'] === true;
 
+require_once __DIR__ . '/src/Services/RateLimiter.php';
+use Services\RateLimiter;
+
 // Acción: Cancelar 2FA
 if (isset($_GET['cancel_2fa'])) {
     unset($_SESSION['admin_2fa_pending'], $_SESSION['admin_2fa_user'], $_SESSION['admin_2fa_phone']);
@@ -24,95 +27,113 @@ if (isset($_GET['cancel_2fa'])) {
 
 // Acción: Reenviar Código 2FA
 if (isset($_GET['resend_2fa']) && !empty($_SESSION['admin_2fa_pending'])) {
-    $adminPhone = $_SESSION['admin_2fa_phone'] ?? '+56930640431';
-    $otp = str_pad((string)random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
-    $otpHash = password_hash($otp, PASSWORD_BCRYPT);
+    $rlAdminResend = RateLimiter::hit('admin_resend_2fa', 'admin_global', 3, 600);
+    if (!$rlAdminResend['allowed']) {
+        $errorLogin = 'Demasiadas solicitudes de reenvío. Por favor espera ' . ceil($rlAdminResend['retry_after'] / 60) . ' minutos.';
+    } else {
+        $adminPhone = $_SESSION['admin_2fa_phone'] ?? '+56930640431';
+        $otp = str_pad((string)random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+        $otpHash = password_hash($otp, PASSWORD_BCRYPT);
 
-    $pdoLocal = Database::getInstance();
-    $pdoLocal->query("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('admin_otp_code', '{$otpHash}')");
-    $expTime = date('Y-m-d H:i:s', time() + 300);
-    $pdoLocal->query("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('admin_otp_expires_at', '{$expTime}')");
+        $pdoLocal = Database::getInstance();
+        $pdoLocal->query("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('admin_otp_code', '{$otpHash}')");
+        $expTime = date('Y-m-d H:i:s', time() + 300);
+        $pdoLocal->query("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('admin_otp_expires_at', '{$expTime}')");
 
-    try {
-        require_once __DIR__ . '/src/Services/WhatsAppService.php';
-        $wa = new WhatsAppService();
-        $msg = "🛡️ *SinNotario.cl Admin (2FA)*\n\nTu nuevo código de verificación es: *{$otp}*\n\nVálido por 5 minutos.";
-        $wa->sendTextMessage($adminPhone, $msg, 'keystone-general', null, 'Administrador', 'ADMIN_2FA_OTP');
-        $infoLogin = "Nuevo código de 6 dígitos enviado a tu WhatsApp.";
-    } catch (\Throwable $eWa) {
-        $errorLogin = "No se pudo despachar el WhatsApp: " . $eWa->getMessage();
+        try {
+            require_once __DIR__ . '/src/Services/WhatsAppService.php';
+            $wa = new WhatsAppService();
+            $msg = "🛡️ *SinNotario.cl Admin (2FA)*\n\nTu nuevo código de verificación es: *{$otp}*\n\nVálido por 5 minutos.";
+            $wa->sendTextMessage($adminPhone, $msg, 'keystone-general', null, 'Administrador', 'ADMIN_2FA_OTP');
+            $infoLogin = "Nuevo código de 6 dígitos enviado a tu WhatsApp.";
+        } catch (\Throwable $eWa) {
+            $errorLogin = "No se pudo despachar el WhatsApp: " . $eWa->getMessage();
+        }
     }
 }
 
 // Paso 1: Validación de Credenciales Maestras
 if (isset($_POST['login_admin'])) {
-    $user = trim($_POST['admin_user'] ?? '');
-    $pass = $_POST['admin_pass'] ?? '';
-
-    if ($user === 'rodrigo' && $pass === 'Keystone2026#SinNotario') {
-        $pdoLocal = Database::getInstance();
-        $stmtPh = $pdoLocal->query("SELECT value FROM system_settings WHERE key = 'admin_whatsapp_phone'");
-        $adminPhone = $stmtPh ? $stmtPh->fetchColumn() : '+56930640431';
-        if (empty($adminPhone)) $adminPhone = '+56930640431';
-
-        // Generar OTP de 6 dígitos
-        $otp = str_pad((string)random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
-        $otpHash = password_hash($otp, PASSWORD_BCRYPT);
-        $expTime = date('Y-m-d H:i:s', time() + 300);
-
-        $pdoLocal->query("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('admin_otp_code', '{$otpHash}')");
-        $pdoLocal->query("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('admin_otp_expires_at', '{$expTime}')");
-
-        // Despachar vía WhatsApp Evolution API (keystone-general)
-        try {
-            require_once __DIR__ . '/src/Services/WhatsAppService.php';
-            $wa = new WhatsAppService();
-            $msg = "🛡️ *SinNotario.cl Admin (2FA)*\n\nHola Rodrigo,\nTu código de verificación para ingresar a la Consola Administrativa es:\n\n👉 *{$otp}*\n\nEste código expira en 5 minutos.";
-            $wa->sendTextMessage($adminPhone, $msg, 'keystone-general', null, 'Rodrigo Díaz', 'ADMIN_2FA_OTP');
-        } catch (\Throwable $eWa) {
-            error_log("Error WhatsApp Admin 2FA: " . $eWa->getMessage());
-        }
-
-        $_SESSION['admin_2fa_pending'] = true;
-        $_SESSION['admin_2fa_user'] = $user;
-        $_SESSION['admin_2fa_phone'] = $adminPhone;
-
-        header('Location: admin.php');
-        exit;
+    // Rate Limiting Admin Login (máx 5 intentos en 15 minutos)
+    $rlAdmin = RateLimiter::hit('admin_login', null, 5, 900);
+    if (!$rlAdmin['allowed']) {
+        $errorLogin = 'Demasiados intentos de acceso administrativo. Bloqueado temporalmente por ' . ceil($rlAdmin['retry_after'] / 60) . ' minutos.';
     } else {
-        $errorLogin = 'Credenciales administrativas inválidas';
+        $user = trim($_POST['admin_user'] ?? '');
+        $pass = $_POST['admin_pass'] ?? '';
+
+        if ($user === 'rodrigo' && $pass === 'Keystone2026#SinNotario') {
+            $pdoLocal = Database::getInstance();
+            $stmtPh = $pdoLocal->query("SELECT value FROM system_settings WHERE key = 'admin_whatsapp_phone'");
+            $adminPhone = $stmtPh ? $stmtPh->fetchColumn() : '+56930640431';
+            if (empty($adminPhone)) $adminPhone = '+56930640431';
+
+            // Generar OTP de 6 dígitos
+            $otp = str_pad((string)random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+            $otpHash = password_hash($otp, PASSWORD_BCRYPT);
+            $expTime = date('Y-m-d H:i:s', time() + 300);
+
+            $pdoLocal->query("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('admin_otp_code', '{$otpHash}')");
+            $pdoLocal->query("INSERT OR REPLACE INTO system_settings (key, value) VALUES ('admin_otp_expires_at', '{$expTime}')");
+
+            // Despachar vía WhatsApp Evolution API (keystone-general)
+            try {
+                require_once __DIR__ . '/src/Services/WhatsAppService.php';
+                $wa = new WhatsAppService();
+                $msg = "🛡️ *SinNotario.cl Admin (2FA)*\n\nHola Rodrigo,\nTu código de verificación para ingresar a la Consola Administrativa es:\n\n👉 *{$otp}*\n\nEste código expira en 5 minutos.";
+                $wa->sendTextMessage($adminPhone, $msg, 'keystone-general', null, 'Rodrigo Díaz', 'ADMIN_2FA_OTP');
+            } catch (\Throwable $eWa) {
+                error_log("Error WhatsApp Admin 2FA: " . $eWa->getMessage());
+            }
+
+            $_SESSION['admin_2fa_pending'] = true;
+            $_SESSION['admin_2fa_user'] = $user;
+            $_SESSION['admin_2fa_phone'] = $adminPhone;
+
+            header('Location: admin.php');
+            exit;
+        } else {
+            $errorLogin = 'Credenciales administrativas inválidas';
+        }
     }
 }
 
 // Paso 2: Verificación de Código OTP 2FA
 if (isset($_POST['verify_admin_2fa'])) {
-    $enteredOtp = trim($_POST['otp_code'] ?? '');
-    if (empty($_SESSION['admin_2fa_pending'])) {
-        $errorLogin = 'Sesión de validación expirada. Inicie nuevamente.';
-        $is2faStep = false;
-    } elseif (empty($enteredOtp)) {
-        $errorLogin = 'Debe ingresar el código de 6 dígitos.';
+    $rlAdminOtp = RateLimiter::hit('admin_verify_otp', 'admin_global', 5, 300);
+    if (!$rlAdminOtp['allowed']) {
+        $errorLogin = 'Demasiados intentos fallidos con el código OTP. Solicita un nuevo reenvío.';
     } else {
-        $pdoLocal = Database::getInstance();
-        $stmtCode = $pdoLocal->query("SELECT value FROM system_settings WHERE key = 'admin_otp_code'");
-        $storedHash = $stmtCode ? $stmtCode->fetchColumn() : null;
-
-        $stmtExp = $pdoLocal->query("SELECT value FROM system_settings WHERE key = 'admin_otp_expires_at'");
-        $storedExp = $stmtExp ? $stmtExp->fetchColumn() : null;
-
-        if (!$storedHash || !$storedExp) {
-            $errorLogin = 'Código de verificación no encontrado o expirado.';
-        } elseif (strtotime($storedExp) < time()) {
-            $errorLogin = 'El código ha expirado. Solicita un nuevo reenvío.';
-        } elseif (!password_verify($enteredOtp, $storedHash)) {
-            $errorLogin = 'Código incorrecto. Verifica los 6 dígitos recibidos en tu WhatsApp.';
+        $enteredOtp = trim($_POST['otp_code'] ?? '');
+        if (empty($_SESSION['admin_2fa_pending'])) {
+            $errorLogin = 'Sesión de validación expirada. Inicie nuevamente.';
+            $is2faStep = false;
+        } elseif (empty($enteredOtp)) {
+            $errorLogin = 'Debe ingresar el código de 6 dígitos.';
         } else {
-            // OTP Válido: Limpiar códigos y activar sesión administrativa
-            $pdoLocal->query("DELETE FROM system_settings WHERE key IN ('admin_otp_code', 'admin_otp_expires_at')");
-            unset($_SESSION['admin_2fa_pending'], $_SESSION['admin_2fa_user'], $_SESSION['admin_2fa_phone']);
-            $_SESSION['admin_auth'] = true;
-            header('Location: admin.php');
-            exit;
+            $pdoLocal = Database::getInstance();
+            $stmtCode = $pdoLocal->query("SELECT value FROM system_settings WHERE key = 'admin_otp_code'");
+            $storedHash = $stmtCode ? $stmtCode->fetchColumn() : null;
+
+            $stmtExp = $pdoLocal->query("SELECT value FROM system_settings WHERE key = 'admin_otp_expires_at'");
+            $storedExp = $stmtExp ? $stmtExp->fetchColumn() : null;
+
+            if (!$storedHash || !$storedExp) {
+                $errorLogin = 'Código de verificación no encontrado o expirado.';
+            } elseif (strtotime($storedExp) < time()) {
+                $errorLogin = 'El código ha expirado. Solicita un nuevo reenvío.';
+            } elseif (!password_verify($enteredOtp, $storedHash)) {
+                $errorLogin = 'Código incorrecto. Verifica los 6 dígitos recibidos en tu WhatsApp.';
+            } else {
+                // OTP Válido: Limpiar códigos y activar sesión administrativa
+                $pdoLocal->query("DELETE FROM system_settings WHERE key IN ('admin_otp_code', 'admin_otp_expires_at')");
+                unset($_SESSION['admin_2fa_pending'], $_SESSION['admin_2fa_user'], $_SESSION['admin_2fa_phone']);
+                RateLimiter::clear('admin_login');
+                RateLimiter::clear('admin_verify_otp', 'admin_global');
+                $_SESSION['admin_auth'] = true;
+                header('Location: admin.php');
+                exit;
+            }
         }
     }
 }

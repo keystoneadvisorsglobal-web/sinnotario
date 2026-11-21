@@ -52,6 +52,7 @@ if ($externalRef || $orderIdParam || $collectionIdParam) {
 $pdo = Database::getInstance();
 $document = null;
 $signers = [];
+$signerToken = isset($_GET['token']) ? trim($_GET['token']) : '';
 
 if (!empty($code)) {
     $stmtDoc = $pdo->prepare("
@@ -454,11 +455,11 @@ if (!empty($code)) {
                         <span style="font-weight: 700; display: flex; align-items: center; gap: 8px;">
                             <i class="fas fa-file-pdf" style="color: var(--firm-gold);"></i> Documento PDF Oficial Resguardado en Bóveda R2
                         </span>
-                        <a href="api/index.php?action=download_document_pdf&code=<?= urlencode($document['codigo_verificacion']) ?>" target="_blank" style="color: #FFFFFF; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); padding: 4px 12px; border-radius: 6px; text-decoration: none; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                        <a href="api/index.php?action=download_document_pdf&code=<?= urlencode($document['codigo_verificacion']) ?><?= !empty($signerToken) ? '&token=' . urlencode($signerToken) : '' ?>" target="_blank" style="color: #FFFFFF; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); padding: 4px 12px; border-radius: 6px; text-decoration: none; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
                             <i class="fas fa-external-link-alt"></i> Abrir en Pestaña Nueva
                         </a>
                     </div>
-                    <iframe src="api/index.php?action=download_document_pdf&code=<?= urlencode($document['codigo_verificacion']) ?>#toolbar=0" style="width: 100%; height: 600px; border: none; display: block;" title="Visor Documento PDF"></iframe>
+                    <iframe src="api/index.php?action=download_document_pdf&code=<?= urlencode($document['codigo_verificacion']) ?><?= !empty($signerToken) ? '&token=' . urlencode($signerToken) : '' ?>#toolbar=0" style="width: 100%; height: 600px; border: none; display: block;" title="Visor Documento PDF"></iframe>
                 </div>
             </div>
 
