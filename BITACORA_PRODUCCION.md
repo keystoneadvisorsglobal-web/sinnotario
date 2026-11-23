@@ -2249,3 +2249,14 @@
   4) **Auto-salto Unipersonal en Redacción:** En declaraciones juradas de residencia e ingresos, el wizard omite automáticamente el paso de contraparte, reduciendo la experiencia a 3 pasos reales.
   5) **Verificación:** Quality Gates PHP Lint 0 errores, certificación funcional en QA (`https://qa.sinnotario.cl`) y smoke test integral HTTP/2 200 en las 8 rutas críticas de producción.
 - **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en Producción.
+
+### [2026-11-23 10:41] - Sin Notario (Producción)
+- **Ambiente Destino:** `https://sinnotario.cl` (PRODUCCIÓN Hostinger)
+- **Identificador:** `SOL-0341`
+- **Componentes Promovidos:** `login.php`, `src/Services/AuthService.php`, `empresas.php`, `mi-cuenta.php`, `index.php`, `subir-documento.php`, `redactar.php`
+- **Resultado de Ejecución:** Éxito absoluto. Segregación nativa de la experiencia y navegación entre clientes Persona Natural y Empresas (B2B):
+  1) **Redirección Inteligente Post-Login:** `AuthService` y `login.php` detectan el rol de la cuenta (`tipo_persona === 'JURIDICA'` o presencia de RUT/Razón Social de empresa). Al iniciar sesión o verificar 2FA OTP, el usuario empresa entra directamente a `empresas.php` (Suite B2B), suprimiendo el paso previo por la bóveda personal.
+  2) **Guardia B2B en Bóveda Personal:** Si una cuenta jurídica ingresa a `mi-cuenta.php`, se le redirige automáticamente a su suite corporativa (`empresas.php`), reservando la bóveda personal únicamente si se invoca explícitamente el parámetro `?personal_mode=1`.
+  3) **Navbar Contextualizado:** En `index.php`, `empresas.php`, `subir-documento.php` y `redactar.php`, los usuarios empresa visualizan el botón dorado destacado `🏢 Panel Empresa` apuntando a su consola de emisión masiva y bolsas de firmas. En `empresas.php` se incluye el botón de cierre de sesión corporativo directo.
+  4) **Verificación:** PHP Lint 0 errores en los 7 archivos modificados, certificación en QA (`https://qa.sinnotario.cl`) y smoke test exitoso HTTP/2 200 en producción.
+- **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en Producción.
