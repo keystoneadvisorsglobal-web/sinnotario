@@ -9,11 +9,7 @@ require_once __DIR__ . '/src/Services/AuthService.php';
 require_once __DIR__ . '/src/Services/B2BService.php';
 
 $currentUser = AuthService::getCurrentUser();
-if (!$currentUser) {
-    // Si no ha iniciado sesión, redirigir al portal de acceso institucional
-    header('Location: login.php?redirect=' . urlencode('empresas.php') . '&msg=b2b_auth_required');
-    exit;
-}
+$isGuest = empty($currentUser);
 
 $pdo = Database::getInstance();
 $stmtSets = $pdo->query("SELECT * FROM system_settings");
@@ -137,18 +133,50 @@ if ($externalRef || $orderIdParam) {
                 <li><a href="empresas.php" class="active">Suite Empresas B2B</a></li>
                 <li><a href="mi-cuenta.php">Mi Bóveda</a></li>
             </ul>
-            <div>
-                <a href="docs/manual-operativo-empresas.php" target="_blank" class="btn-cta" style="background:#F1F5F9; color:#0A1C33 !important; border:1px solid #CBD5E1; margin-right:8px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <a href="docs/manual-operativo-empresas.php" target="_blank" class="btn-cta" style="background:#F1F5F9; color:#0A1C33 !important; border:1px solid #CBD5E1;">
                     <i class="fas fa-file-pdf"></i> Instructivo PDF
                 </a>
                 <a href="https://wa.me/56984180479?text=Hola,%20solicito%20soporte%20corporativo%20B2B%20en%20SinNotario.cl" target="_blank" class="btn-cta btn-gold">
-                    <i class="fab fa-whatsapp"></i> Soporte Empresas
+                    <i class="fab fa-whatsapp"></i> Contactar Ejecutivo
                 </a>
+                <?php if ($isGuest): ?>
+                    <a href="login.php?redirect=empresas.php" class="btn-cta" style="background:#0F2A4A; color:#FFFFFF !important; border:1px solid #0F2A4A;">
+                        <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
     </header>
 
     <main class="b2b-layout">
+        
+        <?php if ($isGuest): ?>
+            <!-- Banner Comercial para Visitantes / Tomadores de Decisión No Autenticados (Quick Win SOL-0340) -->
+            <div style="background: linear-gradient(135deg, #0A1C33 0%, #0F2A4A 100%); color: #FFFFFF; border-radius: 16px; padding: 2.2rem 2rem; margin-bottom: 2.5rem; border: 1.5px solid #D4AF37; box-shadow: 0 10px 30px rgba(15,42,74,0.18);">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.5rem;">
+                    <div style="max-width:720px;">
+                        <span style="background:rgba(212,175,55,0.2); color:#F59E0B; border:1px solid rgba(212,175,55,0.4); padding:3px 10px; border-radius:9999px; font-size:0.75rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em;">
+                            🚀 Portal Corporativo de Libre Acceso
+                        </span>
+                        <h2 style="font-size:1.9rem; font-weight:800; margin:0.6rem 0 0.5rem; color:#FFFFFF;">
+                            Firma Masiva de Contratos y Nóminas para Empresas
+                        </h2>
+                        <p style="color:#CBD5E1; font-size:0.95rem; line-height:1.5; margin:0;">
+                            Explora nuestras tarifas preferenciales por volumen, descarga la planilla Excel oficial y prueba la simulación de firma en 1 clic. Para emitir lotes reales a tus colaboradores, ingresa o crea tu cuenta corporativa.
+                        </p>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:0.6rem; min-width:220px;">
+                        <a href="login.php?tab=registro&redirect=empresas.php" class="btn-cta btn-gold" style="padding:10px 18px; font-size:0.95rem; text-align:center; font-weight:800;">
+                            <i class="fas fa-user-plus"></i> Registrar Empresa Gratis
+                        </a>
+                        <a href="login.php?redirect=empresas.php" class="btn-cta" style="background:#FFFFFF; color:#0A1C33 !important; padding:9px 18px; font-size:0.9rem; text-align:center; font-weight:700;">
+                            <i class="fas fa-lock"></i> Ya tengo cuenta B2B
+                        </a>
+                    </div>
+                </div>
+            </div>
+        <?php endif; ?>
         
         <div style="text-align: center; margin-bottom: 2rem;">
             <span class="card-category laboral">Recursos Humanos & Corredoras</span>
@@ -1250,6 +1278,7 @@ if ($externalRef || $orderIdParam) {
 
     <script src="assets/js/app.js"></script>
     <script>
+        const IS_GUEST_USER = <?= $isGuest ? 'true' : 'false' ?>;
         let currentBatch = null;
         let parsedRows = [];
         let currentCompany = {
@@ -1469,6 +1498,10 @@ if ($externalRef || $orderIdParam) {
         };
 
         function openRechargeModal(preselectedPack = 'PACK_FES_200') {
+            if (typeof IS_GUEST_USER !== 'undefined' && IS_GUEST_USER) {
+                window.location.href = 'login.php?redirect=' + encodeURIComponent('empresas.php?buy_pack=' + preselectedPack) + '&msg=b2b_auth_required';
+                return;
+            }
             const isFea = preselectedPack.indexOf('FEA') !== -1;
             switchModalPackLine(isFea ? 'FEA' : 'FES');
             selectCheckoutPack(preselectedPack);
