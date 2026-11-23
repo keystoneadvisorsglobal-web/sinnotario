@@ -9,6 +9,7 @@ require_once __DIR__ . '/database/Database.php';
 require_once __DIR__ . '/src/Services/AuthService.php';
 
 $currentUser = AuthService::getCurrentUser();
+$isB2bUser = $currentUser && (($currentUser['tipo_persona'] ?? '') === 'JURIDICA' || !empty($currentUser['empresa_rut']) || !empty($currentUser['empresa_razon_social']));
 $slug = isset($_GET['slug']) ? trim($_GET['slug']) : (isset($_GET['doc']) ? trim($_GET['doc']) : 'contrato-arriendo-ley-21461');
 $pdo = Database::getInstance();
 
@@ -437,9 +438,15 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                     </button>
                 <?php endif; ?>
                 <?php if ($currentUser): ?>
-                    <a href="mi-cuenta.php" class="btn-cta" style="background:#0F2A4A; color:#FFFFFF !important; font-size:0.85rem; padding:0.4rem 0.8rem;">
-                        <i class="fas fa-folder-open"></i> Mi Bóveda (<?= htmlspecialchars($currentUser['nombre']) ?>)
-                    </a>
+                    <?php if ($isB2bUser): ?>
+                        <a href="empresas.php" class="btn-cta btn-gold" style="font-size:0.85rem; padding:0.4rem 0.8rem; font-weight:800; color:#0A1C33;">
+                            <i class="fas fa-building"></i> Panel Empresa
+                        </a>
+                    <?php else: ?>
+                        <a href="mi-cuenta.php" class="btn-cta" style="background:#0F2A4A; color:#FFFFFF !important; font-size:0.85rem; padding:0.4rem 0.8rem;">
+                            <i class="fas fa-folder-open"></i> Mi Bóveda (<?= htmlspecialchars($currentUser['nombre']) ?>)
+                        </a>
+                    <?php endif; ?>
                 <?php endif; ?>
                 <a href="index.php" class="btn-cta" style="background:#F1F5F9; color:#334155 !important;">
                     <i class="fas fa-times"></i> Salir
