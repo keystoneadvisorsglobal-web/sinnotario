@@ -158,84 +158,262 @@ if ($externalRef || $orderIdParam) {
     <main class="b2b-layout">
         
         <?php if ($isGuest): ?>
-            <!-- Banner Comercial para Visitantes / Tomadores de Decisión No Autenticados (Quick Win SOL-0340) -->
-            <div style="background: linear-gradient(135deg, #0A1C33 0%, #0F2A4A 100%); color: #FFFFFF; border-radius: 16px; padding: 2.2rem 2rem; margin-bottom: 2.5rem; border: 1.5px solid #D4AF37; box-shadow: 0 10px 30px rgba(15,42,74,0.18);">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.5rem;">
-                    <div style="max-width:720px;">
-                        <span style="background:rgba(212,175,55,0.2); color:#F59E0B; border:1px solid rgba(212,175,55,0.4); padding:3px 10px; border-radius:9999px; font-size:0.75rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em;">
-                            🚀 Portal Corporativo de Libre Acceso
-                        </span>
-                        <h2 style="font-size:1.9rem; font-weight:800; margin:0.6rem 0 0.5rem; color:#FFFFFF;">
-                            Firma Masiva de Contratos y Nóminas para Empresas
-                        </h2>
-                        <p style="color:#CBD5E1; font-size:0.95rem; line-height:1.5; margin:0;">
-                            Explora nuestras tarifas preferenciales por volumen, descarga la planilla Excel oficial y prueba la simulación de firma en 1 clic. Para emitir lotes reales a tus colaboradores, ingresa o crea tu cuenta corporativa.
-                        </p>
-                    </div>
-                    <div style="display:flex; flex-direction:column; gap:0.6rem; min-width:220px;">
-                        <a href="login.php?tab=registro&redirect=empresas.php" class="btn-cta btn-gold" style="padding:10px 18px; font-size:0.95rem; text-align:center; font-weight:800;">
-                            <i class="fas fa-user-plus"></i> Registrar Empresa Gratis
-                        </a>
-                        <a href="login.php?redirect=empresas.php" class="btn-cta" style="background:#FFFFFF; color:#0A1C33 !important; padding:9px 18px; font-size:0.9rem; text-align:center; font-weight:700;">
-                            <i class="fas fa-lock"></i> Ya tengo cuenta B2B
-                        </a>
-                    </div>
+            <!-- Hero Comercial Público para Empresas y Prospectos B2B (Sin Datos Privados Expuestos) -->
+            <div style="background: linear-gradient(135deg, #0A1C33 0%, #0F2A4A 100%); color: #FFFFFF; border-radius: 16px; padding: 3rem 2.5rem; margin-bottom: 2.5rem; border: 1.5px solid #D4AF37; box-shadow: 0 10px 30px rgba(15,42,74,0.18); text-align:center;">
+                <span style="background:rgba(212,175,55,0.2); color:#F59E0B; border:1px solid rgba(212,175,55,0.4); padding:4px 14px; border-radius:9999px; font-size:0.8rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em;">
+                    🚀 Plataforma LegalTech Corporativa B2B
+                </span>
+                <h1 style="font-size:2.4rem; font-weight:800; margin:1rem 0 0.8rem; color:#FFFFFF; letter-spacing:-0.02em;">
+                    Firma Electrónica Masiva y Gestión de Nóminas para Empresas
+                </h1>
+                <p style="color:#CBD5E1; font-size:1.05rem; line-height:1.6; max-width:780px; margin:0 auto 1.75rem;">
+                    Automatiza la emisión de cientos de contratos laborales, anexos y arriendos en 1 clic. Despacho directo al WhatsApp oficial de tus trabajadores con 98% de tasa de firma y validez ante la Dirección del Trabajo (Ley N° 21.327) y tribunales (Ley N° 19.799).
+                </p>
+                <div style="display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
+                    <a href="login.php?tab=registro&redirect=empresas.php" class="btn-cta btn-gold" style="padding:12px 24px; font-size:1rem; font-weight:800;">
+                        <i class="fas fa-user-plus"></i> Crear Cuenta Empresa Gratis
+                    </a>
+                    <a href="login.php?redirect=empresas.php" class="btn-cta" style="background:#FFFFFF; color:#0A1C33 !important; padding:12px 22px; font-size:0.95rem; font-weight:700;">
+                        <i class="fas fa-sign-in-alt"></i> Iniciar Sesión B2B
+                    </a>
+                    <a href="https://wa.me/56984180479?text=Hola,%20solicito%20una%20demostraci%C3%B3n%20corporativa%20de%20SinNotario%20Empresas" target="_blank" class="btn-cta" style="background:#10B981; color:#FFFFFF !important; padding:12px 22px; font-size:0.95rem; font-weight:700;">
+                        <i class="fab fa-whatsapp"></i> Agendar Demo con un Ejecutivo
+                    </a>
                 </div>
             </div>
-        <?php endif; ?>
-        
-        <div style="text-align: center; margin-bottom: 2rem;">
-            <span class="card-category laboral">Recursos Humanos & Corredoras</span>
-            <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--primary); margin-top: 0.5rem; letter-spacing: -0.02em;">
-                Suite B2B: Emisión Masiva y Firma en 1 Clic
-            </h1>
-            <p style="color: #64748B; font-size: 1rem; max-width: 750px; margin: 0 auto;">
-                Sube tu planilla Excel o CSV de trabajadores o arrendatarios. Nuestro motor valida los RUTs con Módulo 11, emite contratos individuales certificados bajo la Ley N° 19.799 y Ley N° 21.327, y convoca a firmar automáticamente.
-            </p>
-        </div>
 
-        <!-- Barra de Empresa y Métricas de Plan / Suscripción -->
-        <div class="company-badge-bar">
-            <div style="display: flex; align-items: center; gap: 1rem;">
-                <div style="width: 48px; height: 48px; border-radius: 10px; background: #0A1C33; color: #D4AF37; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
-                    <i class="fas fa-building"></i>
+            <!-- Precios y Bolsas de Firmas Públicas para Prospección -->
+            <?php 
+            $activePacks = B2BService::getPrepaidPacks(); 
+            $fes10 = $activePacks['PACK_FES_10'];
+            $fes50 = $activePacks['PACK_FES_50'];
+            $fes200 = $activePacks['PACK_FES_200'];
+            $fes500 = $activePacks['PACK_FES_500'];
+
+            $fea10 = $activePacks['PACK_FEA_10'];
+            $fea50 = $activePacks['PACK_FEA_50'];
+            $fea200 = $activePacks['PACK_FEA_200'];
+            $fea500 = $activePacks['PACK_FEA_500'];
+            ?>
+            <div style="margin-bottom: 3rem;">
+                <div style="text-align:center; margin-bottom:1.5rem;">
+                    <h2 style="font-size:1.8rem; font-weight:800; color:var(--primary); margin:0 0 0.4rem;">
+                        <i class="fas fa-tags" style="color:var(--gold);"></i> Planes y Tarifas Corporativas con Descuento por Volumen
+                    </h2>
+                    <p style="font-size:0.95rem; color:#64748B; margin:0;">
+                        Sin mensualidades fijas ni costos ocultos. Paga únicamente por lo que firmas (FES simple o FEA avanzada con ClaveÚnica).
+                    </p>
                 </div>
-                <div>
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <span style="font-weight: 800; font-size: 1.1rem; color: var(--primary);" id="dispRazonSocial">Keystone Advisors SpA</span>
-                        <span style="background:#DCFCE7; color:#15803D; font-size:0.75rem; font-weight:800; padding:2px 8px; border-radius:12px;" id="dispPlanEstado">PLAN ACTIVO</span>
-                        <span style="background:#EFF6FF; color:#1D4ED8; font-size:0.75rem; font-weight:800; padding:2px 8px; border-radius:12px;" id="dispModalidadCobro">PREPAGO</span>
+
+                <!-- Selector de Modalidad FES vs FEA -->
+                <div style="display:flex; justify-content:center; gap:0.5rem; margin-bottom:1.5rem;">
+                    <button type="button" class="btn-cta" id="btnToggleLineFesGuest" style="background:#16A34A; color:#FFF !important; padding:8px 18px; font-size:0.9rem; font-weight:700;" onclick="switchGuestPackLine('FES')">
+                        <i class="fas fa-file-signature"></i> Firma Simple (FES)
+                    </button>
+                    <button type="button" class="btn-cta" id="btnToggleLineFeaGuest" style="background:#F1F5F9; color:#475569 !important; border:1px solid #CBD5E1; padding:8px 18px; font-size:0.9rem; font-weight:700;" onclick="switchGuestPackLine('FEA')">
+                        <i class="fas fa-shield-alt"></i> Avanzada ClaveÚnica (FEA)
+                    </button>
+                </div>
+
+                <!-- Grilla de Packs FES Públicos -->
+                <div id="packLineFES" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1rem;">
+                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:var(--shadow-sm);">
+                        <div>
+                            <span style="font-size:0.72rem; font-weight:800; color:#15803D; background:#DCFCE7; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fes10['badge']) ?></span>
+                            <h4 style="margin:6px 0 2px; font-size:1.25rem; color:var(--primary); font-weight:800;">$<?= number_format($fes10['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
+                            <p style="margin:0; font-size:0.8rem; color:#64748B;"><?= htmlspecialchars($fes10['nombre']) ?> ($<?= number_format($fes10['total'], 0, '', '.') ?> CLP)</p>
+                        </div>
+                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FES_10') ?>" class="btn-cta" style="background:#16A34A; color:#FFF !important; padding:8px 14px; font-size:0.85rem; margin-top:1rem; text-align:center; text-decoration:none;">
+                            Comenzar con 10 Firmas
+                        </a>
                     </div>
-                    <div style="font-size: 0.85rem; color: #64748B; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:2px;">
-                        <span>RUT: <strong id="dispRutEmpresa">78.089.686-8</strong> | Tarifa por Firma: <strong id="dispTarifaTramo">$7.990 CLP</strong></span>
-                        <a href="https://www.keystoneadvisors.cl/trust/?domain=sinnotario.cl" target="_blank" rel="noopener" title="Ver Telemetría en Vivo de Ciberseguridad TrustZero" style="display:inline-flex; align-items:center;">
-                            <img src="https://www.keystoneadvisors.cl/api/trust/badge.php?domain=sinnotario.cl" alt="TrustZero Verified" style="height:20px; border-radius:3px; vertical-align:middle;">
+                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:var(--shadow-sm);">
+                        <div>
+                            <span style="font-size:0.72rem; font-weight:800; color:#15803D; background:#DCFCE7; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fes50['badge']) ?></span>
+                            <h4 style="margin:6px 0 2px; font-size:1.25rem; color:var(--primary); font-weight:800;">$<?= number_format($fes50['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
+                            <p style="margin:0; font-size:0.8rem; color:#64748B;"><?= htmlspecialchars($fes50['ahorro_desc']) ?> ($<?= number_format($fes50['total'], 0, '', '.') ?> CLP)</p>
+                        </div>
+                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FES_50') ?>" class="btn-cta" style="background:#0F2A4A; color:#FFF !important; padding:8px 14px; font-size:0.85rem; margin-top:1rem; text-align:center; text-decoration:none;">
+                            Adquirir Pack 50
+                        </a>
+                    </div>
+                    <div style="background:#FFFFFF; border:2px solid #16A34A; border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 8px 20px rgba(22,163,74,0.12); position:relative;">
+                        <span style="position:absolute; top:-10px; right:12px; background:#16A34A; color:#FFF; font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:10px;">MÁS POPULAR FES</span>
+                        <div>
+                            <span style="font-size:0.75rem; font-weight:800; color:#15803D; background:#DCFCE7; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fes200['nombre']) ?></span>
+                            <h4 style="margin:6px 0 2px; font-size:1.25rem; color:var(--primary); font-weight:800;">$<?= number_format($fes200['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
+                            <p style="margin:0; font-size:0.8rem; color:#64748B;"><?= htmlspecialchars($fes200['ahorro_desc']) ?> ($<?= number_format($fes200['total'], 0, '', '.') ?> CLP)</p>
+                        </div>
+                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FES_200') ?>" class="btn-cta" style="background:#16A34A; color:#FFF !important; padding:8px 14px; font-size:0.85rem; margin-top:1rem; text-align:center; text-decoration:none; font-weight:800;">
+                            Adquirir Pack 200
+                        </a>
+                    </div>
+                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:var(--shadow-sm);">
+                        <div>
+                            <span style="font-size:0.72rem; font-weight:800; color:#15803D; background:#DCFCE7; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fes500['badge']) ?></span>
+                            <h4 style="margin:6px 0 2px; font-size:1.25rem; color:var(--primary); font-weight:800;">$<?= number_format($fes500['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
+                            <p style="margin:0; font-size:0.8rem; color:#64748B;"><?= htmlspecialchars($fes500['ahorro_desc']) ?> ($<?= number_format($fes500['total'], 0, '', '.') ?> CLP)</p>
+                        </div>
+                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FES_500') ?>" class="btn-cta" style="background:#0F2A4A; color:#FFF !important; padding:8px 14px; font-size:0.85rem; margin-top:1rem; text-align:center; text-decoration:none;">
+                            Adquirir Pack 500
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Grilla de Packs FEA Públicos -->
+                <div id="packLineFEA" style="display:none; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1rem;">
+                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:var(--shadow-sm);">
+                        <div>
+                            <span style="font-size:0.72rem; font-weight:800; color:#1E40AF; background:#DBEAFE; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fea10['badge']) ?></span>
+                            <h4 style="margin:6px 0 2px; font-size:1.25rem; color:var(--primary); font-weight:800;">$<?= number_format($fea10['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
+                            <p style="margin:0; font-size:0.8rem; color:#64748B;"><?= htmlspecialchars($fea10['nombre']) ?> ($<?= number_format($fea10['total'], 0, '', '.') ?> CLP)</p>
+                        </div>
+                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FEA_10') ?>" class="btn-cta" style="background:#2563EB; color:#FFF !important; padding:8px 14px; font-size:0.85rem; margin-top:1rem; text-align:center; text-decoration:none;">
+                            Comenzar con 10 FEA
+                        </a>
+                    </div>
+                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:var(--shadow-sm);">
+                        <div>
+                            <span style="font-size:0.72rem; font-weight:800; color:#1E40AF; background:#DBEAFE; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fea50['badge']) ?></span>
+                            <h4 style="margin:6px 0 2px; font-size:1.25rem; color:var(--primary); font-weight:800;">$<?= number_format($fea50['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
+                            <p style="margin:0; font-size:0.8rem; color:#64748B;"><?= htmlspecialchars($fea50['ahorro_desc']) ?> ($<?= number_format($fea50['total'], 0, '', '.') ?> CLP)</p>
+                        </div>
+                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FEA_50') ?>" class="btn-cta" style="background:#0F2A4A; color:#FFF !important; padding:8px 14px; font-size:0.85rem; margin-top:1rem; text-align:center; text-decoration:none;">
+                            Adquirir FEA 50
+                        </a>
+                    </div>
+                    <div style="background:#FFFFFF; border:2px solid #D4AF37; border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 8px 20px rgba(212,175,55,0.15); position:relative;">
+                        <span style="position:absolute; top:-10px; right:12px; background:#D4AF37; color:#0A1C33; font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:10px;">MEJOR PRECIO FEA</span>
+                        <div>
+                            <span style="font-size:0.75rem; font-weight:800; color:#92400E; background:#FEF3C7; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fea200['nombre']) ?></span>
+                            <h4 style="margin:6px 0 2px; font-size:1.25rem; color:var(--primary); font-weight:800;">$<?= number_format($fea200['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
+                            <p style="margin:0; font-size:0.8rem; color:#64748B;"><?= htmlspecialchars($fea200['ahorro_desc']) ?> ($<?= number_format($fea200['total'], 0, '', '.') ?> CLP)</p>
+                        </div>
+                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FEA_200') ?>" class="btn-cta btn-gold" style="padding:8px 14px; font-size:0.85rem; margin-top:1rem; text-align:center; text-decoration:none; font-weight:800;">
+                            Adquirir FEA 200
+                        </a>
+                    </div>
+                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:var(--shadow-sm);">
+                        <div>
+                            <span style="font-size:0.72rem; font-weight:800; color:#1E40AF; background:#DBEAFE; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fea500['badge']) ?></span>
+                            <h4 style="margin:6px 0 2px; font-size:1.25rem; color:var(--primary); font-weight:800;">$<?= number_format($fea500['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
+                            <p style="margin:0; font-size:0.8rem; color:#64748B;"><?= htmlspecialchars($fea500['ahorro_desc']) ?> ($<?= number_format($fea500['total'], 0, '', '.') ?> CLP)</p>
+                        </div>
+                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FEA_500') ?>" class="btn-cta" style="background:#0F2A4A; color:#FFF !important; padding:8px 14px; font-size:0.85rem; margin-top:1rem; text-align:center; text-decoration:none;">
+                            Adquirir FEA 500
                         </a>
                     </div>
                 </div>
             </div>
-            <div style="display: flex; align-items: center; gap: 1.25rem;">
-                <!-- Widget Financiero: Bolsa Prepago o Facturación Postpago (Dual FES / FEA SOL-0116) -->
-                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.5rem 1rem; text-align: right;" id="widgetFinanciero">
-                    <div style="font-size: 0.72rem; color: #64748B; font-weight: 700; text-transform: uppercase;" id="lblSaldoModalidad">BOLSAS DISPONIBLES</div>
-                    <div style="display:flex; align-items:center; justify-content:flex-end; gap:0.75rem; margin-top:2px;" id="valSaldoModalidad">
-                        <span style="font-size: 0.95rem; font-weight: 800; color: #16A34A; background:#DCFCE7; padding:2px 8px; border-radius:6px;" title="Firmas Electrónicas Simples Disponibles">
-                            <i class="fas fa-file-signature"></i> FES: <strong id="dispSaldoPrepago">0</strong>
-                        </span>
-                        <span style="font-size: 0.95rem; font-weight: 800; color: #1D4ED8; background:#DBEAFE; padding:2px 8px; border-radius:6px;" title="Firmas Avanzadas ClaveÚnica Disponibles">
-                            <i class="fas fa-shield-alt"></i> FEA: <strong id="dispSaldoFea">0</strong>
-                        </span>
-                    </div>
-                    <div style="font-size: 0.72rem; color: #64748B; margin-top:2px;" id="subSaldoModalidad">Total histórico emitido: <strong id="dispHistoricoUsadas">0</strong></div>
+
+            <!-- Bondades Tecnológicas y Legales B2B -->
+            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:16px; padding:2.5rem 2rem; margin-bottom:3rem;">
+                <div style="text-align:center; max-width:700px; margin:0 auto 2rem;">
+                    <span class="card-category laboral">Diferenciales Exclusivos</span>
+                    <h3 style="font-size:1.6rem; font-weight:800; color:var(--primary); margin:0.5rem 0;">¿Por qué las empresas eligen SinNotario?</h3>
+                    <p style="color:#64748B; font-size:0.95rem;">Diseñado específicamente para departamentos de Recursos Humanos, Corredoras de Propiedades y Estudios Jurídicos.</p>
                 </div>
-                
-                <div style="display:flex; flex-direction:column; gap:4px;">
-                    <button type="button" class="btn-cta btn-gold" style="padding:6px 12px; font-size:0.82rem;" onclick="openRechargeModal()">
-                        <i class="fas fa-shopping-cart"></i> Comprar Bolsa
-                    </button>
-                    <button type="button" class="btn-cta" style="background:#F1F5F9; color:#334155 !important; border:1px solid #CBD5E1; padding:4px 10px; font-size:0.8rem;" onclick="openCompanyModal()">
-                        <i class="fas fa-cog"></i> Configurar
-                    </button>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:1.5rem;">
+                    <div style="background:#FFF; padding:1.5rem; border-radius:12px; border:1px solid #E2E8F0;">
+                        <div style="width:40px; height:40px; border-radius:8px; background:#DCFCE7; color:#15803D; display:flex; align-items:center; justify-content:center; font-size:1.2rem; margin-bottom:1rem;">
+                            <i class="fas fa-file-excel"></i>
+                        </div>
+                        <h4 style="font-size:1.05rem; font-weight:700; color:var(--primary); margin:0 0 0.5rem;">Smart Bulk Wizard</h4>
+                        <p style="font-size:0.88rem; color:#64748B; margin:0; line-height:1.5;">Arrastra tu planilla Excel o CSV con cientos de colaboradores y genera contratos individuales validados con Módulo 11 en segundos.</p>
+                    </div>
+                    <div style="background:#FFF; padding:1.5rem; border-radius:12px; border:1px solid #E2E8F0;">
+                        <div style="width:40px; height:40px; border-radius:8px; background:#FEF3C7; color:#B45309; display:flex; align-items:center; justify-content:center; font-size:1.2rem; margin-bottom:1rem;">
+                            <i class="fab fa-whatsapp"></i>
+                        </div>
+                        <h4 style="font-size:1.05rem; font-weight:700; color:var(--primary); margin:0 0 0.5rem;">WhatsApp Oficial Propio</h4>
+                        <p style="font-size:0.88rem; color:#64748B; margin:0; line-height:1.5;">Conecta el número telefónico corporativo de tu empresa. Tus trabajadores reciben sus enlaces de firma sin desconfianza ni SPAM.</p>
+                    </div>
+                    <div style="background:#FFF; padding:1.5rem; border-radius:12px; border:1px solid #E2E8F0;">
+                        <div style="width:40px; height:40px; border-radius:8px; background:#DBEAFE; color:#1D4ED8; display:flex; align-items:center; justify-content:center; font-size:1.2rem; margin-bottom:1rem;">
+                            <i class="fas fa-stamp"></i>
+                        </div>
+                        <h4 style="font-size:1.05rem; font-weight:700; color:var(--primary); margin:0 0 0.5rem;">Firma en 1 Clic del Rep. Legal</h4>
+                        <p style="font-size:0.88rem; color:#64748B; margin:0; line-height:1.5;">El Representante Legal no pierde horas firmando documento a documento: ingresa su ClaveÚnica una vez y estampa todo el lote en paralelo.</p>
+                    </div>
+                    <div style="background:#FFF; padding:1.5rem; border-radius:12px; border:1px solid #E2E8F0;">
+                        <div style="width:40px; height:40px; border-radius:8px; background:#F1F5F9; color:#0F2A4A; display:flex; align-items:center; justify-content:center; font-size:1.2rem; margin-bottom:1rem;">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                        </div>
+                        <h4 style="font-size:1.05rem; font-weight:700; color:var(--primary); margin:0 0 0.5rem;">Factura Electrónica con IVA</h4>
+                        <p style="font-size:0.88rem; color:#64748B; margin:0; line-height:1.5;">Emisión inmediata de Factura Afecta DTE para deducir el 100% del gasto tributario e IVA crédito fiscal de tu empresa ante el SII.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Call to Action Final para Visitantes -->
+            <div style="text-align:center; padding:2rem 1.5rem 3rem;">
+                <h3 style="font-size:1.7rem; font-weight:800; color:var(--primary); margin-bottom:0.75rem;">¿Listo para digitalizar la firma de tu empresa?</h3>
+                <p style="color:#64748B; font-size:1rem; margin-bottom:1.5rem;">Crea tu cuenta institucional en menos de 2 minutos y accede a la consola de carga masiva.</p>
+                <div style="display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
+                    <a href="login.php?tab=registro&redirect=empresas.php" class="btn-cta btn-gold" style="padding:12px 28px; font-size:1.05rem; font-weight:800;">
+                        <i class="fas fa-user-plus"></i> Registrar Empresa Ahora
+                    </a>
+                    <a href="docs/manual-operativo-empresas.php" target="_blank" class="btn-cta" style="background:#F1F5F9; color:#0F2A4A !important; border:1px solid #CBD5E1; padding:12px 20px; font-size:0.95rem;">
+                        <i class="fas fa-file-pdf"></i> Descargar Instructivo Corporativo PDF
+                    </a>
+                </div>
+            </div>
+
+        <?php else: ?>
+            <!-- CONSOLA PRIVADA DE EMPRESA (SOLO VISIBLE CUANDO ESTÁ AUTENTICADO COMO EMPRESA) -->
+            <div style="text-align: center; margin-bottom: 2rem;">
+                <span class="card-category laboral">Recursos Humanos & Corredoras</span>
+                <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--primary); margin-top: 0.5rem; letter-spacing: -0.02em;">
+                    Suite B2B: Emisión Masiva y Firma en 1 Clic
+                </h1>
+                <p style="color: #64748B; font-size: 1rem; max-width: 750px; margin: 0 auto;">
+                    Sube tu planilla Excel o CSV de trabajadores o arrendatarios. Nuestro motor valida los RUTs con Módulo 11, emite contratos individuales certificados bajo la Ley N° 19.799 y Ley N° 21.327, y convoca a firmar automáticamente.
+                </p>
+            </div>
+
+            <!-- Barra de Empresa y Métricas de Plan / Suscripción -->
+            <div class="company-badge-bar">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="width: 48px; height: 48px; border-radius: 10px; background: #0A1C33; color: #D4AF37; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span style="font-weight: 800; font-size: 1.1rem; color: var(--primary);" id="dispRazonSocial">Keystone Advisors SpA</span>
+                            <span style="background:#DCFCE7; color:#15803D; font-size:0.75rem; font-weight:800; padding:2px 8px; border-radius:12px;" id="dispPlanEstado">PLAN ACTIVO</span>
+                            <span style="background:#EFF6FF; color:#1D4ED8; font-size:0.75rem; font-weight:800; padding:2px 8px; border-radius:12px;" id="dispModalidadCobro">PREPAGO</span>
+                        </div>
+                        <div style="font-size: 0.85rem; color: #64748B; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:2px;">
+                            <span>RUT: <strong id="dispRutEmpresa">78.089.686-8</strong> | Tarifa por Firma: <strong id="dispTarifaTramo">$7.990 CLP</strong></span>
+                            <a href="https://www.keystoneadvisors.cl/trust/?domain=sinnotario.cl" target="_blank" rel="noopener" title="Ver Telemetría en Vivo de Ciberseguridad TrustZero" style="display:inline-flex; align-items:center;">
+                                <img src="https://www.keystoneadvisors.cl/api/trust/badge.php?domain=sinnotario.cl" alt="TrustZero Verified" style="height:20px; border-radius:3px; vertical-align:middle;">
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 1.25rem;">
+                    <!-- Widget Financiero: Bolsa Prepago o Facturación Postpago (Dual FES / FEA SOL-0116) -->
+                    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.5rem 1rem; text-align: right;" id="widgetFinanciero">
+                        <div style="font-size: 0.72rem; color: #64748B; font-weight: 700; text-transform: uppercase;" id="lblSaldoModalidad">BOLSAS DISPONIBLES</div>
+                        <div style="display:flex; align-items:center; justify-content:flex-end; gap:0.75rem; margin-top:2px;" id="valSaldoModalidad">
+                            <span style="font-size: 0.95rem; font-weight: 800; color: #16A34A; background:#DCFCE7; padding:2px 8px; border-radius:6px;" title="Firmas Electrónicas Simples Disponibles">
+                                <i class="fas fa-file-signature"></i> FES: <strong id="dispSaldoPrepago">0</strong>
+                            </span>
+                            <span style="font-size: 0.95rem; font-weight: 800; color: #1D4ED8; background:#DBEAFE; padding:2px 8px; border-radius:6px;" title="Firmas Avanzadas ClaveÚnica Disponibles">
+                                <i class="fas fa-shield-alt"></i> FEA: <strong id="dispSaldoFea">0</strong>
+                            </span>
+                        </div>
+                        <div style="font-size: 0.72rem; color: #64748B; margin-top:2px;" id="subSaldoModalidad">Total histórico emitido: <strong id="dispHistoricoUsadas">0</strong></div>
+                    </div>
+                    
+                    <div style="display:flex; flex-direction:column; gap:4px;">
+                        <button type="button" class="btn-cta btn-gold" style="padding:6px 12px; font-size:0.82rem;" onclick="openRechargeModal()">
+                            <i class="fas fa-shopping-cart"></i> Comprar Bolsa
+                        </button>
+                        <button type="button" class="btn-cta" style="background:#F1F5F9; color:#334155 !important; border:1px solid #CBD5E1; padding:4px 10px; font-size:0.8rem;" onclick="openCompanyModal()">
+                            <i class="fas fa-cog"></i> Configurar
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1281,6 +1459,7 @@ if ($externalRef || $orderIdParam) {
             </div>
         </div>
     </div>
+    <?php endif; ?>
 
     <script src="assets/js/app.js"></script>
     <script>
@@ -1288,20 +1467,23 @@ if ($externalRef || $orderIdParam) {
         let currentBatch = null;
         let parsedRows = [];
         let currentCompany = {
-            rut: '78.089.686-8',
-            razon_social: 'Keystone Advisors SpA',
-            rep_legal_nombre: 'Maritza Vásquez',
-            rep_legal_rut: '17.297.004-4',
-            rep_legal_email: 'contacto@sinnotario.cl'
+            rut: '',
+            razon_social: '',
+            rep_legal_nombre: '',
+            rep_legal_rut: '',
+            rep_legal_email: ''
         };
 
         document.addEventListener('DOMContentLoaded', () => {
-            loadCompanyProfile();
-            loadCompanyTemplates();
+            if (!IS_GUEST_USER) {
+                loadCompanyProfile();
+                loadCompanyTemplates();
+            }
         });
 
         // Cargar datos de empresa y lotes anteriores
         async function loadCompanyProfile() {
+            if (IS_GUEST_USER) return;
             try {
                 const res = await fetch('api/index.php?action=b2b_get_company');
                 const json = await res.json();
@@ -1318,8 +1500,8 @@ if ($externalRef || $orderIdParam) {
         }
 
         function updateCompanyUI() {
-            document.getElementById('dispRazonSocial').textContent = currentCompany.razon_social || 'Keystone Advisors SpA';
-            document.getElementById('dispRutEmpresa').textContent = currentCompany.rut || '78.089.686-8';
+            document.getElementById('dispRazonSocial').textContent = currentCompany.razon_social || '';
+            document.getElementById('dispRutEmpresa').textContent = currentCompany.rut || '';
             document.getElementById('dispTarifaTramo').textContent = '$' + Number(currentCompany.tarifa_tramo_clp || 7990).toLocaleString('es-CL') + ' CLP';
             document.getElementById('dispPlanEstado').textContent = currentCompany.plan_estado || 'ACTIVO';
             
@@ -1454,6 +1636,36 @@ if ($externalRef || $orderIdParam) {
                 btnFea.style.color = '#FFFFFF';
                 btnFes.style.background = 'transparent';
                 btnFes.style.color = '#475569';
+            }
+        }
+
+        // Alternar vista de tarifas públicas en Landing Invitado (SOL-0342)
+        function switchGuestPackLine(line) {
+            const boxFes = document.getElementById('packLineFES');
+            const boxFea = document.getElementById('packLineFEA');
+            const btnFes = document.getElementById('btnToggleLineFesGuest');
+            const btnFea = document.getElementById('btnToggleLineFeaGuest');
+
+            if (!boxFes || !boxFea || !btnFes || !btnFea) return;
+
+            if (line === 'FES') {
+                boxFes.style.display = 'grid';
+                boxFea.style.display = 'none';
+                btnFes.style.background = '#16A34A';
+                btnFes.style.color = '#FFFFFF';
+                btnFes.style.border = 'none';
+                btnFea.style.background = '#F1F5F9';
+                btnFea.style.color = '#475569';
+                btnFea.style.border = '1px solid #CBD5E1';
+            } else {
+                boxFes.style.display = 'none';
+                boxFea.style.display = 'grid';
+                btnFea.style.background = '#2563EB';
+                btnFea.style.color = '#FFFFFF';
+                btnFea.style.border = 'none';
+                btnFes.style.background = '#F1F5F9';
+                btnFes.style.color = '#475569';
+                btnFes.style.border = '1px solid #CBD5E1';
             }
         }
 
