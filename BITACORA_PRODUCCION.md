@@ -1,6 +1,49 @@
 # 📝 BITÁCORA DE DESPLIEGUES A PRODUCCIÓN: SINNOTARIO.CL
 
-### [2026-11-10 19:50 UTC-3] - SOL-0127
+### [2026-11-23 11:30 UTC-3] - SOL-0342
+- **Cliente / Proyecto:** Keystone Advisors / SinNotario.cl
+- **Ambiente Destino:** Producción (`https://sinnotario.cl`)
+- **Identificador de Solución:** `SOL-0342`
+- **Alcance de los Cambios:**
+  - **Seguridad & Privacidad B2B: Segregación Estricta de Suite Empresas (Ocultamiento Total de Consola, Lotes e Historial a Visitantes Públicos):**
+    1. **Blindaje en Backend API (`api/index.php`):**
+       - Restricción estricta con HTTP 401 Unauthorized en el endpoint `b2b_get_company` ante solicitudes sin sesión corporativa activa (`if (!$user) jsonResponse(false, null, 'Sesión corporativa requerida', 401);`), previniendo la carga o generación de perfiles de empresa y lotes de prueba a peticiones anónimas.
+    2. **Bifurcación Server-Side en `empresas.php`:**
+       - Visitantes anónimos (`$isGuest = true`): Visualizan exclusivamente una Landing Page Comercial B2B de alta conversión con propuesta de valor para RRHH y empresas, botones de registro y login corporativo, cotizador público de bolsas de firmas prepagadas (FES y FEA) y botón directo de contacto comercial por WhatsApp.
+       - Usuarios Corporativos Autenticados (`!$isGuest`): Solo quienes han iniciado sesión acceden a la barra corporativa con sus datos de empresa, herramientas de emisión masiva (Smart Bulk Dropzone CSV/Excel) e historial de lotes de contratos.
+    3. **Eliminación de Fallbacks Hardcodeados y Bypass en Frontend JS:**
+       - Modificación en variables JS para inicializar `currentCompany` sin datos hardcodeados y bypass inmediato en `loadCompanyProfile()` si el usuario es invitado (`if (IS_GUEST_USER) return;`).
+       - Selector interactivo de tarifas FES/FEA para prospectos públicos (`switchGuestPackLine`).
+    4. **Pruebas Validadas:**
+       - PHP Lint remoto: 0 errores de sintaxis en `empresas.php` y `api/index.php`.
+       - Verificación de renderizado sin sesión: 0 fugas de RUT, razón social o tablas de historial masivo en HTML.
+       - Endpoint API `b2b_get_company` verificado con respuesta HTTP 401 Unauthorized para usuarios sin sesión.
+       - Smoke tests HTTP 200 OK en portada, empresas, login, redacción y verificación.
+- **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en QA y Producción.
+
+### [2026-11-23 11:00 UTC-3] - SOL-0341
+- **Cliente / Proyecto:** Keystone Advisors / SinNotario.cl
+- **Ambiente Destino:** Producción (`https://sinnotario.cl`)
+- **Identificador de Solución:** `SOL-0341`
+- **Alcance de los Cambios:**
+  - **Arquitectura B2B & UX: Segregación Nativa de Navegación y Redirección Inteligente Post-Login para Empresas:**
+    1. **Servicio de Autenticación (`src/Services/AuthService.php`):** Retorno de payload con flag `is_b2b` y `default_redirect = empresas.php`.
+    2. **Controlador de Acceso (`login.php`):** Enrutamiento inteligente que deriva automáticamente a los usuarios corporativos a `empresas.php`.
+    3. **Bóveda Personal (`mi-cuenta.php`):** Guardia de redirección automática para empresas hacia `empresas.php` salvo uso explícito de modo personal.
+    4. **Navbars Integrados:** Botón contextual dorado '🏢 Panel Empresa' visible para cuentas corporativas.
+- **Estado Final:** ✅ Éxito Total / 100% Operativo en Producción.
+
+### [2026-11-23 09:30 UTC-3] - SOL-0340
+- **Cliente / Proyecto:** Keystone Advisors / SinNotario.cl
+- **Ambiente Destino:** Producción (`https://sinnotario.cl`)
+- **Identificador de Solución:** `SOL-0340`
+- **Alcance de los Cambios:**
+  - **Quick Wins de Conversión y Usabilidad (Catálogo Total en Home, Landing B2B Abierta y Auto-salto Unipersonal):**
+    1. Despliegue inmediato de las 13 plantillas del catálogo sin límite de 3 en 3.
+    2. Enlace directo a Empresas en barra superior.
+    3. Apertura de `empresas.php` para prospectos con banner informativo.
+    4. Auto-salto del Paso 2 en declaraciones juradas unipersonales.
+- **Estado Final:** ✅ Éxito Total / 100% Operativo en Producción.
 - **Cliente / Proyecto:** Keystone Advisors / SinNotario.cl
 - **Ambiente Destino:** Producción (`https://sinnotario.cl`)
 - **Identificador de Solución:** `SOL-0127`
