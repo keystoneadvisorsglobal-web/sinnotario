@@ -131,7 +131,9 @@ if ($externalRef || $orderIdParam) {
             <ul class="nav-links">
                 <li><a href="index.php">Portal Público</a></li>
                 <li><a href="empresas.php" class="active">Suite Empresas B2B</a></li>
-                <li><a href="mi-cuenta.php">Mi Bóveda</a></li>
+                <?php if (!$isGuest): ?>
+                    <li><a href="mi-cuenta.php" style="color:#64748B; font-size:0.85rem;"><i class="fas fa-user"></i> Modo Personal</a></li>
+                <?php endif; ?>
             </ul>
             <div style="display:flex; align-items:center; gap:8px;">
                 <a href="docs/manual-operativo-empresas.php" target="_blank" class="btn-cta" style="background:#F1F5F9; color:#0A1C33 !important; border:1px solid #CBD5E1;">
@@ -142,7 +144,11 @@ if ($externalRef || $orderIdParam) {
                 </a>
                 <?php if ($isGuest): ?>
                     <a href="login.php?redirect=empresas.php" class="btn-cta" style="background:#0F2A4A; color:#FFFFFF !important; border:1px solid #0F2A4A;">
-                        <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                        <i class="fas fa-sign-in-alt"></i> Iniciar Sesión B2B
+                    </a>
+                <?php else: ?>
+                    <a href="api/index.php?action=auth_logout" class="btn-cta" style="background:#F1F5F9; color:#64748B !important; border:1px solid #CBD5E1; font-size:0.82rem; padding:6px 12px;" title="Cerrar Sesión Corporativa">
+                        <i class="fas fa-sign-out-alt"></i> Salir
                     </a>
                 <?php endif; ?>
             </div>

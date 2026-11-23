@@ -12,6 +12,13 @@ if (!$currentUser) {
     exit;
 }
 
+// Segregación nativa: si el usuario es empresa y no solicita explícitamente modo personal, redirigir a su suite B2B
+$isB2bUser = ($currentUser['tipo_persona'] ?? '') === 'JURIDICA' || !empty($currentUser['empresa_rut']) || !empty($currentUser['empresa_razon_social']);
+if ($isB2bUser && !isset($_GET['personal_mode'])) {
+    header("Location: empresas.php");
+    exit;
+}
+
 $userDisplayName = htmlspecialchars($currentUser['nombre'] . ' ' . $currentUser['apellido']);
 $userEmail = htmlspecialchars($currentUser['email']);
 $userAvatar = !empty($currentUser['avatar_url']) ? htmlspecialchars($currentUser['avatar_url']) : null;
