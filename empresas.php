@@ -158,27 +158,104 @@ if ($externalRef || $orderIdParam) {
     <main class="b2b-layout">
         
         <?php if ($isGuest): ?>
-            <!-- Hero Comercial Público para Empresas y Prospectos B2B (Sin Datos Privados Expuestos) -->
-            <div style="background: linear-gradient(135deg, #0A1C33 0%, #0F2A4A 100%); color: #FFFFFF; border-radius: 16px; padding: 3rem 2.5rem; margin-bottom: 2.5rem; border: 1.5px solid #D4AF37; box-shadow: 0 10px 30px rgba(15,42,74,0.18); text-align:center;">
-                <span style="background:rgba(212,175,55,0.2); color:#F59E0B; border:1px solid rgba(212,175,55,0.4); padding:4px 14px; border-radius:9999px; font-size:0.8rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em;">
-                    🚀 Plataforma LegalTech Corporativa B2B
-                </span>
-                <h1 style="font-size:2.4rem; font-weight:800; margin:1rem 0 0.8rem; color:#FFFFFF; letter-spacing:-0.02em;">
-                    Firma Electrónica Masiva y Gestión de Nóminas para Empresas
+            <!-- Hero Comercial B2B: Conversión, Confianza y Propuesta de Valor -->
+            <div style="background: linear-gradient(135deg, #0A1C33 0%, #0F2A4A 100%); color: #FFFFFF; border-radius: 20px; padding: 3.5rem 2.5rem; margin-bottom: 3rem; border: 1.5px solid #D4AF37; box-shadow: 0 15px 35px rgba(15,42,74,0.22); text-align: center; position: relative; overflow: hidden;">
+                <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(212,175,55,0.18); color:#F59E0B; border:1px solid rgba(212,175,55,0.4); padding:6px 16px; border-radius:9999px; font-size:0.82rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:1.25rem;">
+                    <i class="fas fa-briefcase"></i> LegalTech para Recursos Humanos, Corredoras y Empresas
+                </div>
+                
+                <h1 style="font-size: 2.6rem; font-weight: 800; line-height: 1.2; margin: 0 auto 1.25rem; color: #FFFFFF; letter-spacing: -0.02em; max-width: 900px;">
+                    Digitaliza y Firma Masivamente los Contratos de tu Empresa en <span style="color:#D4AF37;">1 Clic</span>
                 </h1>
-                <p style="color:#CBD5E1; font-size:1.05rem; line-height:1.6; max-width:780px; margin:0 auto 1.75rem;">
-                    Automatiza la emisión de cientos de contratos laborales, anexos y arriendos en 1 clic. Despacho directo al WhatsApp oficial de tus trabajadores con 98% de tasa de firma y validez ante la Dirección del Trabajo (Ley N° 21.327) y tribunales (Ley N° 19.799).
+                
+                <p style="color: #CBD5E1; font-size: 1.12rem; line-height: 1.65; max-width: 820px; margin: 0 auto 2.25rem;">
+                    Despacha cientos de contratos laborales, anexos y arriendos con firma electrónica con plena validez jurídica. Tus trabajadores firman cómodamente desde su celular o WhatsApp sin descargar apps, con 98% de tasa de respuesta inmediata y cumplimiento formal ante la <strong>Dirección del Trabajo (Ley N° 21.327)</strong> y tribunales (Ley N° 19.799).
                 </p>
-                <div style="display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
-                    <a href="login.php?tab=registro&redirect=empresas.php" class="btn-cta btn-gold" style="padding:12px 24px; font-size:1rem; font-weight:800;">
-                        <i class="fas fa-user-plus"></i> Crear Cuenta Empresa Gratis
+                
+                <!-- CTAs Principales de Conversión -->
+                <div style="display: flex; justify-content: center; align-items: center; gap: 1.2rem; flex-wrap: wrap;">
+                    <a href="login.php?tab=registro&redirect=empresas.php" class="btn-cta btn-gold" style="padding: 14px 28px; font-size: 1.05rem; font-weight: 800; box-shadow: 0 4px 15px rgba(212,175,55,0.4);">
+                        <i class="fas fa-rocket"></i> Crear Cuenta Empresa Gratis
                     </a>
-                    <a href="login.php?redirect=empresas.php" class="btn-cta" style="background:#FFFFFF; color:#0A1C33 !important; padding:12px 22px; font-size:0.95rem; font-weight:700;">
+                    <a href="login.php?redirect=empresas.php" class="btn-cta" style="background: rgba(255,255,255,0.12); color: #FFFFFF !important; border: 1.5px solid rgba(255,255,255,0.3); padding: 14px 24px; font-size: 1rem; font-weight: 700; backdrop-filter: blur(5px);">
                         <i class="fas fa-sign-in-alt"></i> Iniciar Sesión B2B
                     </a>
-                    <a href="https://wa.me/56984180479?text=Hola,%20solicito%20una%20demostraci%C3%B3n%20corporativa%20de%20SinNotario%20Empresas" target="_blank" class="btn-cta" style="background:#10B981; color:#FFFFFF !important; padding:12px 22px; font-size:0.95rem; font-weight:700;">
-                        <i class="fab fa-whatsapp"></i> Agendar Demo con un Ejecutivo
+                    <a href="https://wa.me/56984180479?text=Hola,%20solicito%20una%20demostraci%C3%B3n%20comercial%20de%20SinNotario%20Empresas" target="_blank" class="btn-cta" style="background: #10B981; color: #FFFFFF !important; padding: 14px 24px; font-size: 1rem; font-weight: 700; box-shadow: 0 4px 15px rgba(16,185,129,0.3);">
+                        <i class="fab fa-whatsapp"></i> Hablar con un Ejecutivo
                     </a>
+                </div>
+                
+                <!-- Métricas de Impacto Comercial -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem; max-width: 860px; margin: 3rem auto 0; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.12);">
+                    <div>
+                        <div style="font-size: 2.2rem; font-weight: 800; color: #D4AF37;">98%</div>
+                        <div style="font-size: 0.85rem; color: #94A3B8; font-weight: 600;">Tasa de firma en 24h</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 2.2rem; font-weight: 800; color: #D4AF37;">-85%</div>
+                        <div style="font-size: 0.85rem; color: #94A3B8; font-weight: 600;">Ahorro en trámites y notarías</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 2.2rem; font-weight: 800; color: #D4AF37;">1 Clic</div>
+                        <div style="font-size: 0.85rem; color: #94A3B8; font-weight: 600;">Emisión para todo el personal</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 2.2rem; font-weight: 800; color: #D4AF37;">100%</div>
+                        <div style="font-size: 0.85rem; color: #94A3B8; font-weight: 600;">Válido DT y Ley 19.799</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección: Cómo Funciona en 3 Simples Pasos (Marketing Visual) -->
+            <div style="margin-bottom: 3.5rem;">
+                <div style="text-align: center; max-width: 650px; margin: 0 auto 2.25rem;">
+                    <span class="card-category laboral" style="font-size: 0.78rem;">Flujo Automatizado</span>
+                    <h2 style="font-size: 1.9rem; font-weight: 800; color: var(--primary); margin: 0.4rem 0;">¿Cómo funciona para tu empresa?</h2>
+                    <p style="color: #64748B; font-size: 0.98rem; margin: 0;">Olvídate del papel, los traslados y el papeleo notarial en tres simples etapas.</p>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+                    <!-- Paso 1 -->
+                    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 2rem; position: relative; box-shadow: var(--shadow-sm); display: flex; flex-direction: column;">
+                        <div style="width: 48px; height: 48px; border-radius: 12px; background: #DCFCE7; color: #16A34A; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 800; margin-bottom: 1.25rem;">
+                            1
+                        </div>
+                        <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--primary); margin: 0 0 0.6rem;">Carga tu Nómina</h3>
+                        <p style="font-size: 0.92rem; color: #64748B; line-height: 1.55; margin: 0 0 1rem; flex-grow: 1;">
+                            Importa tu planilla Excel o CSV habitual con los datos de tus colaboradores. El sistema autovalida los RUTs con Módulo 11 y genera los contratos en segundos.
+                        </p>
+                        <div style="background: #F8FAFC; border-radius: 8px; padding: 0.6rem 0.85rem; font-size: 0.8rem; color: #475569; font-weight: 600;">
+                            <i class="fas fa-check text-green-600"></i> Plantillas predefinidas o propias
+                        </div>
+                    </div>
+                    
+                    <!-- Paso 2 -->
+                    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 2rem; position: relative; box-shadow: var(--shadow-sm); display: flex; flex-direction: column;">
+                        <div style="width: 48px; height: 48px; border-radius: 12px; background: #DBEAFE; color: #2563EB; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 800; margin-bottom: 1.25rem;">
+                            2
+                        </div>
+                        <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--primary); margin: 0 0 0.6rem;">Despacho Directo Multicanal</h3>
+                        <p style="font-size: 0.92rem; color: #64748B; line-height: 1.55; margin: 0 0 1rem; flex-grow: 1;">
+                            Tus trabajadores reciben una notificación instantánea por <strong>WhatsApp Corporativo y Correo Electrónico</strong> con enlace seguro y clave temporal de firma.
+                        </p>
+                        <div style="background: #F8FAFC; border-radius: 8px; padding: 0.6rem 0.85rem; font-size: 0.8rem; color: #475569; font-weight: 600;">
+                            <i class="fas fa-mobile-alt text-blue-600"></i> Firma en 1 toque desde cualquier teléfono
+                        </div>
+                    </div>
+                    
+                    <!-- Paso 3 -->
+                    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 2rem; position: relative; box-shadow: var(--shadow-sm); display: flex; flex-direction: column;">
+                        <div style="width: 48px; height: 48px; border-radius: 12px; background: #FEF3C7; color: #D97706; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 800; margin-bottom: 1.25rem;">
+                            3
+                        </div>
+                        <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--primary); margin: 0 0 0.6rem;">Custodia y Carpeta DT</h3>
+                        <p style="font-size: 0.92rem; color: #64748B; line-height: 1.55; margin: 0 0 1rem; flex-grow: 1;">
+                            El Representante Legal firma todo el lote en paralelo. Los contratos se sellan con <strong>código QR y Hash SHA-256</strong>, listos para descargar o subir a Mi DT.
+                        </p>
+                        <div style="background: #F8FAFC; border-radius: 8px; padding: 0.6rem 0.85rem; font-size: 0.8rem; color: #475569; font-weight: 600;">
+                            <i class="fas fa-shield-alt text-amber-600"></i> Bóveda criptográfica inalterable Cloudflare R2
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -318,7 +395,7 @@ if ($externalRef || $orderIdParam) {
                         <div style="width:40px; height:40px; border-radius:8px; background:#DCFCE7; color:#15803D; display:flex; align-items:center; justify-content:center; font-size:1.2rem; margin-bottom:1rem;">
                             <i class="fas fa-file-excel"></i>
                         </div>
-                        <h4 style="font-size:1.05rem; font-weight:700; color:var(--primary); margin:0 0 0.5rem;">Smart Bulk Wizard</h4>
+                        <h4 style="font-size:1.05rem; font-weight:700; color:var(--primary); margin:0 0 0.5rem;">Emisión Masiva desde Excel</h4>
                         <p style="font-size:0.88rem; color:#64748B; margin:0; line-height:1.5;">Arrastra tu planilla Excel o CSV con cientos de colaboradores y genera contratos individuales validados con Módulo 11 en segundos.</p>
                     </div>
                     <div style="background:#FFF; padding:1.5rem; border-radius:12px; border:1px solid #E2E8F0;">
@@ -341,6 +418,43 @@ if ($externalRef || $orderIdParam) {
                         </div>
                         <h4 style="font-size:1.05rem; font-weight:700; color:var(--primary); margin:0 0 0.5rem;">Factura Electrónica con IVA</h4>
                         <p style="font-size:0.88rem; color:#64748B; margin:0; line-height:1.5;">Emisión inmediata de Factura Afecta DTE para deducir el 100% del gasto tributario e IVA crédito fiscal de tu empresa ante el SII.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección Preguntas Frecuentes Corporativas (Marketing & FAQ) -->
+            <div style="max-width:850px; margin:0 auto 3.5rem;">
+                <div style="text-align:center; margin-bottom:2rem;">
+                    <h3 style="font-size:1.6rem; font-weight:800; color:var(--primary); margin:0 0 0.4rem;">Preguntas Frecuentes para Empresas</h3>
+                    <p style="color:#64748B; font-size:0.95rem; margin:0;">Todo lo que el área legal y RRHH necesita saber antes de comenzar.</p>
+                </div>
+                
+                <div style="display:flex; flex-direction:column; gap:1rem;">
+                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem 1.5rem;">
+                        <h4 style="font-size:1rem; font-weight:700; color:var(--primary); margin:0 0 0.4rem;">
+                            <i class="fas fa-question-circle" style="color:var(--gold);"></i> ¿Tiene validez ante la Dirección del Trabajo (DT)?
+                        </h4>
+                        <p style="font-size:0.9rem; color:#64748B; margin:0; line-height:1.5;">
+                            Sí, 100%. Cumple a cabalidad con la Ley N° 21.327 sobre modernización de la Dirección del Trabajo y la Circular N° 34, permitiendo exportar contratos y anexos firmados para su carga inmediata en el Registro Electrónico Laboral (Mi DT).
+                        </p>
+                    </div>
+                    
+                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem 1.5rem;">
+                        <h4 style="font-size:1rem; font-weight:700; color:var(--primary); margin:0 0 0.4rem;">
+                            <i class="fas fa-question-circle" style="color:var(--gold);"></i> ¿Los trabajadores deben descargar alguna aplicación o registrarse?
+                        </h4>
+                        <p style="font-size:0.9rem; color:#64748B; margin:0; line-height:1.5;">
+                            No. El trabajador recibe un enlace directo por WhatsApp o email con token cifrado. Puede leer su contrato íntegro y firmar en segundos desde el navegador web de cualquier teléfono móvil.
+                        </p>
+                    </div>
+                    
+                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem 1.5rem;">
+                        <h4 style="font-size:1rem; font-weight:700; color:var(--primary); margin:0 0 0.4rem;">
+                            <i class="fas fa-question-circle" style="color:var(--gold);"></i> ¿Las bolsas de firmas tienen fecha de vencimiento?
+                        </h4>
+                        <p style="font-size:0.9rem; color:#64748B; margin:0; line-height:1.5;">
+                            No expiran. Las firmas prepagadas quedan abonadas a la cuenta de tu empresa hasta que decidas utilizarlas, sin mensualidades ni cobros de mantención.
+                        </p>
                     </div>
                 </div>
             </div>
