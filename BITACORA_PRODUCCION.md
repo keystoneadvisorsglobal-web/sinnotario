@@ -2219,3 +2219,33 @@
      - Endpoint `sign_document_signer` conectado al `SigningManager` para registrar evidencia criptográfica, IP, User-Agent y estado final del trámite.
   4) **Verificación:** Pruebas en caliente por CLI ejecutando tanto FES como FEA con respuestas válidas; verificación sintáctica PHP Lint 0 errores y smoke test integral HTTP 200 en las 8 rutas de producción.
 - **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en Producción.
+
+### [2026-11-14 23:59] - Sin Notario (Producción)
+- **Ambiente Destino:**  (PRODUCCIÓN Hostinger)
+- **Identificador:**  / , , , , 
+- **Componentes Promovidos:** , , , 
+- **Resultado de Ejecución:** Éxito absoluto. Certificación visual E2E en QA sin errores. Endpoint de visor y descarga PDF  respondiendo HTTP/2 200 con binario de 7.2 KB en producción. Resolución dinámica de host en correos corporativos activa. Quality Gates de PHP superados sin advertencias. Tarjeta madre SN-101 promovida a DONE.
+
+### [2026-11-14 23:59] - Sin Notario (Producción)
+- **Ambiente Destino:** `https://sinnotario.cl` (PRODUCCIÓN Hostinger)
+- **Identificador:** `SOL-0257` / `SN-101`, `SN-102`, `SN-103`, `SN-109`, `SN-110`
+- **Componentes Promovidos:** `firmar.php`, `api/index.php`, `src/Services/B2BService.php`, `config/app.php`
+- **Resultado de Ejecución:** Éxito absoluto. Certificación visual E2E en QA sin observaciones. Endpoint de visor y descarga PDF `download_document_pdf` respondiendo HTTP/2 200 con binario de 7.2 KB en producción. Resolución dinámica de host en correos corporativos activa. Quality Gates de PHP superados sin advertencias. Tarjeta madre SN-101 y bugs asociados promovidos a DONE.
+
+### [2026-11-21 11:30] - Sin Notario (Producción)
+- **Ambiente Destino:** `https://sinnotario.cl` (PRODUCCIÓN Hostinger)
+- **Identificador:** `SOL-0339`
+- **Componentes Promovidos:** `RateLimiter.php`, `api/index.php`, `login.php`, `admin.php`, `src/Services/AuthService.php`
+- **Resultado de Ejecución:** Éxito absoluto. Implementación de Rate Limiting nativo persistido en SQLite (Token Bucket con tabla `rate_limits`), protegiendo endpoints críticos de fuerza bruta (`login`, `auth_verify_otp`, `admin_auth_verify_otp`, `download_document_pdf`). Blindaje estricto de descarga de PDF oficial contra enumeración IDOR exigiendo token de acceso o sesión de compareciente para documentos en proceso de firma. Pruebas de ataque simulado arrojando HTTP 429 Too Many Requests y HTTP 403 Forbidden exitosas. Smoke test HTTP/2 200 en producción.
+
+### [2026-11-23 09:41] - Sin Notario (Producción)
+- **Ambiente Destino:** `https://sinnotario.cl` (PRODUCCIÓN Hostinger)
+- **Identificador:** `SOL-0340`
+- **Componentes Promovidos:** `index.php`, `empresas.php`, `redactar.php`, `assets/js/app.js`
+- **Resultado de Ejecución:** Éxito absoluto. Implementación integral de Quick Wins de UX/UI y conversión orientados a Persona Natural y Empresa (B2B):
+  1) **Catálogo Total en Home:** Se levantó la restricción de paginación de 3 en 3 en `app.js` e `index.php`, mostrando de inmediato las 13 plantillas certificadas con precios y acceso en 1 clic.
+  2) **Apertura de Suite Empresas B2B:** `empresas.php` desacoplada del muro de autenticación obligatorio. Visitantes y prospectos corporativos pueden explorar planes, precios por volumen, descargar la planilla Excel de ejemplo y ejecutar la simulación de firma antes de registrarse.
+  3) **Enlace Directo en Navbar:** Agregado el botón destacado de `Empresas B2B` en el header principal hacia `empresas.php`.
+  4) **Auto-salto Unipersonal en Redacción:** En declaraciones juradas de residencia e ingresos, el wizard omite automáticamente el paso de contraparte, reduciendo la experiencia a 3 pasos reales.
+  5) **Verificación:** Quality Gates PHP Lint 0 errores, certificación funcional en QA (`https://qa.sinnotario.cl`) y smoke test integral HTTP/2 200 en las 8 rutas críticas de producción.
+- **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en Producción.
