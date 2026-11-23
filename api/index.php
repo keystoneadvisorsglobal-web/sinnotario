@@ -1029,7 +1029,10 @@ try {
         // 18. Obtener datos de empresa del usuario autenticado o crear perfil empresa
         case 'b2b_get_company':
             $user = AuthService::getCurrentUser();
-            $userId = $user ? $user['id'] : null;
+            if (!$user) {
+                jsonResponse(false, null, 'Sesión corporativa requerida', 401);
+            }
+            $userId = $user['id'];
 
             $rutEmpresa = isset($_GET['rut']) ? trim($_GET['rut']) : ($user['empresa_rut'] ?? '78.089.686-8');
             $razonSocial = isset($_GET['razon_social']) ? trim($_GET['razon_social']) : ($user['empresa_razon_social'] ?? 'Keystone Advisors SpA');
@@ -1037,7 +1040,7 @@ try {
             $company = B2BService::getOrCreateCompany($userId, [
                 'rut' => $rutEmpresa,
                 'razon_social' => $razonSocial,
-                'rep_legal_nombre' => $user ? ($user['nombre'] . ' ' . $user['apellido']) : 'Maritza Vásquez',
+                'rep_legal_nombre' => ($user['nombre'] . ' ' . $user['apellido']),
                 'rep_legal_rut' => $user['rut'] ?? '17.297.004-4',
                 'rep_legal_email' => $user['email'] ?? 'contacto@sinnotario.cl'
             ]);
