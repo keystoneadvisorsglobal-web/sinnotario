@@ -1,5 +1,18 @@
 # 📝 BITÁCORA DE DESPLIEGUES A PRODUCCIÓN: SINNOTARIO.CL
 
+### [2026-11-23 11:35 UTC-3] - SOL-0343
+- **Cliente / Proyecto:** Keystone Advisors / SinNotario.cl
+- **Ambiente Destino:** Producción (`https://sinnotario.cl`)
+- **Identificador de Solución:** `SOL-0343`
+- **Alcance de los Cambios:**
+  - **Marketing B2B & Conversión: Rediseño de Landing Comercial para Empresas (Flujo en 3 Pasos, Métricas y FAQ):**
+    1. **Hero Comercial Orientado a Beneficios y Conversión:** Rediseño enfocado en valor comercial para RRHH, corredoras y gerencias, incorporando indicadores clave (98% de tasa de firma en 24h, -85% de ahorro frente a notarías, 100% de cumplimiento legal ante la Dirección del Trabajo Ley N° 21.327 y tribunales Ley N° 19.799).
+    2. **Explicación Visual del Flujo en 3 Etapas:** Carga de Nómina (validación Módulo 11), Despacho Directo Multicanal (WhatsApp y Email sin descarga de apps) y Custodia Legal (código QR y Bóveda R2 lista para Mi DT).
+    3. **Sección de Preguntas Frecuentes (FAQ):** Resolución inmediata de dudas clave sobre validez ante la DT, experiencia sin apps para trabajadores y vigencia ilimitada de las bolsas de firmas.
+    4. **CTAs Directos y Segregación:** Conversión dirigida a 'Crear Cuenta Empresa Gratis', 'Iniciar Sesión B2B' y 'Hablar con un Ejecutivo (WhatsApp)'.
+    5. **Pruebas Validadas:** Verificación sintáctica PHP Lint 0 errores, chequeo de renderizado y batería completa de smoke tests HTTP 200 OK en todos los endpoints de producción.
+- **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en QA y Producción.
+
 ### [2026-11-23 11:30 UTC-3] - SOL-0342
 - **Cliente / Proyecto:** Keystone Advisors / SinNotario.cl
 - **Ambiente Destino:** Producción (`https://sinnotario.cl`)
