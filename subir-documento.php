@@ -10,6 +10,7 @@ require_once __DIR__ . '/database/Database.php';
 require_once __DIR__ . '/src/Services/AuthService.php';
 
 $currentUser = AuthService::getCurrentUser();
+$isB2bUser = $currentUser && (($currentUser['tipo_persona'] ?? '') === 'JURIDICA' || !empty($currentUser['empresa_rut']) || !empty($currentUser['empresa_razon_social']));
 $pdo = Database::getInstance();
 $stmtSets = $pdo->query("SELECT * FROM system_settings");
 $settingsRows = $stmtSets ? $stmtSets->fetchAll(PDO::FETCH_ASSOC) : [];
@@ -311,14 +312,20 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
                 <li><a href="index.php">Trámites</a></li>
                 <li><a href="subir-documento.php" style="color: #0369A1; font-weight: 700;"><i class="fas fa-file-upload"></i> Subir Documento</a></li>
                 <li><a href="verificar.php">Verificar</a></li>
-                <li><a href="index.php#empresas">Empresas</a></li>
+                <li><a href="empresas.php" style="color: #D4AF37; font-weight: 700;"><i class="fas fa-building"></i> Empresas B2B</a></li>
                 <li><a href="<?= $supportWaUrl ?>?text=Hola,%20necesito%20asistencia%20legal%20en%20SinNotario.cl" target="_blank" class="nav-whatsapp"><i class="fab fa-whatsapp"></i> <?= htmlspecialchars($supportWaDisplay) ?></a></li>
             </ul>
             <div style="display:flex; align-items:center; gap:10px;">
                 <?php if ($currentUser): ?>
-                    <a href="mi-cuenta.php" class="btn-cta" style="background:#0F2A4A; color:#FFFFFF; padding:0.5rem 0.9rem; font-size:0.85rem; display:inline-flex; align-items:center; gap:6px;">
-                        <i class="fas fa-folder-open"></i> Mi Bóveda (<?= htmlspecialchars($currentUser['nombre']) ?>)
-                    </a>
+                    <?php if ($isB2bUser): ?>
+                        <a href="empresas.php" class="btn-cta btn-gold" style="padding:0.5rem 0.9rem; font-size:0.85rem; display:inline-flex; align-items:center; gap:6px; font-weight:800; color:#0A1C33;">
+                            <i class="fas fa-building"></i> Panel Empresa
+                        </a>
+                    <?php else: ?>
+                        <a href="mi-cuenta.php" class="btn-cta" style="background:#0F2A4A; color:#FFFFFF; padding:0.5rem 0.9rem; font-size:0.85rem; display:inline-flex; align-items:center; gap:6px;">
+                            <i class="fas fa-folder-open"></i> Mi Bóveda (<?= htmlspecialchars($currentUser['nombre']) ?>)
+                        </a>
+                    <?php endif; ?>
                 <?php else: ?>
                     <a href="login.php" style="color:#0F2A4A; font-weight:700; text-decoration:none; font-size:0.85rem; padding:0.45rem 0.75rem; border-radius:6px; border:1px solid #CBD5E1; display:inline-flex; align-items:center; gap:6px;">
                         <i class="fas fa-lock"></i> Mi Cuenta

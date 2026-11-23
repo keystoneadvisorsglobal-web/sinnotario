@@ -7,6 +7,7 @@
 $config = require __DIR__ . '/config/app.php';
 require_once __DIR__ . '/src/Services/AuthService.php';
 $currentUser = AuthService::getCurrentUser();
+$isB2bUser = $currentUser && (($currentUser['tipo_persona'] ?? '') === 'JURIDICA' || !empty($currentUser['empresa_rut']) || !empty($currentUser['empresa_razon_social']));
 $page = isset($_GET['page']) ? $_GET['page'] : 'home';
 
 $supportWaUrl = 'https://wa.me/' . ($config['support_whatsapp_digits'] ?? '56984180479');
@@ -169,9 +170,15 @@ $supportWaRaw = $config['support_whatsapp'] ?? '+56984180479';
 
             <div style="display:flex; align-items:center; gap:10px;">
                 <?php if ($currentUser): ?>
-                    <a href="mi-cuenta.php" class="btn-cta" style="background:#0F2A4A; color:#FFFFFF; display:inline-flex; align-items:center; gap:6px;">
-                        <i class="fas fa-user-circle"></i> Mi Bóveda
-                    </a>
+                    <?php if ($isB2bUser): ?>
+                        <a href="empresas.php" class="btn-cta btn-gold" style="color:#0A1C33; font-weight:800; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 6px rgba(212,175,55,0.25);">
+                            <i class="fas fa-building"></i> Panel Empresa
+                        </a>
+                    <?php else: ?>
+                        <a href="mi-cuenta.php" class="btn-cta" style="background:#0F2A4A; color:#FFFFFF; display:inline-flex; align-items:center; gap:6px;">
+                            <i class="fas fa-user-circle"></i> Mi Bóveda
+                        </a>
+                    <?php endif; ?>
                 <?php else: ?>
                     <a href="login.php" style="color:#334155; font-weight:600; text-decoration:none; font-size:0.86rem; padding:0.45rem 0.85rem; border-radius:6px; border:1px solid #CBD5E1; display:inline-flex; align-items:center; gap:6px; background:#FFFFFF;">
                         <i class="fas fa-lock" style="color:#64748B;"></i> Mi Cuenta
