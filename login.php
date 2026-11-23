@@ -9,12 +9,14 @@ require_once __DIR__ . '/database/Database.php';
 
 $currentUser = AuthService::getCurrentUser();
 if ($currentUser) {
-    header("Location: mi-cuenta.php");
+    $isB2bUser = ($currentUser['tipo_persona'] ?? '') === 'JURIDICA' || !empty($currentUser['empresa_rut']) || !empty($currentUser['empresa_razon_social']);
+    $dest = !empty($_GET['redirect']) ? $_GET['redirect'] : ($isB2bUser ? 'empresas.php' : 'mi-cuenta.php');
+    header("Location: " . $dest);
     exit;
 }
 
 $tab = isset($_GET['tab']) && $_GET['tab'] === 'registro' ? 'registro' : 'login';
-$redirectUrl = isset($_GET['redirect']) ? htmlspecialchars($_GET['redirect']) : 'mi-cuenta.php';
+$redirectUrl = isset($_GET['redirect']) ? htmlspecialchars($_GET['redirect']) : '';
 $msg = isset($_GET['msg']) ? trim($_GET['msg']) : '';
 
 // Consultar Google Client ID configurado (en BD o .env)
@@ -420,9 +422,19 @@ if (empty($googleClientId)) {
     </div>
 
     <!-- Script de Gestión de Autenticación -->
-    <script src="assets/js/app.js?v=20261107_3"></script>
+    <script src="assets/js/app.js?v=20261123_SOL0341"></script>
     <script>
-        const redirectTarget = <?= json_encode($redirectUrl) ?>;
+        const explicitRedirect = <?= json_encode($redirectUrl) ?>;
+
+        function resolvePostLoginRedirect(userData) {
+            if (explicitRedirect && explicitRedirect.trim() !== '') {
+                return explicitRedirect;
+            }
+            if (userData && (userData.is_b2b || userData.tipo_persona === 'JURIDICA' || userData.default_redirect === 'empresas.php')) {
+                return 'empresas.php';
+            }
+            return 'mi-cuenta.php';
+        }
 
         function switchTab(tab) {
             const btnLogin = document.getElementById('tabBtnLogin');
@@ -502,9 +514,11 @@ if (empty($googleClientId)) {
                         document.getElementById('input2FaCode').focus();
                         showAlert(data.data.message || 'Código de seguridad enviado.', true);
                     } else {
-                        showAlert('¡Bienvenido! Redirigiendo a tu bóveda...', true);
+                        const targetUrl = resolvePostLoginRedirect(data.data);
+                        const msgWelcome = (data.data && data.data.is_b2b) ? '¡Bienvenido! Entrando a tu Suite Empresas B2B...' : '¡Bienvenido! Redirigiendo a tu bóveda...';
+                        showAlert(msgWelcome, true);
                         setTimeout(() => {
-                            window.location.href = redirectTarget;
+                            window.location.href = targetUrl;
                         }, 800);
                     }
                 } else {
@@ -542,9 +556,11 @@ if (empty($googleClientId)) {
                 const data = await res.json();
 
                 if (data.success) {
-                    showAlert('¡Identidad verificada exitosamente! Entrando a tu bóveda...', true);
+                    const targetUrl = resolvePostLoginRedirect(data.data);
+                    const msgOk = (data.data && data.data.is_b2b) ? '¡Identidad verificada! Entrando a tu Suite Empresas...' : '¡Identidad verificada exitosamente! Entrando a tu bóveda...';
+                    showAlert(msgOk, true);
                     setTimeout(() => {
-                        window.location.href = redirectTarget;
+                        window.location.href = targetUrl;
                     }, 800);
                 } else {
                     showAlert(data.error || 'Código incorrecto o expirado.');
@@ -647,9 +663,11 @@ if (empty($googleClientId)) {
                 const data = await res.json();
 
                 if (data.success) {
-                    showAlert('¡Cuenta creada exitosamente! Ingresando a tu zona privada...', true);
+                    const targetUrl = resolvePostLoginRedirect(data.data);
+                    const msgReg = (data.data && data.data.is_b2b) ? '¡Empresa registrada exitosamente! Abriendo tu Suite B2B...' : '¡Cuenta creada exitosamente! Ingresando a tu zona privada...';
+                    showAlert(msgReg, true);
                     setTimeout(() => {
-                        window.location.href = redirectTarget;
+                        window.location.href = targetUrl;
                     }, 900);
                 } else {
                     showAlert(data.error || 'No fue posible crear la cuenta');
@@ -680,9 +698,10 @@ if (empty($googleClientId)) {
                 const data = await res.json();
 
                 if (data.success) {
+                    const targetUrl = resolvePostLoginRedirect(data.data);
                     showAlert('¡Identidad confirmada! Redirigiendo...', true);
                     setTimeout(() => {
-                        window.location.href = redirectTarget;
+                        window.location.href = targetUrl;
                     }, 800);
                 } else {
                     showAlert(data.error || 'Error al autenticar con Google');

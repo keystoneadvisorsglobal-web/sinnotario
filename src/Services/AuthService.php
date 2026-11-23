@@ -579,13 +579,21 @@ class AuthService {
         $stmtLogin = self::getDb()->prepare("UPDATE users SET ultimo_login = datetime('now') WHERE id = ?");
         $stmtLogin->execute([$user['id']]);
 
+        $isB2b = ($user['tipo_persona'] ?? '') === 'JURIDICA' || !empty($user['empresa_rut']) || !empty($user['empresa_razon_social']);
+        $defaultRedirect = $isB2b ? 'empresas.php' : 'mi-cuenta.php';
+
         return [
             'id' => $user['id'],
             'email' => $user['email'],
             'nombre' => $user['nombre'],
             'apellido' => $user['apellido'],
             'avatar_url' => $user['avatar_url'] ?? null,
-            'rut' => $user['rut'] ?? null
+            'rut' => $user['rut'] ?? null,
+            'tipo_persona' => $user['tipo_persona'] ?? 'NATURAL',
+            'empresa_razon_social' => $user['empresa_razon_social'] ?? null,
+            'empresa_rut' => $user['empresa_rut'] ?? null,
+            'is_b2b' => $isB2b,
+            'default_redirect' => $defaultRedirect
         ];
     }
 
