@@ -174,8 +174,8 @@ const NOTARY_EXCLUSIVE_KEYWORDS = [
 
 let allTemplates = [];
 let currentFilteredTemplates = [];
-let visibleCount = 3; // Mostrar inicialmente 3 y permitir "Cargar más"
-const PAGE_SIZE = 3;
+let visibleCount = 50; // Mostrar todos los trámites disponibles de inmediato (Quick Win SOL-0340)
+const PAGE_SIZE = 50;
 
 document.addEventListener('DOMContentLoaded', () => {
     initSearch();
@@ -199,7 +199,7 @@ async function loadTemplates(categoria = '') {
         if (json.success && json.data) {
             allTemplates = json.data;
             currentFilteredTemplates = allTemplates;
-            visibleCount = 3;
+            visibleCount = allTemplates.length || 50;
             renderTemplates();
         } else {
             grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color: #EF4444;">Error al cargar las plantillas.</div>';
@@ -279,7 +279,7 @@ function initSearch() {
         if (query.length === 0) {
             if (alertBox) alertBox.style.display = 'none';
             currentFilteredTemplates = allTemplates;
-            visibleCount = 3;
+            visibleCount = allTemplates.length || 50;
             renderTemplates();
             return;
         }
@@ -315,7 +315,7 @@ function initSearch() {
             t.descripcion.toLowerCase().includes(query) ||
             t.categoria.toLowerCase().includes(query)
         );
-        visibleCount = 3;
+        visibleCount = currentFilteredTemplates.length || 50;
         renderTemplates();
     });
 }

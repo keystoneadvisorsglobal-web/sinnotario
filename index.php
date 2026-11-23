@@ -163,7 +163,7 @@ $supportWaRaw = $config['support_whatsapp'] ?? '+56984180479';
                 <li><a href="index.php" class="<?= $page === 'home' ? 'active' : '' ?>">Trámites</a></li>
                 <li><a href="subir-documento.php" style="color: #0369A1; font-weight: 700;"><i class="fas fa-file-upload"></i> Subir Documento</a></li>
                 <li><a href="verificar.php">Verificar</a></li>
-                <li><a href="#empresas">Empresas</a></li>
+                <li><a href="empresas.php" style="color: #D4AF37; font-weight: 700;"><i class="fas fa-building"></i> Empresas B2B</a></li>
                 <li><a href="<?= $supportWaUrl ?>?text=Hola,%20necesito%20asistencia%20legal%20en%20SinNotario.cl" target="_blank" class="nav-whatsapp"><i class="fab fa-whatsapp"></i> <?= htmlspecialchars($supportWaDisplay) ?></a></li>
             </ul>
 
@@ -416,11 +416,11 @@ $supportWaRaw = $config['support_whatsapp'] ?? '+56984180479';
             <div class="footer-col">
                 <h3>Trámites Clave</h3>
                 <ul>
-                    <li><a href="#tramites">Arriendo Ley 21.461</a></li>
-                    <li><a href="#tramites">Promesa Compraventa</a></li>
-                    <li><a href="#tramites">Finiquito Laboral</a></li>
-                    <li><a href="#tramites">Declaración Residencia</a></li>
-                    <li><a href="#tramites">Salvoconducto Mudanza</a></li>
+                    <li><a href="redactar.php?slug=contrato-arriendo-ley-21461">Arriendo Ley 21.461</a></li>
+                    <li><a href="redactar.php?slug=promesa-compraventa-inmueble">Promesa Compraventa</a></li>
+                    <li><a href="redactar.php?slug=finiquito-laboral-mutuo-acuerdo">Finiquito Laboral</a></li>
+                    <li><a href="redactar.php?slug=declaracion-jurada-residencia">Declaración Residencia</a></li>
+                    <li><a href="redactar.php?slug=salvoconducto-mudanza">Salvoconducto Mudanza</a></li>
                 </ul>
             </div>
 
@@ -455,7 +455,7 @@ $supportWaRaw = $config['support_whatsapp'] ?? '+56984180479';
     </footer>
 
     <!-- Scripts -->
-    <script src="assets/js/app.js?v=20261106_2"></script>
+    <script src="assets/js/app.js?v=20261123_SOL0340"></script>
     <script>
         function scrollToVerify() {
             const el = document.getElementById('verificar');

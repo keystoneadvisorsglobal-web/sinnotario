@@ -1762,8 +1762,10 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                 if (parteBWrap) parteBWrap.style.display = 'none';
                 if (unipersonalNotice) unipersonalNotice.style.display = 'block';
                 if (signBWrap) signBWrap.style.display = 'none';
+                const p2 = document.getElementById('pStep2');
+                if (p2) p2.style.display = 'none';
                 setSafeText('lblStep1', 'Declarante');
-                setSafeText('lblStep2', 'Tipo Trámite');
+                setSafeText('lblStep3', 'Declaración');
                 setSafeText('step1Title', 'Paso 1: Datos del Declarante');
             } else if (CURRENT_TEMPLATE.slug === 'contrato-individual-trabajo') {
                 // Personalización para Contrato Individual de Trabajo (Código del Trabajo Art. 10)
@@ -4486,11 +4488,23 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                 }
             }
 
-            goToUniversalStep(step);
+            // Quick Win SOL-0340: En trámites unipersonales, omitir automáticamente el paso 2 de contraparte
+            let nextStep = step;
+            if (isUnipersonal) {
+                if (currentStep === 1 && step === 2) {
+                    nextStep = 3;
+                }
+            }
+
+            goToUniversalStep(nextStep);
         }
 
         function prevUniversalStep(step) {
-            goToUniversalStep(step);
+            let prevStep = step;
+            if (isUnipersonal && currentStep === 3 && step === 2) {
+                prevStep = 1;
+            }
+            goToUniversalStep(prevStep);
         }
 
         function goToUniversalStep(step) {
