@@ -1033,7 +1033,6 @@ if ($externalRef || $orderIdParam) {
                 </form>
             </div>
         </div>
-        <?php endif; ?>
 
     </main>
 
@@ -1460,6 +1459,7 @@ if ($externalRef || $orderIdParam) {
             </div>
         </div>
     </div>
+    <?php endif; ?>
 
     <script src="assets/js/app.js"></script>
     <script>
@@ -1467,11 +1467,11 @@ if ($externalRef || $orderIdParam) {
         let currentBatch = null;
         let parsedRows = [];
         let currentCompany = {
-            rut: '78.089.686-8',
-            razon_social: 'Keystone Advisors SpA',
-            rep_legal_nombre: 'Maritza Vásquez',
-            rep_legal_rut: '17.297.004-4',
-            rep_legal_email: 'contacto@sinnotario.cl'
+            rut: '',
+            razon_social: '',
+            rep_legal_nombre: '',
+            rep_legal_rut: '',
+            rep_legal_email: ''
         };
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -1500,8 +1500,8 @@ if ($externalRef || $orderIdParam) {
         }
 
         function updateCompanyUI() {
-            document.getElementById('dispRazonSocial').textContent = currentCompany.razon_social || 'Keystone Advisors SpA';
-            document.getElementById('dispRutEmpresa').textContent = currentCompany.rut || '78.089.686-8';
+            document.getElementById('dispRazonSocial').textContent = currentCompany.razon_social || '';
+            document.getElementById('dispRutEmpresa').textContent = currentCompany.rut || '';
             document.getElementById('dispTarifaTramo').textContent = '$' + Number(currentCompany.tarifa_tramo_clp || 7990).toLocaleString('es-CL') + ' CLP';
             document.getElementById('dispPlanEstado').textContent = currentCompany.plan_estado || 'ACTIVO';
             
