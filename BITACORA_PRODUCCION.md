@@ -1,5 +1,22 @@
 # 📝 BITÁCORA DE DESPLIEGUES A PRODUCCIÓN: SINNOTARIO.CL
 
+### [2026-11-24 09:28 UTC-3] - SOL-0352
+- **Cliente / Proyecto:** Keystone Advisors / SinNotario.cl
+- **Ambiente Destino:** Producción (`https://sinnotario.cl`)
+- **Identificador de Solución:** `SOL-0352`
+- **Alcance de los Cambios:**
+  - **Infraestructura & Frontend: Alojamiento Local y Autónomo de Librerías Vendor (Eliminación de CDNs Externos):**
+    1. **Independencia de Red e Infraestructura Propia:**
+       - Se descargaron las versiones productivas de `quill.min.js`, `quill.snow.min.css` y `papaparse.min.js`.
+       - Se estructuró el directorio local `assets/vendor/quill/` y `assets/vendor/` en el proyecto.
+    2. **Desacoplamiento en `empresas.php`:**
+       - Se sustituyeron los enlaces remotos de Cloudflare/JSDelivr por rutas relativas locales: `assets/vendor/quill/quill.min.js?v=1.3.7`, `assets/vendor/quill/quill.snow.min.css?v=1.3.7` y `assets/vendor/papaparse.min.js?v=5.4.1`.
+       - Con esto la plataforma no depende de servidores externos ni sufre bloqueos por extensiones o firewalls corporativos.
+    3. **Pruebas Validadas y Smoke Tests:**
+       - Comprobación de entrega de estáticos con encabezados HTTP/2 200 OK y caché de 7 días.
+       - PHP Lint remoto: 0 errores de sintaxis en `empresas.php`.
+- **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en QA y Producción.
+
 ### [2026-11-24 02:50 UTC-3] - SOL-0351
 - **Cliente / Proyecto:** Keystone Advisors / SinNotario.cl
 - **Ambiente Destino:** Producción (`https://sinnotario.cl`)
