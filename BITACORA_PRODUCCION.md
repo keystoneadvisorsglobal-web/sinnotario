@@ -1,5 +1,28 @@
 # 📝 BITÁCORA DE DESPLIEGUES A PRODUCCIÓN: SINNOTARIO.CL
 
+### [2026-11-24 00:55 UTC-3] - SOL-0344
+- **Cliente / Proyecto:** Keystone Advisors / SinNotario.cl
+- **Ambiente Destino:** Producción (`https://sinnotario.cl`)
+- **Identificador de Solución:** `SOL-0344`
+- **Alcance de los Cambios:**
+  - **Autenticación & Compliance B2B: Segregación Estricta de Registro (Persona Natural vs Empresa Jurídica) con Validación Módulo 11 en RUTs y DNS de Dominio Corporativo:**
+    1. **Bifurcación Visual y Funcional de Registro (`login.php`):**
+       - Implementación de selector de tipo de cuenta (`[👤 Cuenta Persona]` vs `[🏢 Cuenta Empresa]`), sincronizado dinámicamente con el parámetro `account_type=empresa`.
+       - **Supresión de Google OAuth para Empresas:** Para empresas queda estrictamente oculto el botón "Continuar con Google", exigiendo el registro corporativo auditado y formal con Razón Social, RUT empresa, Giro Comercial, Nombre y RUT del Representante Legal, correo corporativo y WhatsApp.
+       - Formularios independientes `#formRegisterPersona` y `#formRegisterEmpresa` con validación previa en cliente vía `RutHelper.validate()` y control de dominio.
+    2. **Validación Estricta en Backend (`src/Services/AuthService.php` y `api/index.php`):**
+       - Validación matemática con algoritmo Módulo 11 tanto para el `RUT Empresa` como para el `RUT Representante Legal` mediante `B2BService::validateAndFormatRut()`, rechazando con HTTP 400 cualquier dígito verificador inválido.
+       - Validación en tiempo real del dominio del correo corporativo mediante `checkdnsrr($domain, 'MX')` y `checkdnsrr($domain, 'A')` para rechazar dominios falsos o inexistentes en internet.
+       - Registro y aprovisionamiento automático de la entidad en `companies` con `tipo_persona = 'JURIDICA'` y asignación del usuario administrador.
+    3. **Actualización de Enlaces en Portal y B2B (`empresas.php` e `index.php`):**
+       - Enlaces de registro corporativo actualizados a `login.php?tab=registro&account_type=empresa&redirect=empresas.php`.
+    4. **Pruebas Validadas en QA y Producción:**
+       - PHP Lint remoto: 0 errores de sintaxis en `login.php`, `empresas.php`, `index.php`, `api/index.php` y `src/Services/AuthService.php`.
+       - Test de rechazo de RUT inválido (`11.111.111-2`): Retorna HTTP 400 Bad Request con mensaje descriptivo de verificación.
+       - Test de rechazo de dominio inexistente (`...@dominio-inexistente-sinnotario-9999.com`): Retorna HTTP 400 con mensaje de registros DNS/MX no encontrados.
+       - Smoke tests HTTP 200 OK en portada, login, empresas, redacción y verificación.
+- **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en QA y Producción.
+
 ### [2026-11-23 11:35 UTC-3] - SOL-0343
 - **Cliente / Proyecto:** Keystone Advisors / SinNotario.cl
 - **Ambiente Destino:** Producción (`https://sinnotario.cl`)
