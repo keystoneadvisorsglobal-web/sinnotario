@@ -1,5 +1,26 @@
 # 📝 BITÁCORA DE DESPLIEGUES A PRODUCCIÓN: SINNOTARIO.CL
 
+### [2026-11-24 02:50 UTC-3] - SOL-0351
+- **Cliente / Proyecto:** Keystone Advisors / SinNotario.cl
+- **Ambiente Destino:** Producción (`https://sinnotario.cl`)
+- **Identificador de Solución:** `SOL-0351`
+- **Alcance de los Cambios:**
+  - **Suite B2B & Plantillas: Editor Enriquecido Quill.js con Toolbar Legal y Selector de Variables en 1 Clic:**
+    1. **Integración de Quill.js (`empresas.php`):**
+       - Inclusión de librerías CDN oficiales de Quill.js v1.3.6 (CSS Snow y script core).
+       - Estilos adaptados con altura responsiva, bordes suaves y tipografía de lectura clara.
+    2. **Toolbar Legal Especializado:**
+       - Herramientas configuradas para instrumentos jurídicos: Títulos de cláusulas (`h1`, `h2`, `h3`), estilos de texto (`bold`, `italic`, `underline`), alineaciones de texto y listas ordenadas/viñetas.
+    3. **Barra de Variables en 1 Clic (`var-chip`):**
+       - Chips interactivos para insertar en el cursor: `{{NOMBRE}}`, `{{RUT}}`, `{{EMAIL}}`, `{{TELEFONO}}`, `{{CARGO}}`, `{{SUELDO}}`, `{{FECHA_INICIO}}`, `{{DIRECCION}}`, `{{COMUNA}}`, `{{EMPRESA_RAZON_SOCIAL}}`, `{{EMPRESA_RUT}}` y botón para crear variables a medida (`promptCustomVariable`).
+    4. **Soporte Completo de Edición y Guardado:**
+       - Apertura unificada tanto para plantillas nuevas como para plantillas clonadas o existentes (`openTemplateEditor(tpl)`).
+       - Sincronización automática de texto plano para el motor de generación PDF (`DocumentPdfService.php`) y extracción de variables para el descargador de planillas Excel.
+    5. **Pruebas Validadas y Smoke Tests:**
+       - PHP Lint remoto: 0 errores de sintaxis en `empresas.php` en QA y Producción.
+       - HTTP 200 OK verificado en `https://sinnotario.cl/empresas.php` y `https://qa.sinnotario.cl/empresas.php`.
+- **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en QA y Producción.
+
 ### [2026-11-24 02:40 UTC-3] - SOL-0350
 - **Cliente / Proyecto:** Keystone Advisors / SinNotario.cl
 - **Ambiente Destino:** Producción (`https://sinnotario.cl`)
