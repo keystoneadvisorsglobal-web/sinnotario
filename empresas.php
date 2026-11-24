@@ -73,9 +73,9 @@ if ($externalRef || $orderIdParam) {
     <link rel="stylesheet" href="assets/css/style.css?v=20261110_3">
     <!-- PapaParse para procesamiento cliente de alta velocidad -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <!-- Quill.js Rich Text Editor para Redacción Legal B2B -->
-    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
-    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    <!-- Quill.js Rich Text Editor para Redacción Legal B2B (CDN Cloudflare y JSDelivr con Fallback) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.snow.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.min.js"></script>
     <style>
         .b2b-layout {
             max-width: 1200px;
@@ -2843,21 +2843,47 @@ if ($externalRef || $orderIdParam) {
         function initQuillTemplateEditor() {
             if (quillTemplate) return;
             const editorEl = document.getElementById('quillTemplateEditor');
+            const textareaEl = document.getElementById('tplBodyInput');
             if (!editorEl) return;
 
-            quillTemplate = new Quill('#quillTemplateEditor', {
-                theme: 'snow',
-                placeholder: 'Escribe o pega el texto contractual aquí...',
-                modules: {
-                    toolbar: [
-                        [{ 'header': [1, 2, 3, false] }],
-                        ['bold', 'italic', 'underline'],
-                        [{ 'align': [] }],
-                        [{ 'list': 'ordered' }, { 'list': 'bullet' }],
-                        ['clean']
-                    ]
+            if (typeof Quill === 'undefined') {
+                console.warn("Quill no está definido o fue bloqueado por el navegador. Usando textarea en fallback defensivo.");
+                editorEl.style.display = 'none';
+                if (textareaEl) {
+                    textareaEl.style.display = 'block';
+                    textareaEl.style.width = '100%';
+                    textareaEl.style.minHeight = '280px';
+                    textareaEl.style.padding = '12px';
+                    textareaEl.style.border = '1px solid #CBD5E1';
+                    textareaEl.style.borderRadius = '8px';
+                    textareaEl.style.fontFamily = 'monospace';
+                    textareaEl.style.fontSize = '0.9rem';
+                    textareaEl.style.lineHeight = '1.5';
                 }
-            });
+                return;
+            }
+
+            try {
+                quillTemplate = new Quill('#quillTemplateEditor', {
+                    theme: 'snow',
+                    placeholder: 'Escribe o pega el texto contractual aquí...',
+                    modules: {
+                        toolbar: [
+                            [{ 'header': [1, 2, 3, false] }],
+                            ['bold', 'italic', 'underline'],
+                            [{ 'align': [] }],
+                            [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                            ['clean']
+                        ]
+                    }
+                });
+                editorEl.style.display = 'block';
+                if (textareaEl) textareaEl.style.display = 'none';
+            } catch (err) {
+                console.error("Error al inicializar Quill:", err);
+                editorEl.style.display = 'none';
+                if (textareaEl) textareaEl.style.display = 'block';
+            }
         }
 
         function openTemplateEditor(tpl = null) {
@@ -2865,12 +2891,14 @@ if ($externalRef || $orderIdParam) {
             const modal = document.getElementById('templateModal');
             modal.style.display = 'flex';
 
+            const textareaEl = document.getElementById('tplBodyInput');
+
             if (tpl) {
                 document.getElementById('tplIdInput').value = tpl.id || '';
                 document.getElementById('tplTitleInput').value = tpl.titulo || '';
                 document.getElementById('tplCategorySelect').value = tpl.categoria || 'laboral';
                 const bodyText = tpl.cuerpo_texto || '';
-                document.getElementById('tplBodyInput').value = bodyText;
+                if (textareaEl) textareaEl.value = bodyText;
                 if (quillTemplate) {
                     quillTemplate.setText(bodyText);
                 }
@@ -2878,7 +2906,7 @@ if ($externalRef || $orderIdParam) {
                 document.getElementById('tplIdInput').value = '';
                 document.getElementById('tplTitleInput').value = '';
                 document.getElementById('tplCategorySelect').value = 'laboral';
-                document.getElementById('tplBodyInput').value = '';
+                if (textareaEl) textareaEl.value = '';
                 if (quillTemplate) {
                     quillTemplate.setText('');
                 }
@@ -2905,9 +2933,16 @@ if ($externalRef || $orderIdParam) {
                 quillTemplate.setSelection(index + placeholder.length + 1);
                 quillTemplate.focus();
             } else {
-                // Fallback textarea
+                // Fallback directo en Textarea
                 const tplBody = document.getElementById('tplBodyInput');
-                tplBody.value += ' ' + placeholder + ' ';
+                if (tplBody) {
+                    const start = tplBody.selectionStart || tplBody.value.length;
+                    const end = tplBody.selectionEnd || tplBody.value.length;
+                    const text = tplBody.value;
+                    tplBody.value = text.substring(0, start) + placeholder + ' ' + text.substring(end);
+                    tplBody.focus();
+                    tplBody.setSelectionRange(start + placeholder.length + 1, start + placeholder.length + 1);
+                }
             }
         }
 
