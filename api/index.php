@@ -1117,16 +1117,24 @@ try {
             }
             $userId = $user['id'];
 
-            $rutEmpresa = isset($_GET['rut']) ? trim($_GET['rut']) : ($user['empresa_rut'] ?? '78.089.686-8');
-            $razonSocial = isset($_GET['razon_social']) ? trim($_GET['razon_social']) : ($user['empresa_razon_social'] ?? 'Keystone Advisors SpA');
+            // 1. Si el usuario ya está asociado a una empresa por user_id, priorizarla directamente
+            $stmtDirect = $pdo->prepare("SELECT * FROM companies WHERE user_id = ?");
+            $stmtDirect->execute([$userId]);
+            $company = $stmtDirect->fetch(PDO::FETCH_ASSOC);
 
-            $company = B2BService::getOrCreateCompany($userId, [
-                'rut' => $rutEmpresa,
-                'razon_social' => $razonSocial,
-                'rep_legal_nombre' => ($user['nombre'] . ' ' . $user['apellido']),
-                'rep_legal_rut' => $user['rut'] ?? '17.297.004-4',
-                'rep_legal_email' => $user['email'] ?? 'contacto@sinnotario.cl'
-            ]);
+            // 2. Si no, buscar por rut o crear según corresponda
+            if (!$company) {
+                $rutEmpresa = isset($_GET['rut']) ? trim($_GET['rut']) : ($user['empresa_rut'] ?? '78.089.686-8');
+                $razonSocial = isset($_GET['razon_social']) ? trim($_GET['razon_social']) : ($user['empresa_razon_social'] ?? 'Keystone Advisors SpA');
+
+                $company = B2BService::getOrCreateCompany($userId, [
+                    'rut' => $rutEmpresa,
+                    'razon_social' => $razonSocial,
+                    'rep_legal_nombre' => ($user['nombre'] . ' ' . $user['apellido']),
+                    'rep_legal_rut' => $user['rut'] ?? '17.297.004-4',
+                    'rep_legal_email' => $user['email'] ?? 'contacto@sinnotario.cl'
+                ]);
+            }
 
             // Obtener historial de lotes emitidos
             $stmtBatches = $pdo->prepare("

@@ -243,7 +243,7 @@ require_once __DIR__ . '/../config/app.php';
         <p style="font-size: 0.9rem; color: #475569;">
             Para asistencia en la configuración de la instancia de WhatsApp de tu empresa o consultas operativas:<br>
             • Correo de Operaciones: <strong>contacto@sinnotario.cl</strong><br>
-            • WhatsApp de Soporte: <strong>+56 9 8418 0479</strong><br>
+            • WhatsApp de Soporte: <strong><?= htmlspecialchars(AppSettings::getWhatsAppPhoneDisplay()) ?></strong><br>
             • Portal Web: <strong>https://sinnotario.cl/empresas.php</strong>
         </p>
 

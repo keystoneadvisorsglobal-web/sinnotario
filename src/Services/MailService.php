@@ -166,6 +166,7 @@ class MailService {
      * Plantilla base corporativa HTML responsiva
      */
     private static function wrapTemplate($title, $contentHtml) {
+        $cleanPreheader = htmlspecialchars(strip_tags($title));
         return '<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -174,6 +175,10 @@ class MailService {
     <title>' . htmlspecialchars($title) . '</title>
 </head>
 <body style="margin:0; padding:0; background-color:#F1F5F9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
+    <!-- Preheader invisible para bandeja de entrada (evita inyección de spans en clientes de correo) -->
+    <div style="display:none; font-size:1px; color:#F1F5F9; line-height:1px; max-height:0px; max-width:0px; opacity:0; overflow:hidden;">
+        ' . $cleanPreheader . ' &zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;
+    </div>
     <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#F1F5F9; padding:30px 15px;">
         <tr>
             <td align="center">

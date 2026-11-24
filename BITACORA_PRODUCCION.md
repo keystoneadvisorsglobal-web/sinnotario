@@ -1,5 +1,28 @@
 # 📝 BITÁCORA DE DESPLIEGUES A PRODUCCIÓN: SINNOTARIO.CL
 
+### [2026-11-24 01:20 UTC-3] - SOL-0345
+- **Cliente / Proyecto:** Keystone Advisors / SinNotario.cl
+- **Ambiente Destino:** Producción (`https://sinnotario.cl`)
+- **Identificador de Solución:** `SOL-0345`
+- **Alcance de los Cambios:**
+  - **Soporte & UX B2B: Vinculación Canónica de Empresa, Enrutamiento `/admin`, Fix Preheader Email y Sincronización de Saldo FES:**
+    1. **Vinculación y Priorización de Empresa en Backend (`api/index.php`):**
+       - Se corrigió la consulta en `b2b_get_company` para priorizar la búsqueda directa por `user_id` de la sesión activa (`SELECT * FROM companies WHERE user_id = ?`).
+       - Se asoció la empresa principal `Keystone Advisors SpA` (ID: 1) al usuario administrador correspondiente, garantizando que el saldo acreditado (10 firmas FES) se refleje fielmente en su sesión.
+    2. **Enrutamiento Amigable `/admin` (`.htaccess`):**
+       - Se añadió la regla de reescritura `RewriteRule ^admin/?$ /admin.php [L,QSA]`, resolviendo el error 404 al navegar directamente a `https://sinnotario.cl/admin`.
+    3. **Eliminación de `<span class="theme-emoji">` en Notificaciones (`MailService.php`):**
+       - Se incorporó un bloque preheader invisible `<div>` en `wrapTemplate()` para que los clientes webmail consuman el texto limpio del asunto y eviten inyectar etiquetas o spans de emulación de emojis en el cuerpo del correo.
+    4. **Sincronización Reactiva de Saldo FES en Emisión Masiva (`empresas.php`):**
+       - Se sincronizaron los indicadores `hintSaldoFes` y `hintBroadcastSaldoFes` al ejecutarse `updateCompanyUI()`, garantizando que tanto la barra superior como los selectores de emisión masiva muestren las 10 firmas FES disponibles.
+    5. **Manual Operativo B2B Dinámico (`docs/manual-operativo-empresas.php`):**
+       - Se reemplazó el número estático por la llamada dinámica `AppSettings::getWhatsAppPhoneDisplay()`.
+    6. **Pruebas Validadas:**
+       - PHP Lint remoto: 0 errores de sintaxis en `api/index.php`, `empresas.php`, `MailService.php` y `manual-operativo-empresas.php`.
+       - `/admin` responde con HTTP 200 OK.
+       - Endpoint `b2b_get_company` entrega exitosamente el saldo de 10 firmas FES para la empresa activa.
+- **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en QA y Producción.
+
 ### [2026-11-24 00:55 UTC-3] - SOL-0344
 - **Cliente / Proyecto:** Keystone Advisors / SinNotario.cl
 - **Ambiente Destino:** Producción (`https://sinnotario.cl`)

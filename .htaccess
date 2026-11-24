@@ -5,6 +5,7 @@
     RewriteEngine On
     RewriteBase /
 
+    RewriteRule ^admin/?$ /admin.php [L,QSA]
     RewriteRule ^ingreso-clientes/?$ /login.php [R=301,L,NC]
     RewriteRule ^mi-cuenta/?$ /mi-cuenta.php [R=301,L,NC]
     RewriteRule ^carrito/?$ / [R=301,L,NC]

@@ -1630,7 +1630,12 @@ if ($externalRef || $orderIdParam) {
                 document.getElementById('dispSaldoFea').textContent = saldoFea;
                 document.getElementById('subSaldoModalidad').innerHTML = `Total firmas consumidas: <strong>${currentCompany.firmas_utilizadas || 0}</strong>`;
 
-                // Actualizar hints de saldo en selectores de emisión
+                // Sincronizar hints de saldo en selectores de emisión
+                const hintBatchFes = document.getElementById('hintSaldoFes');
+                if (hintBatchFes) hintBatchFes.textContent = saldoFes;
+                const hintBroadFes = document.getElementById('hintBroadcastSaldoFes');
+                if (hintBroadFes) hintBroadFes.textContent = saldoFes;
+
                 updateCertHints();
             } else {
                 document.getElementById('lblSaldoModalidad').textContent = 'CRÉDITO POSTPAGO MENSUAL';
