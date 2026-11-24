@@ -1591,6 +1591,8 @@ if ($externalRef || $orderIdParam) {
     <script src="assets/js/app.js"></script>
     <script>
         const IS_GUEST_USER = <?= $isGuest ? 'true' : 'false' ?>;
+        const CURRENT_USER_EMAIL = '<?= htmlspecialchars($currentUser['email'] ?? '', ENT_QUOTES) ?>';
+        const CURRENT_USER_NAME = '<?= htmlspecialchars(($currentUser['nombre'] ?? '') . ' ' . ($currentUser['apellido'] ?? ''), ENT_QUOTES) ?>';
         let currentBatch = null;
         let parsedRows = [];
         let currentCompany = <?= $serverCompany ? json_encode($serverCompany, JSON_UNESCAPED_UNICODE) : '{"rut":"","razon_social":"","rep_legal_nombre":"","rep_legal_rut":"","rep_legal_email":""}' ?>;
@@ -2074,10 +2076,17 @@ if ($externalRef || $orderIdParam) {
             document.body.removeChild(link);
         }
 
-        // Modal de simulación y prueba piloto B2B (SOL-0121)
+        // Modal de simulación y prueba piloto B2B (SOL-0121 / SOL-0346)
         function openSimulationModal() {
-            const defaultEmail = currentCompany.rep_legal_email || 'contacto@sinnotario.cl';
+            // El correo prioritario debe ser SIEMPRE el del usuario autenticado que está realizando la simulación
+            const defaultEmail = CURRENT_USER_EMAIL || currentCompany.rep_legal_email || '';
             document.getElementById('simEmail').value = defaultEmail;
+            
+            // Opcional: Si el usuario tiene nombre, sugerirlo en el colaborador o dejar el de muestra
+            if (CURRENT_USER_NAME.trim() && !document.getElementById('simWorkerName').value) {
+                document.getElementById('simWorkerName').value = CURRENT_USER_NAME.trim();
+            }
+            
             document.getElementById('simulationModal').style.display = 'flex';
         }
 
@@ -2149,8 +2158,8 @@ if ($externalRef || $orderIdParam) {
                     body: JSON.stringify({
                         batch_id: simBatch.batch_id,
                         rep_legal: {
-                            nombre: currentCompany.rep_legal_nombre,
-                            rut: currentCompany.rep_legal_rut,
+                            nombre: currentCompany.rep_legal_nombre || CURRENT_USER_NAME || 'Representante Legal',
+                            rut: currentCompany.rep_legal_rut || '17.297.004-4',
                             email: email
                         }
                     })

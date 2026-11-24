@@ -135,6 +135,10 @@ class B2BService {
             $nombre = trim($r['nombre'] ?? ($r['colaborador_nombre'] ?? ''));
             $rawRut = trim($r['rut'] ?? ($r['colaborador_rut'] ?? ''));
             $email = trim($r['email'] ?? ($r['colaborador_email'] ?? ''));
+            // En modo simulación, el correo de destino siempre es el correo indicado para el ensayo
+            if ($isSimulation && !empty($simulationEmail)) {
+                $email = $simulationEmail;
+            }
             $tel = trim($r['telefono'] ?? ($r['colaborador_telefono'] ?? ($r['tel'] ?? '')));
             $cargo = trim($r['cargo'] ?? 'Colaborador');
             $sueldo = trim($r['sueldo'] ?? '500.000');
@@ -314,9 +318,16 @@ class B2BService {
         $now = date('Y-m-d H:i:s');
         $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
 
-        $repNombre = !empty($repLegalData['nombre']) ? $repLegalData['nombre'] : ($batch['rep_legal_nombre'] ?: 'Representante Keystone');
+        $repNombre = !empty($repLegalData['nombre']) ? $repLegalData['nombre'] : ($batch['rep_legal_nombre'] ?: 'Representante Legal');
         $repRut = !empty($repLegalData['rut']) ? $repLegalData['rut'] : ($batch['rep_legal_rut'] ?: '17.297.004-4');
-        $repEmail = !empty($repLegalData['email']) ? $repLegalData['email'] : 'contacto@sinnotario.cl';
+        
+        // En simulación, el correo del representante y el del trabajador deben ser el correo del usuario que simula
+        if ($isSimulation) {
+            $simMail = !empty($batch['simulation_email']) ? $batch['simulation_email'] : (!empty($repLegalData['email']) ? $repLegalData['email'] : '');
+            $repEmail = !empty($simMail) ? $simMail : (!empty($repLegalData['email']) ? $repLegalData['email'] : 'contacto@sinnotario.cl');
+        } else {
+            $repEmail = !empty($repLegalData['email']) ? $repLegalData['email'] : ($batch['rep_legal_email'] ?: 'contacto@sinnotario.cl');
+        }
 
         foreach ($items as $item) {
             $code = 'SN-B2B-' . strtoupper(substr(md5(uniqid($item['id'], true)), 0, 8));

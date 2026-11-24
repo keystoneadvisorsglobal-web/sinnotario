@@ -2362,3 +2362,20 @@
   3) **Navbar Contextualizado:** En `index.php`, `empresas.php`, `subir-documento.php` y `redactar.php`, los usuarios empresa visualizan el botón dorado destacado `🏢 Panel Empresa` apuntando a su consola de emisión masiva y bolsas de firmas. En `empresas.php` se incluye el botón de cierre de sesión corporativo directo.
   4) **Verificación:** PHP Lint 0 errores en los 7 archivos modificados, certificación en QA (`https://qa.sinnotario.cl`) y smoke test exitoso HTTP/2 200 en producción.
 - **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en Producción.
+
+### [2026-11-24 01:25] - Sin Notario (Producción)
+- **Ambiente Destino:** `https://sinnotario.cl` (PRODUCCIÓN Hostinger)
+- **Identificador:** `SOL-0345`
+- **Componentes Promovidos:** `api/index.php`, `empresas.php`, `admin.php`, `docs/manual-operativo-empresas.php`, `src/Services/MailService.php`, `.htaccess`
+- **Resultado de Ejecución:** Éxito absoluto. Solución post-recarga y usabilidad: vinculación canónica de empresa por usuario activo, reflejando 10 firmas FES en frontend; enrutamiento `/admin` sin 404; sanitización de preheader de correos sin etiquetas visibles; sincronización server-side de saldos en empresas.php y teléfono de soporte unificado. Smoke test HTTP/2 200 en producción.
+- **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en Producción.
+
+### [2026-11-24 01:40] - Sin Notario (Producción)
+- **Ambiente Destino:** `https://sinnotario.cl` (PRODUCCIÓN Hostinger)
+- **Identificador:** `SOL-0346`
+- **Componentes Promovidos:** `empresas.php`, `src/Services/B2BService.php`, `api/index.php`
+- **Resultado de Ejecución:** Éxito absoluto. Enrutamiento exclusivo de simulaciones piloto al correo del usuario que efectúa el ensayo:
+  1) En `empresas.php`, el modal de prueba piloto prellena de forma mandatoria el correo del usuario logueado (`CURRENT_USER_EMAIL` / `currentCompany.rep_legal_email`), eliminando el valor fallback `contacto@sinnotario.cl`.
+  2) En `B2BService.php` (`processBatchUpload` y `signBatch`), al detectarse un lote en modo simulación (`is_simulation = 1`), tanto el firmante empleador como el trabajador y el correo de despacho de notificación reciben obligatoriamente el email de ensayo especificado por el usuario, evitando que contratos y correos de prueba se desvíen al buzón general de SinNotario.
+  3) Quality Gates: Verificación sintáctica `php -l` con 0 errores en todos los archivos modificados, despliegue sincronizado en QA (`qa.sinnotario.cl`) y Producción (`sinnotario.cl`), y verificación HTTP 200 en `/empresas.php` y endpoints de API.
+- **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en Producción.

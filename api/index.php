@@ -1179,9 +1179,9 @@ try {
             $companyData = $input['company'] ?? [
                 'rut' => $user['empresa_rut'] ?? '78.089.686-8',
                 'razon_social' => $user['empresa_razon_social'] ?? 'Keystone Advisors SpA',
-                'rep_legal_nombre' => $user ? ($user['nombre'] . ' ' . $user['apellido']) : 'Maritza Vásquez',
+                'rep_legal_nombre' => $user ? ($user['nombre'] . ' ' . $user['apellido']) : 'Representante Legal',
                 'rep_legal_rut' => $user['rut'] ?? '17.297.004-4',
-                'rep_legal_email' => $user['email'] ?? 'contacto@sinnotario.cl'
+                'rep_legal_email' => !empty($user['email']) ? $user['email'] : 'contacto@sinnotario.cl'
             ];
 
             $company = B2BService::getOrCreateCompany($userId, $companyData);
