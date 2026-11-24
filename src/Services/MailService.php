@@ -42,14 +42,22 @@ class MailService {
     public static function send($to, $subject, $htmlBody, $replyTo = null) {
         $config = self::getSmtpConfig();
 
+        // Sanitizar el asunto para eliminar emojis que clientes de correo/webmail (como Titan/Gmail)
+        // transforman en etiquetas visibles <span class="theme-emoji">
+        $cleanSubject = preg_replace('/[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}]/u', '', $subject);
+        $cleanSubject = trim(preg_replace('/\s+/', ' ', $cleanSubject));
+        if (empty($cleanSubject)) {
+            $cleanSubject = $subject;
+        }
+
         // 1. Envolver en plantilla corporativa
-        $fullHtml = self::wrapTemplate($subject, $htmlBody);
+        $fullHtml = self::wrapTemplate($cleanSubject, $htmlBody);
 
         // 2. Intento principal: SMTP Socket con SSL
         if (!empty($config['smtp_pass'])) {
             try {
                 $client = new KeystoneSmtpClient($config);
-                $sent = $client->send($to, $subject, $fullHtml);
+                $sent = $client->send($to, $cleanSubject, $fullHtml);
                 if ($sent) {
                     return true;
                 }
@@ -69,7 +77,7 @@ class MailService {
         $headers[] = "Reply-To: " . ($replyTo ?: $fromEmail);
         $headers[] = "X-Mailer: PHP/" . phpversion();
 
-        return @mail($to, $subject, $fullHtml, implode("\r\n", $headers), "-f{$fromEmail}");
+        return @mail($to, $cleanSubject, $fullHtml, implode("\r\n", $headers), "-f{$fromEmail}");
     }
 
     /**
@@ -166,19 +174,16 @@ class MailService {
      * Plantilla base corporativa HTML responsiva
      */
     private static function wrapTemplate($title, $contentHtml) {
-        $cleanPreheader = htmlspecialchars(strip_tags($title));
+        $cleanPreheader = preg_replace('/[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}]/u', '', strip_tags($title));
+        $cleanPreheader = htmlspecialchars(trim(preg_replace('/\s+/', ' ', $cleanPreheader)));
         return '<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>' . htmlspecialchars($title) . '</title>
+    <title>' . htmlspecialchars($cleanPreheader) . '</title>
 </head>
 <body style="margin:0; padding:0; background-color:#F1F5F9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
-    <!-- Preheader invisible para bandeja de entrada (evita inyección de spans en clientes de correo) -->
-    <div style="display:none; font-size:1px; color:#F1F5F9; line-height:1px; max-height:0px; max-width:0px; opacity:0; overflow:hidden;">
-        ' . $cleanPreheader . ' &zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;
-    </div>
     <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#F1F5F9; padding:30px 15px;">
         <tr>
             <td align="center">
