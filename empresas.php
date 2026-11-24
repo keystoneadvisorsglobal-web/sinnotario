@@ -2809,7 +2809,7 @@ if ($externalRef || $orderIdParam) {
                                         ${t.variables.map(v => `<code style="background:#FFF; border:1px solid #CBD5E1; padding:1px 5px; border-radius:3px; margin:2px; display:inline-block;">{{${v}}}</code>`).join('')}
                                     </div>
                                     <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
-                                        <button type="button" class="btn-cta" style="background:#FFF; color:#2563EB !important; border:1px solid #BFDBFE; padding:4px 10px; font-size:0.75rem;" onclick="openTemplateEditor(cachedCompanyTemplates.find(t => t.id === ${t.id}))">
+                                        <button type="button" class="btn-cta" style="background:#FFF; color:#2563EB !important; border:1px solid #BFDBFE; padding:4px 10px; font-size:0.75rem;" onclick="openTemplateEditorById('${t.id}')">
                                             <i class="fas fa-edit"></i> Editar Plantilla
                                         </button>
                                         <button type="button" class="btn-cta" style="background:#FFF; color:#334155 !important; border:1px solid #CBD5E1; padding:4px 10px; font-size:0.75rem;" onclick="downloadCustomTemplateCsv(${t.id}, '${t.titulo}', ${JSON.stringify(t.variables).replace(/"/g, '&quot;')})">
@@ -2882,6 +2882,16 @@ if ($externalRef || $orderIdParam) {
                 console.error("Error al inicializar Quill:", err);
                 editorEl.style.display = 'none';
                 if (textareaEl) textareaEl.style.display = 'block';
+            }
+        }
+
+        function openTemplateEditorById(tplId) {
+            const tplObj = cachedCompanyTemplates.find(t => String(t.id) === String(tplId));
+            if (tplObj) {
+                openTemplateEditor(tplObj);
+            } else {
+                console.warn("No se encontró la plantilla con ID:", tplId);
+                openTemplateEditor(null);
             }
         }
 
