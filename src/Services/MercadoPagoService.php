@@ -881,7 +881,7 @@ class MercadoPagoService {
 
             // 1. Envío por Correo Electrónico
             if (!empty($email)) {
-                $asunto = "✅ Pago Confirmado: Enlace para firmar tu {$docTitle} ({$vCode})";
+                $asunto = "Pago Confirmado: Enlace para firmar tu {$docTitle} ({$vCode})";
                 $htmlBody = "
                     <div style='font-family:Arial,sans-serif; color:#333333; line-height:1.6;'>
                         <h2 style='color:#0F2A4A; margin-bottom:10px;'>¡Pago acreditado exitosamente!</h2>
@@ -969,7 +969,7 @@ class MercadoPagoService {
 
         // 1. Envío por Correo Electrónico
         if (!empty($email)) {
-            $asunto = "✅ Recarga Acreditada: Se han abonado {$firmasAcreditadas} firmas a {$razonSocial}";
+            $asunto = "Recarga Acreditada: Se han abonado {$firmasAcreditadas} firmas a {$razonSocial}";
             $htmlBody = "
                 <div style='font-family:Arial,sans-serif; color:#333333; line-height:1.6;'>
                     <h2 style='color:#0F2A4A; margin-bottom:10px;'>¡Recarga B2B Acreditada Exitosamente!</h2>
@@ -1092,7 +1092,7 @@ class MercadoPagoService {
 
             // 1. Envío Correo B2B Rescate
             if (!empty($destinatarioEmail)) {
-                $asunto = "⏳ Rescata tu compra: Completa la activación de {$packName} en SinNotario.cl";
+                $asunto = "Rescata tu compra: Completa la activación de {$packName} en SinNotario.cl";
                 $htmlBody = "
                     <div style='font-family:Arial,sans-serif; color:#333333; line-height:1.6;'>
                         <h2 style='color:#0F2A4A; margin-bottom:10px;'>¿Tuviste problemas para completar tu pago?</h2>
@@ -1157,7 +1157,7 @@ class MercadoPagoService {
 
                 // 1. Envío Correo Rescate Persona
                 if (!empty($destinatarioEmail)) {
-                    $asunto = "⏳ Rescata tu trámite: Completa la certificación de tu {$docTitle}";
+                    $asunto = "Rescata tu trámite: Completa la certificación de tu {$docTitle}";
                     $htmlBody = "
                         <div style='font-family:Arial,sans-serif; color:#333333; line-height:1.6;'>
                             <h2 style='color:#0F2A4A; margin-bottom:10px;'>¿Se cerró la ventana o no pudiste pagar?</h2>
