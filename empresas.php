@@ -760,6 +760,14 @@ if ($externalRef || $orderIdParam) {
                                 <option value="prestacion-servicios-honorarios" data-type="official">Contrato de Prestación de Servicios Profesionales / Honorarios</option>
                                 <option value="acuerdo-confidencialidad-nda" data-type="official">Acuerdo de Confidencialidad y No Divulgación (NDA)</option>
                                 <option value="contrato-arriendo-ley-21461" data-type="official">Contrato de Arriendo Residencial (Ley Devuélveme Mi Casa)</option>
+                                <option value="promesa-compraventa-inmueble" data-type="official">Promesa de Compraventa de Inmueble</option>
+                                <option value="acta-entrega-llaves-e-inventario" data-type="official">Acta de Entrega de Inmueble e Inventario</option>
+                                <option value="reconocimiento-deuda-pagare-privado" data-type="official">Reconocimiento de Deuda y Compromiso de Pago</option>
+                                <option value="autorizacion-domicilio-tributario-sii" data-type="official">Autorización de Domicilio Tributario (SII)</option>
+                                <option value="salvoconducto-mudanza" data-type="official">Declaración Jurada de Traslado de Enseres (Mudanza)</option>
+                                <option value="poder-especial-privado" data-type="official">Poder Especial y Delegación de Facultades</option>
+                                <option value="declaracion-jurada-residencia" data-type="official">Declaración Jurada Simple de Residencia</option>
+                                <option value="declaracion-jurada-ingresos-informales" data-type="official">Declaración Jurada de Ingresos (Independientes)</option>
                             </optgroup>
                             <optgroup label="🏢 Mis Plantillas Propias Personalizadas" id="optgroupCustomTemplates">
                                 <option value="" disabled>Cargando plantillas propias...</option>
@@ -785,13 +793,16 @@ if ($externalRef || $orderIdParam) {
                         </div>
                     </div>
 
-                    <div style="display:flex; align-items:flex-end; gap:0.75rem;">
-                        <button type="button" class="btn-cta" style="background:#F1F5F9; color:#0A1C33 !important; border:1px solid #CBD5E1; padding:9px 14px; font-size:0.85rem;" onclick="downloadSampleCsv()">
+                    <div style="display:flex; align-items:flex-end; gap:0.5rem; flex-wrap:wrap;">
+                        <button type="button" class="btn-cta" style="background:#F1F5F9; color:#0A1C33 !important; border:1px solid #CBD5E1; padding:9px 12px; font-size:0.85rem;" onclick="downloadSampleCsv()">
                             <i class="fas fa-download"></i> Planilla (.csv)
                         </button>
                         <a href="javascript:void(0)" onclick="openTemplateWizardPreview()" class="btn-cta" style="background:#FFF; color:#2563EB !important; border:1px solid #BFDBFE; padding:9px 12px; font-size:0.85rem;" title="Ver estructura y redacción de la plantilla">
                             <i class="fas fa-eye"></i> Ver Plantilla
                         </a>
+                        <button type="button" class="btn-cta btn-gold" id="btnCloneBatchTemplate" style="padding:9px 12px; font-size:0.85rem;" onclick="cloneAndEditSelectedTemplate()" title="Clonar esta plantilla oficial, personalizar sus cláusulas y guardarla como propia">
+                            <i class="fas fa-copy"></i> Clonar y Editar como Plantilla de mi Empresa
+                        </button>
                     </div>
                 </div>
 
@@ -2000,7 +2011,68 @@ if ($externalRef || $orderIdParam) {
         function handleBatchTemplateChange() {
             const select = document.getElementById('selectBatchTemplate');
             const selectedOpt = select.options[select.selectedIndex];
+            const isCustom = selectedOpt ? selectedOpt.getAttribute('data-type') === 'custom' : false;
+            const btnClone = document.getElementById('btnCloneBatchTemplate');
+            if (btnClone) {
+                if (isCustom) {
+                    btnClone.innerHTML = '<i class="fas fa-edit"></i> Editar Plantilla Propia';
+                    btnClone.title = 'Editar el texto y variables de esta plantilla en tu repositorio privado';
+                } else {
+                    btnClone.innerHTML = '<i class="fas fa-copy"></i> Clonar y Editar como Plantilla de mi Empresa';
+                    btnClone.title = 'Clonar esta plantilla oficial, personalizar sus cláusulas y guardarla como propia';
+                }
+            }
             console.log("Plantilla seleccionada para lote:", select.value);
+        }
+
+        // Clonar y personalizar plantilla oficial o editar plantilla propia (SOL-0347)
+        async function cloneAndEditSelectedTemplate() {
+            const select = document.getElementById('selectBatchTemplate');
+            const slug = select.value;
+            const selectedOpt = select.options[select.selectedIndex];
+            const isCustom = selectedOpt ? selectedOpt.getAttribute('data-type') === 'custom' : false;
+
+            if (isCustom) {
+                // Editar plantilla propia existente
+                const tplObj = cachedCompanyTemplates.find(t => String(t.id) === String(slug));
+                if (tplObj) {
+                    document.getElementById('tplTitleInput').value = tplObj.titulo || '';
+                    document.getElementById('tplCategorySelect').value = tplObj.categoria || 'laboral';
+                    document.getElementById('tplBodyInput').value = tplObj.cuerpo_texto || '';
+                    document.getElementById('templateModal').style.display = 'flex';
+                }
+                return;
+            }
+
+            // Clonar plantilla oficial
+            try {
+                const res = await fetch(`api/index.php?action=b2b_get_official_template_clone&slug=${encodeURIComponent(slug)}`);
+                const json = await res.json();
+                if (json.success && json.data) {
+                    const data = json.data;
+                    const compName = (currentCompany && currentCompany.razon_social) ? currentCompany.razon_social : 'Mi Empresa';
+                    document.getElementById('tplTitleInput').value = `${data.titulo} - ${compName}`;
+                    document.getElementById('tplCategorySelect').value = data.categoria || 'laboral';
+                    
+                    // Inyectar razón social y rut si están disponibles
+                    let body = data.cuerpo_texto || '';
+                    if (currentCompany && currentCompany.razon_social) {
+                        body = body.replace(/\{\{EMPRESA_RAZON_SOCIAL\}\}/g, currentCompany.razon_social);
+                    }
+                    if (currentCompany && currentCompany.rut) {
+                        body = body.replace(/\{\{EMPRESA_RUT\}\}/g, currentCompany.rut);
+                    }
+                    document.getElementById('tplBodyInput').value = body;
+
+                    // Abrir modal de edición
+                    document.getElementById('templateModal').style.display = 'flex';
+                } else {
+                    alert("No se pudo obtener el texto base de la plantilla.");
+                }
+            } catch (err) {
+                console.error("Error al clonar plantilla:", err);
+                alert("Error al obtener la plantilla oficial para clonar: " + err.message);
+            }
         }
 
         function openTemplateWizardPreview() {
@@ -2710,7 +2782,13 @@ if ($externalRef || $orderIdParam) {
                 if (json.success) {
                     alert(`✅ Plantilla Guardada Exitosamente.\nSe detectaron ${json.data.total_variables} variables dinámicas:\n` + json.data.variables.map(v => '• {{' + v + '}}').join('\n'));
                     closeTemplateModal();
-                    loadCompanyTemplates();
+                    await loadCompanyTemplates();
+                    // Seleccionar la nueva plantilla en el selector de lote automáticamente
+                    const select = document.getElementById('selectBatchTemplate');
+                    if (select && json.data.id) {
+                        select.value = String(json.data.id);
+                        handleBatchTemplateChange();
+                    }
                 } else {
                     alert("Error: " + json.error);
                 }

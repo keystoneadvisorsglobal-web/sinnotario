@@ -1483,6 +1483,13 @@ try {
             jsonResponse(true, $tpls);
             break;
 
+        // 27B. Obtener texto base de plantilla oficial para clonar (SOL-0347)
+        case 'b2b_get_official_template_clone':
+            $slug = trim($_GET['slug'] ?? 'contrato-individual-trabajo');
+            $cloneData = B2BService::getOfficialTemplateCloneText($slug);
+            jsonResponse(true, $cloneData);
+            break;
+
         // 28. Configurar WhatsApp Oficial Dedicado de la Empresa
         case 'b2b_update_whatsapp':
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

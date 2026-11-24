@@ -2379,3 +2379,15 @@
   2) En `B2BService.php` (`processBatchUpload` y `signBatch`), al detectarse un lote en modo simulación (`is_simulation = 1`), tanto el firmante empleador como el trabajador y el correo de despacho de notificación reciben obligatoriamente el email de ensayo especificado por el usuario, evitando que contratos y correos de prueba se desvíen al buzón general de SinNotario.
   3) Quality Gates: Verificación sintáctica `php -l` con 0 errores en todos los archivos modificados, despliegue sincronizado en QA (`qa.sinnotario.cl`) y Producción (`sinnotario.cl`), y verificación HTTP 200 en `/empresas.php` y endpoints de API.
 - **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en Producción.
+
+### [2026-11-24 02:05] - Sin Notario (Producción)
+- **Ambiente Destino:** `https://sinnotario.cl` (PRODUCCIÓN Hostinger)
+- **Identificador:** `SOL-0347`
+- **Componentes Promovidos:** `empresas.php`, `src/Services/B2BService.php`, `src/Services/DocumentPdfService.php`, `api/index.php`
+- **Resultado de Ejecución:** Éxito absoluto. Habilitación del flujo completo de clonación y personalización de plantillas para empresas B2B:
+  1) Botón interactivo 'Clonar y Editar como Plantilla de mi Empresa' en el selector de lotes de `empresas.php`, que conmuta a 'Editar Plantilla Propia' cuando se selecciona una plantilla privada.
+  2) Endpoint `b2b_get_official_template_clone` y método `getOfficialTemplateCloneText()` que cargan el texto base legal parametrizado con variables dinámicas (`{{NOMBRE}}`, `{{RUT}}`, `{{CARGO}}`, `{{SUELDO}}`, etc.) e inyectan automáticamente la razón social y RUT de la empresa activa.
+  3) Motor en `DocumentPdfService.php` para compilar e imprimir en PDF las cláusulas y párrafos de plantillas personalizadas (`company_templates`), realizando la sustitución de variables atómicamente por cada colaborador en el lote.
+  4) Incorporación de las 13 plantillas oficiales en el selector de emisión masiva.
+  5) Quality Gates: PHP Lint 0 errores en todos los archivos tocados, despliegue en QA y Producción, y smoke tests HTTP 200 OK.
+- **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en Producción.

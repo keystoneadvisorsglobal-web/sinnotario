@@ -307,12 +307,26 @@ class B2BService {
             }
         }
 
-        // Obtener template
+        // Obtener template (soporta oficiales y company_templates personalizadas)
         $templateSlug = $batch['template_slug'] ?: 'contrato-individual-trabajo';
-        $stmtTpl = $pdo->prepare("SELECT * FROM templates WHERE slug = ?");
-        $stmtTpl->execute([$templateSlug]);
-        $template = $stmtTpl->fetch(PDO::FETCH_ASSOC);
-        $templateId = $template ? $template['id'] : 1;
+        $companyTemplate = null;
+        $templateId = 1;
+
+        if (is_numeric($templateSlug)) {
+            $stmtCustomTpl = $pdo->prepare("SELECT * FROM company_templates WHERE id = ?");
+            $stmtCustomTpl->execute([(int)$templateSlug]);
+            $companyTemplate = $stmtCustomTpl->fetch(PDO::FETCH_ASSOC);
+        }
+
+        if (!$companyTemplate) {
+            $stmtTpl = $pdo->prepare("SELECT * FROM templates WHERE slug = ?");
+            $stmtTpl->execute([$templateSlug]);
+            $template = $stmtTpl->fetch(PDO::FETCH_ASSOC);
+            $templateId = $template ? $template['id'] : 1;
+        } else {
+            $template = ['id' => 1, 'nombre' => $companyTemplate['titulo'], 'slug' => $companyTemplate['slug']];
+            $templateId = 1;
+        }
 
         $signedCount = 0;
         $now = date('Y-m-d H:i:s');
@@ -331,9 +345,12 @@ class B2BService {
 
         foreach ($items as $item) {
             $code = 'SN-B2B-' . strtoupper(substr(md5(uniqid($item['id'], true)), 0, 8));
-            $docTitle = "Contrato Individual de Trabajo - {$item['colaborador_nombre']}";
+            $docTitle = $companyTemplate ? ($companyTemplate['titulo'] . ' - ' . $item['colaborador_nombre']) : ("Contrato Individual de Trabajo - {$item['colaborador_nombre']}");
 
-            $formData = [
+            $extraCols = !empty($item['datos_extra']) ? json_decode($item['datos_extra'], true) : [];
+            if (!is_array($extraCols)) $extraCols = [];
+
+            $formData = array_merge($extraCols, [
                 'f_modalidad' => 'estandar',
                 'f_empleador_razon' => $batch['razon_social'] ?: 'Keystone Advisors SpA',
                 'f_empleador_rut' => $batch['empresa_rut'] ?: '78.089.686-8',
@@ -343,8 +360,10 @@ class B2BService {
                 'f_trabajador_rut' => $item['colaborador_rut'],
                 'f_trabajador_email' => $item['colaborador_email'],
                 'f_trabajador_cargo' => $item['cargo'],
-                'f_trabajador_sueldo' => $item['sueldo']
-            ];
+                'f_trabajador_sueldo' => $item['sueldo'],
+                'company_template_id' => $companyTemplate ? $companyTemplate['id'] : null,
+                'f_custom_body' => $companyTemplate ? $companyTemplate['cuerpo_texto'] : null
+            ]);
 
             // Crear documento individual en tabla documents
             $stmtDoc = $pdo->prepare("
@@ -735,6 +754,104 @@ class B2BService {
         }
 
         return $templates;
+    }
+
+    /**
+     * Devuelve el texto legal base con variables de una plantilla oficial para clonar
+     */
+    public static function getOfficialTemplateCloneText($slug) {
+        $slug = trim($slug);
+        switch ($slug) {
+            case 'contrato-individual-trabajo':
+                return [
+                    'titulo' => 'Contrato Individual de Trabajo - Empresa',
+                    'categoria' => 'laboral',
+                    'cuerpo_texto' => "PRIMERO: COMPARECENCIA Y ANTECEDENTES\n" .
+                        "En Santiago de Chile, comparecen por una parte {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, en adelante el \"Empleador\", y por la otra don/doña {{NOMBRE}}, cédula nacional de identidad N° {{RUT}}, en adelante el \"Trabajador\".\n\n" .
+                        "SEGUNDO: NATURALEZA DE LOS SERVICIOS Y CARGO\n" .
+                        "El Trabajador se compromete a prestar servicios personales y subordinados para el Empleador desempeñando el cargo de {{CARGO}}.\n\n" .
+                        "TERCERO: JORNADA DE TRABAJO (LEY N° 21.561 DE 40 HORAS)\n" .
+                        "La jornada ordinaria semanal será de 40 horas semanales distribuidas de lunes a viernes, con un tiempo diario de colación no imputable a la jornada.\n\n" .
+                        "CUARTO: REMUNERACIONES Y BENEFICIOS\n" .
+                        "El Empleador pagará al Trabajador un Sueldo Base mensual bruto de {{SUELDO}} pagadero dentro de los últimos días hábiles de cada mes mediante transferencia bancaria.\n\n" .
+                        "QUINTO: DESCUENTOS LEGALES Y SEGURIDAD SOCIAL\n" .
+                        "De las remuneraciones se deducirán los impuestos aplicables, cotizaciones previsionales (AFP, Fonasa/Isapre) y Seguro de Cesantía Ley N° 19.728.\n\n" .
+                        "SEXTO: DURACIÓN Y VIGENCIA\n" .
+                        "El presente contrato tendrá una duración de modalidad indefinida a contar de la fecha de suscripción.\n\n" .
+                        "SÉPTIMO: DOMICILIO Y JURISDICCIÓN\n" .
+                        "Para todos los efectos legales, las partes fijan su domicilio en la ciudad del lugar de prestación de servicios y se someten a la competencia de sus Juzgados de Letras del Trabajo."
+                ];
+
+            case 'finiquito-laboral-mutuo-acuerdo':
+                return [
+                    'titulo' => 'Finiquito Laboral por Mutuo Acuerdo - Empresa',
+                    'categoria' => 'laboral',
+                    'cuerpo_texto' => "PRIMERO: ANTECEDENTES DE LA RELACIÓN LABORAL\n" .
+                        "Comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, y don/doña {{NOMBRE}}, RUT {{RUT}}, quienes declaran que con esta fecha se pone término a la relación laboral que los unía desempeñando el cargo de {{CARGO}}.\n\n" .
+                        "SEGUNDO: CAUSAL DE TÉRMINO\n" .
+                        "El contrato de trabajo termina de común acuerdo entre las partes conforme al Artículo 159 N° 1 del Código del Trabajo.\n\n" .
+                        "TERCERO: LIQUIDACIÓN DE HABERES E INDEMNIZACIONES\n" .
+                        "El Empleador paga en este acto al Trabajador la suma total líquida de {{MONTO_TOTAL_FINIQUITO}} por conceptos de remuneraciones pendientes, feriado proporcional e indemnizaciones legales.\n\n" .
+                        "CUARTO: FINIQUITO Y PODER LIBERATORIO\n" .
+                        "El Trabajador declara recibir dicha suma a su entera conformidad y otorga al Empleador el más amplio, completo y total finiquito, no teniendo reclamo alguno que formular en lo presente ni en lo futuro."
+                ];
+
+            case 'prestacion-servicios-honorarios':
+                return [
+                    'titulo' => 'Contrato de Prestación de Servicios Profesionales - Empresa',
+                    'categoria' => 'comercial',
+                    'cuerpo_texto' => "PRIMERO: COMPARECENCIA Y ENCARGO PROFESIONAL\n" .
+                        "Comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, como el \"Cliente\", y don/doña {{NOMBRE}}, cédula N° {{RUT}}, como el \"Prestador\", conviniendo la prestación de servicios independientes y autónomos.\n\n" .
+                        "SEGUNDO: DESCRIPCIÓN DEL SERVICIO Y AUTONOMÍA TÉCNICA\n" .
+                        "El Prestador ejecutará de forma autónoma, sin sujeción a horario ni subordinación, los servicios consistentes en: {{SERVICIO_DESCRIPCION}}.\n\n" .
+                        "TERCERO: HONORARIOS Y FORMA DE PAGO\n" .
+                        "El Cliente pagará al Prestador la suma bruta de {{HONORARIO_MENSUAL}} contra entrega de la correspondiente Boleta de Honorarios Electrónica ante el SII.\n\n" .
+                        "CUARTO: BLINDAJE Y EXCLUSIÓN LABORAL\n" .
+                        "Las partes dejan expresa constancia de que el presente contrato es de naturaleza estrictamente civil, regulado por las normas del arrendamiento de servicios del Código Civil, sin constituir vínculo laboral."
+                ];
+
+            case 'acuerdo-confidencialidad-nda':
+                return [
+                    'titulo' => 'Acuerdo de Confidencialidad y No Divulgación (NDA) - Empresa',
+                    'categoria' => 'comercial',
+                    'cuerpo_texto' => "PRIMERO: ANTECEDENTES Y PARTES\n" .
+                        "Comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, y don/doña {{NOMBRE}}, cédula N° {{RUT}}, cargo {{CARGO}}, con el objeto de intercambiar información técnica y comercial reservada para: {{FINALIDAD_REUNION}}.\n\n" .
+                        "SEGUNDO: DEFINICIÓN DE INFORMACIÓN CONFIDENCIAL\n" .
+                        "Se entenderá por información confidencial todo dato financiero, técnico, operativo, de clientes o código fuente revelado verbalmente o por escrito.\n\n" .
+                        "TERCERO: OBLIGACIÓN DE RESERVA Y NO DIVULGACIÓN\n" .
+                        "La parte receptora se obliga a custodiar la información confidencial con el más alto estándar de reserva, no pudiendo revelarla a terceros sin autorización previa y escrita.\n\n" .
+                        "CUARTO: VIGENCIA Y PENALIDADES\n" .
+                        "La obligación de reserva regirá por un plazo de 3 años contados desde la suscripción, indemnizándose los perjuicios ante cualquier divulgación no autorizada."
+                ];
+
+            case 'contrato-arriendo-ley-21461':
+                return [
+                    'titulo' => 'Contrato de Arriendo Residencial - Empresa',
+                    'categoria' => 'arriendo',
+                    'cuerpo_texto' => "PRIMERO: INMUEBLE Y DESTINO\n" .
+                        "El Arrendador cede en arrendamiento al Arrendatario don/doña {{NOMBRE}}, RUT {{RUT}}, la propiedad ubicada en {{DIRECCION_INMUEBLE}}, para destino exclusivamente habitacional.\n\n" .
+                        "SEGUNDO: RENTA Y REAJUSTE\n" .
+                        "La renta mensual será la suma de {{CANON_ARRIENDO_MENSUAL}}, pagadera dentro de los primeros 5 días de cada mes mediante transferencia electrónica.\n\n" .
+                        "TERCERO: PROCEDIMIENTO MONITORIO LEY N° 21.461\n" .
+                        "Las partes se someten expresamente a la Ley N° 21.461 (\"Devuélveme Mi Casa\") para el cobro ágil de rentas y restitución judicial inmediata en caso de mora.\n\n" .
+                        "CUARTO: GARANTÍA\n" .
+                        "El Arrendatario entrega en este acto {{MESES_GARANTIA}} mes(es) de renta como garantía de conservación del inmueble."
+                ];
+
+            default:
+                return [
+                    'titulo' => 'Contrato Base Personalizado - Empresa',
+                    'categoria' => 'comercial',
+                    'cuerpo_texto' => "PRIMERO: COMPARECENCIA\n" .
+                        "En Santiago de Chile, comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, y don/doña {{NOMBRE}}, cédula de identidad N° {{RUT}}, correo {{EMAIL}}.\n\n" .
+                        "SEGUNDO: OBJETO DEL ACUERDO\n" .
+                        "Las partes convienen formalizar el presente acuerdo en el marco de sus relaciones corporativas, acordando las condiciones aquí estipuladas.\n\n" .
+                        "TERCERO: OBLIGACIONES Y CUMPLIMIENTO\n" .
+                        "Las partes se comprometen a ejecutar fielmente lo acordado bajo el principio de buena fe legal.\n\n" .
+                        "CUARTO: FIRMA ELECTRÓNICA Y DOMICILIO\n" .
+                        "El presente instrumento se suscribe con firma electrónica conforme a la Ley N° 19.799, fijando las partes su domicilio en la ciudad de Santiago."
+                ];
+        }
     }
 
     /**
