@@ -668,8 +668,54 @@ class DocumentPdfService {
                 break;
 
             default:
-                self::printClause($pdf, 'PRIMERO: ANTECEDENTES Y OBJETO', "Las partes formalizan el presente instrumento de " . $doc['titulo'] . ", reconociéndole plena fuerza obligatoria al amparo del principio de autonomía de la voluntad consagrado en el Artículo 1545 del Código Civil chileno.");
-                self::printClause($pdf, 'SEGUNDO: CUMPLIMIENTO Y BUENA FE', "Las partes se obligan a ejecutar fielmente las estipulaciones contenidas en este contrato con estricta sujeción al principio de buena fe legal.");
+                // Soporte para Plantillas Propias de Empresa (company_templates con variables dinámicas)
+                $customBody = $formData['f_custom_body'] ?? '';
+                if (empty($customBody) && !empty($formData['company_template_id'])) {
+                    try {
+                        $pdoDb = Database::getInstance();
+                        $stmtC = $pdoDb->prepare("SELECT cuerpo_texto FROM company_templates WHERE id = ?");
+                        $stmtC->execute([(int)$formData['company_template_id']]);
+                        $customBody = $stmtC->fetchColumn() ?: '';
+                    } catch (\Throwable $e) {}
+                }
+
+                if (!empty($customBody)) {
+                    // Reemplazar variables dinámicas {{VARIABLE}} con los datos de la fila/formulario
+                    $bodyRendered = preg_replace_callback('/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/', function($m) use ($formData) {
+                        $key = $m[1];
+                        $val = $formData[$key] ?? ($formData[strtolower($key)] ?? ($formData[strtoupper($key)] ?? null));
+                        if ($val !== null) return (string)$val;
+                        // Mapeos comunes
+                        $kLower = strtolower($key);
+                        if ($kLower === 'nombre') return $formData['f_trabajador_nombre'] ?? ($formData['nombre'] ?? '');
+                        if ($kLower === 'rut') return $formData['f_trabajador_rut'] ?? ($formData['rut'] ?? '');
+                        if ($kLower === 'email' || $kLower === 'correo') return $formData['f_trabajador_email'] ?? ($formData['email'] ?? '');
+                        if ($kLower === 'cargo') return $formData['f_trabajador_cargo'] ?? ($formData['cargo'] ?? '');
+                        if ($kLower === 'sueldo') return $formData['f_trabajador_sueldo'] ?? ($formData['sueldo'] ?? '');
+                        if ($kLower === 'empresa_razon_social' || $kLower === 'empresa') return $formData['f_empleador_razon'] ?? '';
+                        if ($kLower === 'empresa_rut') return $formData['f_empleador_rut'] ?? '';
+                        return $m[0];
+                    }, $customBody);
+
+                    // Imprimir párrafos del cuerpo personalizado
+                    $paragraphs = preg_split('/\r\n\r\n|\n\n/', $bodyRendered);
+                    foreach ($paragraphs as $pIdx => $pText) {
+                        $pText = trim($pText);
+                        if (empty($pText)) continue;
+                        // Si empieza con título de cláusula (ej: "PRIMERO:", "CLÁUSULA PRIMERA:")
+                        if (preg_match('/^([A-ZÁÉÍÓÚÑ0-9\s\.\:\-]+?\:)\s*(.*)$/us', $pText, $pMatches)) {
+                            self::printClause($pdf, trim($pMatches[1]), trim($pMatches[2]));
+                        } else {
+                            $pdf->SetFont('Arial', '', 8.8);
+                            $pdf->SetTextColor(30, 41, 59);
+                            $pdf->MultiCell(0, 4.2, utf8_decode($pText));
+                            $pdf->Ln(2.5);
+                        }
+                    }
+                } else {
+                    self::printClause($pdf, 'PRIMERO: ANTECEDENTES Y OBJETO', "Las partes formalizan el presente instrumento de " . $doc['titulo'] . ", reconociéndole plena fuerza obligatoria al amparo del principio de autonomía de la voluntad consagrado en el Artículo 1545 del Código Civil chileno.");
+                    self::printClause($pdf, 'SEGUNDO: CUMPLIMIENTO Y BUENA FE', "Las partes se obligan a ejecutar fielmente las estipulaciones contenidas en este contrato con estricta sujeción al principio de buena fe legal.");
+                }
                 break;
         }
     }
