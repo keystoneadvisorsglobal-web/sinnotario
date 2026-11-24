@@ -388,6 +388,24 @@ if (isset($_POST['action_payment_reconcile'])) {
     }
 }
 
+// Acción administrativa: Sincronizar y Conciliar Automáticamente con Mercado Pago (SOL-0348)
+if (isset($_POST['action_sync_mercadopago'])) {
+    require_once __DIR__ . '/src/Services/MercadoPagoService.php';
+    try {
+        $syncRes = MercadoPagoService::syncAndReconcileWithMercadoPago(50);
+        if (!empty($syncRes['success'])) {
+            $recCount = $syncRes['reconciled_count'] ?? 0;
+            $credCount = $syncRes['credited_count'] ?? 0;
+            $inspected = $syncRes['total_inspected'] ?? 0;
+            $msgPaymentAction = "🎉 ¡Sincronización con Mercado Pago completada con éxito! Se inspeccionaron {$inspected} pagos recientes: {$recCount} órdenes pasaron a CONCILIADO y {$credCount} fueron acreditadas automáticamente.";
+        } else {
+            $msgPaymentAction = "Error en sincronización con Mercado Pago: " . ($syncRes['error'] ?? 'Error desconocido');
+        }
+    } catch (\Throwable $eSync) {
+        $msgPaymentAction = "Excepción al sincronizar con Mercado Pago: " . $eSync->getMessage();
+    }
+}
+
 // Acción administrativa: Despachar rescate de carrito / intento de pago pendiente (SOL-0108)
 if (isset($_POST['action_send_rescue'])) {
     $orderIdRescue = (int)($_POST['order_id'] ?? 0);
@@ -1643,7 +1661,13 @@ function resolvePaymentMethodDetail(array $ord): array {
                             Contrasta las órdenes pagadas en SinNotario contra las liquidaciones y transferencias en la cuenta corriente de Keystone Advisors SpA.
                         </p>
                     </div>
-                    <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+                    <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+                        <form method="POST" style="margin:0;">
+                            <input type="hidden" name="action_sync_mercadopago" value="1">
+                            <button type="submit" class="btn-cta" style="background:#10B981; color:#FFF !important; padding:8px 16px; font-size:0.85rem; font-weight:700; border:none; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; box-shadow:0 2px 4px rgba(16,185,129,0.3);">
+                                <i class="fas fa-sync-alt"></i> Sincronizar y Conciliar con Mercado Pago
+                            </button>
+                        </form>
                         <a href="https://www.mercadopago.cl/activities" target="_blank" class="btn-cta" style="background:#009EE3; color:#FFF !important; padding:8px 14px; font-size:0.85rem;">
                             <i class="fas fa-external-link-alt"></i> Panel Mercado Pago (Cartola & Retiros)
                         </a>

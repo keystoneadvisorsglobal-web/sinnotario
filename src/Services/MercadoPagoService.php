@@ -67,6 +67,96 @@ class MercadoPagoService {
     }
 
     /**
+     * Busca pagos recientes en la API de Mercado Pago
+     */
+    public function searchPayments(int $limit = 50, string $sort = 'date_created', string $criteria = 'desc'): array {
+        $endpoint = "/v1/payments/search?sort={$sort}&criteria={$criteria}&limit={$limit}";
+        $res = $this->request($endpoint, 'GET');
+        if (!$res['success']) {
+            return ['success' => false, 'error' => $res['error'] ?? 'Error al buscar pagos en Mercado Pago'];
+        }
+        return ['success' => true, 'results' => $res['data']['results'] ?? []];
+    }
+
+    /**
+     * Sincroniza y concilia automáticamente pagos de SinNotario contra la API de Mercado Pago (SOL-0348)
+     */
+    public static function syncAndReconcileWithMercadoPago(int $limit = 50): array {
+        $pdo = Database::getInstance();
+        $mp = new self();
+        if (!$mp->isConfigured()) {
+            return ['success' => false, 'error' => 'Mercado Pago no está configurado. Ingrese el Access Token en Pasarelas & Integraciones.'];
+        }
+
+        $search = $mp->searchPayments($limit);
+        if (!$search['success']) {
+            return ['success' => false, 'error' => $search['error']];
+        }
+
+        $results = $search['results'] ?? [];
+        $reconciledCount = 0;
+        $creditedCount = 0;
+        $details = [];
+
+        foreach ($results as $p) {
+            $extRef = trim($p['external_reference'] ?? '');
+            $payId = (string)($p['id'] ?? '');
+            $status = $p['status'] ?? '';
+            $statusDetail = $p['status_detail'] ?? '';
+
+            if (empty($extRef) || $status !== 'approved') {
+                continue;
+            }
+
+            // Buscar la orden correspondiente en SinNotario
+            $stmt = $pdo->prepare("SELECT * FROM payment_orders WHERE external_reference = ?");
+            $stmt->execute([$extRef]);
+            $order = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$order) {
+                continue;
+            }
+
+            // Si estaba pendiente, procesar la acreditación primero
+            if ($order['estado'] === 'PENDIENTE') {
+                try {
+                    self::processApprovedPayment($extRef, $payId, $p);
+                    $creditedCount++;
+                } catch (\Throwable $eProc) {
+                    error_log("Error acreditando orden {$extRef} en sincronización: " . $eProc->getMessage());
+                }
+            }
+
+            // Si está pagada o aprobada, conciliar con cartola bancaria de MP
+            if ($order['estado'] !== 'CONCILIADO') {
+                $stmtConc = $pdo->prepare("
+                    UPDATE payment_orders 
+                    SET estado = 'CONCILIADO', 
+                        mp_payment_id = COALESCE(NULLIF(mp_payment_id, ''), ?),
+                        updated_at = datetime('now') 
+                    WHERE id = ?
+                ");
+                $stmtConc->execute([$payId, $order['id']]);
+                $reconciledCount++;
+                $details[] = [
+                    'order_id' => $order['id'],
+                    'external_reference' => $extRef,
+                    'mp_payment_id' => $payId,
+                    'monto' => $order['monto_total']
+                ];
+            }
+        }
+
+        return [
+            'success' => true,
+            'total_inspected' => count($results),
+            'reconciled_count' => $reconciledCount,
+            'credited_count' => $creditedCount,
+            'details' => $details
+        ];
+    }
+
+    /**
      * Petición HTTP a la API v1 de Mercado Pago
      */
     private function request(string $endpoint, string $method = 'GET', array $data = []): array {
