@@ -174,7 +174,7 @@ if ($externalRef || $orderIdParam) {
                 
                 <!-- CTAs Principales de Conversión -->
                 <div style="display: flex; justify-content: center; align-items: center; gap: 1.2rem; flex-wrap: wrap;">
-                    <a href="login.php?tab=registro&redirect=empresas.php" class="btn-cta btn-gold" style="padding: 14px 28px; font-size: 1.05rem; font-weight: 800; box-shadow: 0 4px 15px rgba(212,175,55,0.4);">
+                    <a href="login.php?tab=registro&account_type=empresa&redirect=empresas.php" class="btn-cta btn-gold" style="padding: 14px 28px; font-size: 1.05rem; font-weight: 800; box-shadow: 0 4px 15px rgba(212,175,55,0.4);">
                         <i class="fas fa-rocket"></i> Crear Cuenta Empresa Gratis
                     </a>
                     <a href="login.php?redirect=empresas.php" class="btn-cta" style="background: rgba(255,255,255,0.12); color: #FFFFFF !important; border: 1.5px solid rgba(255,255,255,0.3); padding: 14px 24px; font-size: 1rem; font-weight: 700; backdrop-filter: blur(5px);">
@@ -464,7 +464,7 @@ if ($externalRef || $orderIdParam) {
                 <h3 style="font-size:1.7rem; font-weight:800; color:var(--primary); margin-bottom:0.75rem;">¿Listo para digitalizar la firma de tu empresa?</h3>
                 <p style="color:#64748B; font-size:1rem; margin-bottom:1.5rem;">Crea tu cuenta institucional en menos de 2 minutos y accede a la consola de carga masiva.</p>
                 <div style="display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
-                    <a href="login.php?tab=registro&redirect=empresas.php" class="btn-cta btn-gold" style="padding:12px 28px; font-size:1.05rem; font-weight:800;">
+                    <a href="login.php?tab=registro&account_type=empresa&redirect=empresas.php" class="btn-cta btn-gold" style="padding:12px 28px; font-size:1.05rem; font-weight:800;">
                         <i class="fas fa-user-plus"></i> Registrar Empresa Ahora
                     </a>
                     <a href="docs/manual-operativo-empresas.php" target="_blank" class="btn-cta" style="background:#F1F5F9; color:#0F2A4A !important; border:1px solid #CBD5E1; padding:12px 20px; font-size:0.95rem;">

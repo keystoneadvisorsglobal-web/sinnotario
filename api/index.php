@@ -928,7 +928,7 @@ try {
             }
             break;
 
-        // 11. Registro de nuevo usuario
+        // 11. Registro de nuevo usuario (Soporta Persona y Empresa - SOL-0344)
         case 'auth_register':
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
                 jsonResponse(false, null, 'Método no permitido', 405);
@@ -942,9 +942,14 @@ try {
             $telefono = $input['telefono'] ?? null;
             $empresaRazonSocial = $input['empresa_razon_social'] ?? null;
             $empresaRut = $input['empresa_rut'] ?? null;
+            $giroComercial = $input['giro_comercial'] ?? null;
+            $repLegalRut = $input['rep_legal_rut'] ?? null;
 
             try {
-                $sessionData = AuthService::registerUser($nombre, $apellido, $email, $password, $rut, $telefono, $empresaRazonSocial, $empresaRut);
+                $sessionData = AuthService::registerUser(
+                    $nombre, $apellido, $email, $password, $rut, $telefono,
+                    $empresaRazonSocial, $empresaRut, $giroComercial, $repLegalRut
+                );
                 jsonResponse(true, $sessionData);
             } catch (Exception $e) {
                 jsonResponse(false, null, $e->getMessage(), 400);

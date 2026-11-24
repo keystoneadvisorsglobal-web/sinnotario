@@ -16,6 +16,10 @@ if ($currentUser) {
 }
 
 $tab = isset($_GET['tab']) && $_GET['tab'] === 'registro' ? 'registro' : 'login';
+$accountType = isset($_GET['account_type']) && $_GET['account_type'] === 'empresa' ? 'empresa' : 'persona';
+if (!isset($_GET['account_type']) && isset($_GET['redirect']) && strpos($_GET['redirect'], 'empresas.php') !== false) {
+    $accountType = 'empresa';
+}
 $redirectUrl = isset($_GET['redirect']) ? htmlspecialchars($_GET['redirect']) : '';
 $msg = isset($_GET['msg']) ? trim($_GET['msg']) : '';
 
@@ -274,29 +278,41 @@ if (empty($googleClientId)) {
                 <!-- Alerta Dinámica -->
                 <div id="authAlert" class="auth-alert"></div>
 
-                <!-- Botón de Google OAuth Oficial -->
-                <button type="button" class="btn-google" id="btnGoogleAuth" onclick="handleGoogleSignIn()">
-                    <svg viewBox="0 0 24 24">
-                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-                    </svg>
-                    Continuar con Google
-                </button>
-
-                <?php if (!empty($googleClientId)): ?>
-                <!-- Contenedor oficial de Google GIS -->
-                <div id="g_id_onload"
-                     data-client_id="<?= htmlspecialchars($googleClientId) ?>"
-                     data-context="signin"
-                     data-ux_mode="popup"
-                     data-callback="onGoogleTokenReceived"
-                     data-auto_prompt="false">
+                <!-- SELECTOR DE TIPO DE REGISTRO: PERSONA VS EMPRESA (SOL-0344) -->
+                <div id="boxAccountTypeSelector" style="<?= $tab === 'registro' ? 'display:flex;' : 'display:none;' ?> gap:8px; margin-bottom:1.5rem; background:#F1F5F9; padding:4px; border-radius:10px;">
+                    <button type="button" class="btn-cta" id="btnTypePersona" style="flex:1; padding:8px 12px; font-size:0.88rem; font-weight:700; border-radius:8px; <?= $accountType === 'persona' ? 'background:#0F2A4A; color:#FFF !important;' : 'background:transparent; color:#475569 !important; border:none;' ?>" onclick="switchAccountType('persona')">
+                        <i class="fas fa-user"></i> Cuenta Persona
+                    </button>
+                    <button type="button" class="btn-cta" id="btnTypeEmpresa" style="flex:1; padding:8px 12px; font-size:0.88rem; font-weight:700; border-radius:8px; <?= $accountType === 'empresa' ? 'background:#0F2A4A; color:#FFF !important;' : 'background:transparent; color:#475569 !important; border:none;' ?>" onclick="switchAccountType('empresa')">
+                        <i class="fas fa-building"></i> Cuenta Empresa
+                    </button>
                 </div>
-                <?php endif; ?>
 
-                <div class="auth-divider">o ingresa con tu correo</div>
+                <!-- Botón de Google OAuth Oficial (Solo para Login y Registro Persona) -->
+                <div id="boxGoogleAuth" style="<?= ($tab === 'login' || ($tab === 'registro' && $accountType === 'persona')) ? 'display:block;' : 'display:none;' ?>">
+                    <button type="button" class="btn-google" id="btnGoogleAuth" onclick="handleGoogleSignIn()">
+                        <svg viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                        </svg>
+                        Continuar con Google
+                    </button>
+
+                    <?php if (!empty($googleClientId)): ?>
+                    <!-- Contenedor oficial de Google GIS -->
+                    <div id="g_id_onload"
+                         data-client_id="<?= htmlspecialchars($googleClientId) ?>"
+                         data-context="signin"
+                         data-ux_mode="popup"
+                         data-callback="onGoogleTokenReceived"
+                         data-auto_prompt="false">
+                    </div>
+                    <?php endif; ?>
+
+                    <div class="auth-divider" id="dividerAuthEmail">o ingresa con tu correo</div>
+                </div>
 
                 <!-- FORMULARIO 1: INICIAR SESIÓN -->
                 <form id="formLogin" style="<?= $tab === 'login' ? 'display:block;' : 'display:none;' ?>" onsubmit="submitLogin(event)">
@@ -355,8 +371,8 @@ if (empty($googleClientId)) {
                     </div>
                 </form>
 
-                <!-- FORMULARIO 2: CREAR CUENTA -->
-                <form id="formRegister" style="<?= $tab === 'registro' ? 'display:block;' : 'display:none;' ?>" onsubmit="submitRegister(event)">
+                <!-- FORMULARIO 2A: REGISTRO PERSONA NATURAL -->
+                <form id="formRegisterPersona" style="<?= ($tab === 'registro' && $accountType === 'persona') ? 'display:block;' : 'display:none;' ?>" onsubmit="submitRegisterPersona(event)">
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
                         <div class="form-floating-custom">
                             <label for="regNombre">Nombre *</label>
@@ -377,31 +393,12 @@ if (empty($googleClientId)) {
                         <div class="form-floating-custom">
                             <label for="regRut">RUT Personal (Opcional)</label>
                             <input type="text" id="regRut" placeholder="12.345.678-9" maxlength="12">
+                            <small id="regRutError" style="color:#DC2626; font-size:0.72rem; display:none; margin-top:2px;"></small>
                         </div>
                         <div class="form-floating-custom">
                             <label for="regTelefono">WhatsApp (Opcional)</label>
                             <input type="text" id="regTelefono" placeholder="+56 9 1234 5678">
                         </div>
-                    </div>
-
-                    <!-- Campos Corporativos para Empresas B2B -->
-                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:12px; margin-bottom:14px;">
-                        <span style="font-size:0.75rem; font-weight:800; color:#0A1C33; text-transform:uppercase; display:block; margin-bottom:6px;">
-                            🏢 ¿Representas a una Empresa? (Opcional)
-                        </span>
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-                            <div class="form-floating-custom" style="margin-bottom:0;">
-                                <label for="regEmpresaNombre" style="font-size:0.75rem;">Razón Social Empresa</label>
-                                <input type="text" id="regEmpresaNombre" placeholder="Ej. Constructora del Norte SpA">
-                            </div>
-                            <div class="form-floating-custom" style="margin-bottom:0;">
-                                <label for="regEmpresaRut" style="font-size:0.75rem;">RUT Empresa</label>
-                                <input type="text" id="regEmpresaRut" placeholder="78.089.686-8">
-                            </div>
-                        </div>
-                        <small style="color:#64748B; font-size:0.72rem; display:block; margin-top:4px;">
-                            Activa acceso inmediato a la Suite B2B, expediente digital y bolsas de prepago.
-                        </small>
                     </div>
 
                     <div class="form-floating-custom">
@@ -413,8 +410,81 @@ if (empty($googleClientId)) {
                         Al registrarte aceptas los <a href="terminos-condiciones.php" target="_blank" style="color:#0066CC;">Términos y Condiciones</a> y la <a href="politica-privacidad.php" target="_blank" style="color:#0066CC;">Política de Privacidad</a> de SinNotario.cl.
                     </p>
 
-                    <button type="submit" class="btn-submit-auth" id="btnRegisterSubmit">
-                        <i class="fas fa-user-check"></i> Crear mi Cuenta Gratis
+                    <button type="submit" class="btn-submit-auth" id="btnRegisterPersonaSubmit">
+                        <i class="fas fa-user-check"></i> Crear mi Cuenta Personal Gratis
+                    </button>
+                </form>
+
+                <!-- FORMULARIO 2B: REGISTRO EMPRESA CORPORATIVA (B2B ESTRICTO - SOL-0344) -->
+                <form id="formRegisterEmpresa" style="<?= ($tab === 'registro' && $accountType === 'empresa') ? 'display:block;' : 'display:none;' ?>" onsubmit="submitRegisterEmpresa(event)">
+                    <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:10px; padding:1rem; margin-bottom:1.25rem;">
+                        <div style="font-size:0.8rem; font-weight:800; color:#0A1C33; text-transform:uppercase; margin-bottom:0.75rem; display:flex; align-items:center; gap:6px;">
+                            <i class="fas fa-building" style="color:var(--gold);"></i> Datos Tributarios de la Empresa
+                        </div>
+                        
+                        <div class="form-floating-custom" style="margin-bottom:0.75rem;">
+                            <label for="regEmpRazonSocial">Razón Social Empresa *</label>
+                            <input type="text" id="regEmpRazonSocial" required placeholder="Ej. Constructora del Norte SpA">
+                        </div>
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <div class="form-floating-custom" style="margin-bottom:0;">
+                                <label for="regEmpRut">RUT Empresa *</label>
+                                <input type="text" id="regEmpRut" required placeholder="78.089.686-8" maxlength="12">
+                                <small id="regEmpRutError" style="color:#DC2626; font-size:0.72rem; display:none; margin-top:2px;"></small>
+                            </div>
+                            <div class="form-floating-custom" style="margin-bottom:0;">
+                                <label for="regEmpGiro">Giro Comercial / Rubro</label>
+                                <input type="text" id="regEmpGiro" placeholder="Ej. Servicios de Construcción">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-floating-custom">
+                        <label for="regEmpEmail"><i class="fas fa-envelope"></i> Correo Electrónico Corporativo *</label>
+                        <input type="email" id="regEmpEmail" required placeholder="contacto@tuempresa.cl" autocomplete="email">
+                        <small style="color:#64748B; font-size:0.72rem; margin-top:2px; display:block;">Dominio corporativo activo para facturación y recepción de lotes.</small>
+                    </div>
+
+                    <!-- Datos del Representante Legal -->
+                    <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:10px; padding:1rem; margin-bottom:1.25rem;">
+                        <div style="font-size:0.8rem; font-weight:800; color:#166534; text-transform:uppercase; margin-bottom:0.75rem; display:flex; align-items:center; gap:6px;">
+                            <i class="fas fa-user-tie"></i> Representante Legal o Administrador B2B
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:0.75rem;">
+                            <div class="form-floating-custom" style="margin-bottom:0;">
+                                <label for="regEmpRepNombre">Nombre *</label>
+                                <input type="text" id="regEmpRepNombre" required placeholder="Ej: Rodrigo">
+                            </div>
+                            <div class="form-floating-custom" style="margin-bottom:0;">
+                                <label for="regEmpRepApellido">Apellidos *</label>
+                                <input type="text" id="regEmpRepApellido" required placeholder="Ej: Díaz Castro">
+                            </div>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <div class="form-floating-custom" style="margin-bottom:0;">
+                                <label for="regEmpRepRut">RUT Representante *</label>
+                                <input type="text" id="regEmpRepRut" required placeholder="12.345.678-9" maxlength="12">
+                                <small id="regEmpRepRutError" style="color:#DC2626; font-size:0.72rem; display:none; margin-top:2px;"></small>
+                            </div>
+                            <div class="form-floating-custom" style="margin-bottom:0;">
+                                <label for="regEmpTelefono">WhatsApp Corporativo *</label>
+                                <input type="text" id="regEmpTelefono" required placeholder="+56 9 1234 5678">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-floating-custom">
+                        <label for="regEmpPassword"><i class="fas fa-lock"></i> Contraseña de Acceso B2B *</label>
+                        <input type="password" id="regEmpPassword" required placeholder="Mínimo 6 caracteres" minlength="6" autocomplete="new-password">
+                    </div>
+
+                    <p style="font-size:0.75rem; color:#64748B; margin-bottom:1.25rem;">
+                        Al registrar la empresa aceptas los <a href="terminos-condiciones.php" target="_blank" style="color:#0066CC;">Términos y Condiciones</a> y la emisión de facturación electrónica DTE con validez tributaria.
+                    </p>
+
+                    <button type="submit" class="btn-submit-auth" id="btnRegisterEmpresaSubmit" style="background:linear-gradient(135deg, #0A1C33 0%, #0F2A4A 100%); border:1px solid #D4AF37;">
+                        <i class="fas fa-rocket" style="color:#D4AF37;"></i> Registrar Empresa y Activar Suite B2B
                     </button>
                 </form>
             </div>
@@ -436,11 +506,16 @@ if (empty($googleClientId)) {
             return 'mi-cuenta.php';
         }
 
+        let currentAccountType = <?= json_encode($accountType) ?>;
+
         function switchTab(tab) {
             const btnLogin = document.getElementById('tabBtnLogin');
             const btnReg = document.getElementById('tabBtnRegister');
             const formLogin = document.getElementById('formLogin');
-            const formReg = document.getElementById('formRegister');
+            const formRegPersona = document.getElementById('formRegisterPersona');
+            const formRegEmpresa = document.getElementById('formRegisterEmpresa');
+            const boxSelector = document.getElementById('boxAccountTypeSelector');
+            const boxGoogle = document.getElementById('boxGoogleAuth');
             const alertEl = document.getElementById('authAlert');
             alertEl.style.display = 'none';
 
@@ -448,12 +523,45 @@ if (empty($googleClientId)) {
                 btnLogin.classList.add('active');
                 btnReg.classList.remove('active');
                 formLogin.style.display = 'block';
-                formReg.style.display = 'none';
+                formRegPersona.style.display = 'none';
+                formRegEmpresa.style.display = 'none';
+                boxSelector.style.display = 'none';
+                boxGoogle.style.display = 'block';
             } else {
                 btnReg.classList.add('active');
                 btnLogin.classList.remove('active');
-                formReg.style.display = 'block';
                 formLogin.style.display = 'none';
+                boxSelector.style.display = 'flex';
+                switchAccountType(currentAccountType);
+            }
+        }
+
+        function switchAccountType(type) {
+            currentAccountType = type;
+            const btnPersona = document.getElementById('btnTypePersona');
+            const btnEmpresa = document.getElementById('btnTypeEmpresa');
+            const formRegPersona = document.getElementById('formRegisterPersona');
+            const formRegEmpresa = document.getElementById('formRegisterEmpresa');
+            const boxGoogle = document.getElementById('boxGoogleAuth');
+            const alertEl = document.getElementById('authAlert');
+            alertEl.style.display = 'none';
+
+            if (type === 'empresa') {
+                btnEmpresa.style.background = '#0F2A4A';
+                btnEmpresa.style.color = '#FFF';
+                btnPersona.style.background = 'transparent';
+                btnPersona.style.color = '#475569';
+                formRegEmpresa.style.display = 'block';
+                formRegPersona.style.display = 'none';
+                boxGoogle.style.display = 'none'; // Sin Google para cuentas jurídicas
+            } else {
+                btnPersona.style.background = '#0F2A4A';
+                btnPersona.style.color = '#FFF';
+                btnEmpresa.style.background = 'transparent';
+                btnEmpresa.style.color = '#475569';
+                formRegPersona.style.display = 'block';
+                formRegEmpresa.style.display = 'none';
+                boxGoogle.style.display = 'block'; // Disponible para personas
             }
         }
 
@@ -634,21 +742,28 @@ if (empty($googleClientId)) {
             document.getElementById('authAlert').style.display = 'none';
         }
 
-        // 2. Enviar Registro
-        async function submitRegister(e) {
+        // 2a. Enviar Registro de Persona Natural
+        async function submitRegisterPersona(e) {
             e.preventDefault();
-            const btn = document.getElementById('btnRegisterSubmit');
+            const btn = document.getElementById('btnRegisterPersonaSubmit');
             const nombre = document.getElementById('regNombre').value.trim();
             const apellido = document.getElementById('regApellido').value.trim();
             const email = document.getElementById('regEmail').value.trim();
             const rut = document.getElementById('regRut').value.trim();
             const telefono = document.getElementById('regTelefono').value.trim();
-            const empresaRazon = document.getElementById('regEmpresaNombre') ? document.getElementById('regEmpresaNombre').value.trim() : '';
-            const empresaRut = document.getElementById('regEmpresaRut') ? document.getElementById('regEmpresaRut').value.trim() : '';
             const password = document.getElementById('regPassword').value;
 
+            // Validar RUT si fue ingresado
+            if (rut !== '' && typeof RutHelper !== 'undefined') {
+                if (!RutHelper.validate(rut)) {
+                    showAlert('El RUT personal ingresado es inválido. Verifica el dígito verificador.');
+                    document.getElementById('regRut').focus();
+                    return;
+                }
+            }
+
             btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creando cuenta...';
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creando cuenta personal...';
 
             try {
                 const res = await fetch('api/index.php?action=auth_register', {
@@ -656,28 +771,103 @@ if (empty($googleClientId)) {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         nombre, apellido, email, rut, telefono, password,
-                        empresa_razon_social: empresaRazon,
-                        empresa_rut: empresaRut
+                        empresa_razon_social: null,
+                        empresa_rut: null
                     })
                 });
                 const data = await res.json();
 
                 if (data.success) {
                     const targetUrl = resolvePostLoginRedirect(data.data);
-                    const msgReg = (data.data && data.data.is_b2b) ? '¡Empresa registrada exitosamente! Abriendo tu Suite B2B...' : '¡Cuenta creada exitosamente! Ingresando a tu zona privada...';
-                    showAlert(msgReg, true);
+                    showAlert('¡Cuenta personal creada exitosamente! Ingresando a tu zona privada...', true);
                     setTimeout(() => {
                         window.location.href = targetUrl;
-                    }, 900);
+                    }, 800);
                 } else {
-                    showAlert(data.error || 'No fue posible crear la cuenta');
+                    showAlert(data.error || 'No fue posible crear la cuenta personal');
                     btn.disabled = false;
-                    btn.innerHTML = '<i class="fas fa-user-check"></i> Crear mi Cuenta Gratis';
+                    btn.innerHTML = '<i class="fas fa-user-check"></i> Crear mi Cuenta Personal Gratis';
                 }
             } catch (err) {
                 showAlert('Error de conexión: ' + err.message);
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-user-check"></i> Crear mi Cuenta Gratis';
+                btn.innerHTML = '<i class="fas fa-user-check"></i> Crear mi Cuenta Personal Gratis';
+            }
+        }
+
+        // 2b. Enviar Registro de Empresa B2B (Estricto - SOL-0344)
+        async function submitRegisterEmpresa(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnRegisterEmpresaSubmit');
+            const razonSocial = document.getElementById('regEmpRazonSocial').value.trim();
+            const rutEmpresa = document.getElementById('regEmpRut').value.trim();
+            const giro = document.getElementById('regEmpGiro').value.trim();
+            const email = document.getElementById('regEmpEmail').value.trim();
+            const repNombre = document.getElementById('regEmpRepNombre').value.trim();
+            const repApellido = document.getElementById('regEmpRepApellido').value.trim();
+            const repRut = document.getElementById('regEmpRepRut').value.trim();
+            const telefono = document.getElementById('regEmpTelefono').value.trim();
+            const password = document.getElementById('regEmpPassword').value;
+
+            // 1. Validar RUT Empresa con Módulo 11
+            if (typeof RutHelper !== 'undefined') {
+                if (!RutHelper.validate(rutEmpresa)) {
+                    showAlert('El RUT de la Empresa es inválido. Verifica el número y su dígito verificador.');
+                    document.getElementById('regEmpRut').focus();
+                    return;
+                }
+                if (!RutHelper.validate(repRut)) {
+                    showAlert('El RUT del Representante Legal es inválido. Verifica el número y su dígito verificador.');
+                    document.getElementById('regEmpRepRut').focus();
+                    return;
+                }
+            }
+
+            // 2. Validar estructura de Dominio de Correo
+            const emailParts = email.split('@');
+            if (emailParts.length !== 2 || !emailParts[1].includes('.')) {
+                showAlert('El correo electrónico corporativo debe poseer un dominio válido (ej. contacto@tuempresa.cl).');
+                document.getElementById('regEmpEmail').focus();
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Registrando Empresa & Activando Suite...';
+
+            try {
+                const res = await fetch('api/index.php?action=auth_register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nombre: repNombre,
+                        apellido: repApellido,
+                        email: email,
+                        rut: repRut,
+                        telefono: telefono,
+                        password: password,
+                        empresa_razon_social: razonSocial,
+                        empresa_rut: rutEmpresa,
+                        giro_comercial: giro,
+                        rep_legal_rut: repRut
+                    })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    const targetUrl = resolvePostLoginRedirect(data.data);
+                    showAlert('¡Empresa registrada exitosamente! Abriendo tu Suite B2B...', true);
+                    setTimeout(() => {
+                        window.location.href = targetUrl;
+                    }, 800);
+                } else {
+                    showAlert(data.error || 'No fue posible registrar la empresa');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-rocket" style="color:#D4AF37;"></i> Registrar Empresa y Activar Suite B2B';
+                }
+            } catch (err) {
+                showAlert('Error de conexión: ' + err.message);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-rocket" style="color:#D4AF37;"></i> Registrar Empresa y Activar Suite B2B';
             }
         }
 
@@ -730,6 +920,14 @@ if (empty($googleClientId)) {
             const rutInp = document.getElementById('regRut');
             if (rutInp && typeof RutHelper !== 'undefined') {
                 RutHelper.attachToInput(rutInp);
+            }
+            const empRutInp = document.getElementById('regEmpRut');
+            if (empRutInp && typeof RutHelper !== 'undefined') {
+                RutHelper.attachToInput(empRutInp);
+            }
+            const repRutInp = document.getElementById('regEmpRepRut');
+            if (repRutInp && typeof RutHelper !== 'undefined') {
+                RutHelper.attachToInput(repRutInp);
             }
         });
     </script>

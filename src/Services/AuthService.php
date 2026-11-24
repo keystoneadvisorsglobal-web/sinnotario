@@ -297,7 +297,10 @@ class AuthService {
     /**
      * Registro con correo y contraseña
      */
-    public static function registerUser($nombre, $apellido, $email, $password, $rut = null, $telefono = null, $empresaRazonSocial = null, $empresaRut = null) {
+    /**
+     * Registro con correo y contraseña (Bifurcado Persona Natural vs Jurídica B2B - SOL-0344)
+     */
+    public static function registerUser($nombre, $apellido, $email, $password, $rut = null, $telefono = null, $empresaRazonSocial = null, $empresaRut = null, $giroComercial = null, $repLegalRut = null) {
         $email = strtolower(trim($email));
         $nombre = trim($nombre);
         $apellido = trim($apellido);
@@ -305,13 +308,83 @@ class AuthService {
         $telefono = $telefono ? trim($telefono) : null;
         $empresaRazonSocial = $empresaRazonSocial ? trim($empresaRazonSocial) : null;
         $empresaRut = $empresaRut ? trim($empresaRut) : null;
+        $giroComercial = $giroComercial ? trim($giroComercial) : null;
+        $repLegalRut = $repLegalRut ? trim($repLegalRut) : null;
 
-        if (empty($nombre) || empty($apellido) || empty($email) || empty($password)) {
-            throw new Exception("Por favor completa los campos obligatorios (Nombre, Apellidos, Correo y Contraseña).");
-        }
+        require_once __DIR__ . '/B2BService.php';
 
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            throw new Exception("El formato del correo electrónico es inválido.");
+        $isB2bRegistration = !empty($empresaRazonSocial) || !empty($empresaRut);
+
+        if ($isB2bRegistration) {
+            // Validaciones Estrictas para Cuentas Empresas B2B
+            if (empty($empresaRazonSocial) || empty($empresaRut)) {
+                throw new Exception("Para registrar una empresa, la Razón Social y el RUT de la empresa son estrictamente obligatorios.");
+            }
+            if (empty($nombre) || empty($apellido)) {
+                throw new Exception("Debes indicar el Nombre y Apellidos del Representante Legal o Administrador de la empresa.");
+            }
+            if (empty($email) || empty($password)) {
+                throw new Exception("Debes indicar el correo corporativo y una contraseña.");
+            }
+            if (empty($telefono)) {
+                throw new Exception("Debes indicar un teléfono WhatsApp corporativo de contacto para notificaciones y 2FA.");
+            }
+
+            // 1. Validar RUT Empresa con Módulo 11
+            $rutEmpresaVal = B2BService::validateAndFormatRut($empresaRut);
+            if (!$rutEmpresaVal['valid']) {
+                throw new Exception("El RUT de la Empresa ({$empresaRut}) es inválido. Verifica el dígito verificador.");
+            }
+            $empresaRut = $rutEmpresaVal['rut'];
+
+            // 2. Validar RUT Rep. Legal (si se envía explícito o en el campo rut)
+            $targetRepRut = $repLegalRut ?: $rut;
+            if (empty($targetRepRut)) {
+                throw new Exception("Debes indicar el RUT personal del Representante Legal.");
+            }
+            $repRutVal = B2BService::validateAndFormatRut($targetRepRut);
+            if (!$repRutVal['valid']) {
+                throw new Exception("El RUT del Representante Legal ({$targetRepRut}) es inválido. Verifica el dígito verificador.");
+            }
+            $rut = $repRutVal['rut'];
+
+            // 3. Validación de Dominio Corporativo
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                throw new Exception("El formato del correo electrónico corporativo es inválido.");
+            }
+            $emailParts = explode('@', $email);
+            $domain = end($emailParts);
+            if (!empty($domain)) {
+                // Verificar formato de dominio válido
+                if (!preg_match('/^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/', $domain)) {
+                    throw new Exception("El dominio de correo corporativo '{$domain}' es inválido.");
+                }
+                // Si la función checkdnsrr está disponible en el servidor, validar registros MX o A
+                if (function_exists('checkdnsrr')) {
+                    $hasMx = @checkdnsrr($domain, 'MX');
+                    $hasA = @checkdnsrr($domain, 'A');
+                    if (!$hasMx && !$hasA) {
+                        throw new Exception("El dominio de correo '{$domain}' no cuenta con registros DNS/correo válidos en internet.");
+                    }
+                }
+            }
+
+        } else {
+            // Validaciones Estándar para Personas Naturales
+            if (empty($nombre) || empty($apellido) || empty($email) || empty($password)) {
+                throw new Exception("Por favor completa los campos obligatorios (Nombre, Apellidos, Correo y Contraseña).");
+            }
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                throw new Exception("El formato del correo electrónico es inválido.");
+            }
+            // Si la persona ingresó RUT, validarlo con Módulo 11
+            if (!empty($rut)) {
+                $rutPerVal = B2BService::validateAndFormatRut($rut);
+                if (!$rutPerVal['valid']) {
+                    throw new Exception("El RUT personal ({$rut}) es inválido. Verifica el dígito verificador o déjalo en blanco.");
+                }
+                $rut = $rutPerVal['rut'];
+            }
         }
 
         if (strlen($password) < 6) {
@@ -327,8 +400,7 @@ class AuthService {
         }
 
         $passwordHash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 11]);
-
-        $tipoPersona = (!empty($empresaRazonSocial) || !empty($empresaRut)) ? 'JURIDICA' : 'NATURAL';
+        $tipoPersona = $isB2bRegistration ? 'JURIDICA' : 'NATURAL';
 
         $stmt = self::getDb()->prepare("
             INSERT INTO users (nombre, apellido, email, rut, telefono, password_hash, tipo_persona, empresa_razon_social, empresa_rut, auth_provider, created_at, updated_at, ultimo_login)
@@ -340,26 +412,26 @@ class AuthService {
         // Vincular contratos preexistentes donde figure este correo
         self::linkExistingDocumentsToUser($userId, $email);
 
-        // Auto-crear empresa B2B con bolsa prepagada inicial de bienvenida
-        try {
-            require_once __DIR__ . '/B2BService.php';
-            require_once __DIR__ . '/MailService.php';
+        // Si es cuenta Empresa B2B, auto-crear perfil corporativo formal
+        if ($isB2bRegistration) {
+            try {
+                require_once __DIR__ . '/MailService.php';
 
-            $razon = $empresaRazonSocial ?: ($nombre . ' ' . $apellido . ' SpA');
-            $rutEmp = $empresaRut ?: ($rut ?: '78.089.686-8');
+                $comp = B2BService::getOrCreateCompany($userId, [
+                    'rut' => $empresaRut,
+                    'razon_social' => $empresaRazonSocial,
+                    'giro' => $giroComercial ?: 'Servicios Generales',
+                    'rep_legal_nombre' => $nombre . ' ' . $apellido,
+                    'rep_legal_rut' => $rut,
+                    'rep_legal_email' => $email,
+                    'whatsapp_phone' => $telefono
+                ]);
 
-            $comp = B2BService::getOrCreateCompany($userId, [
-                'rut' => $rutEmp,
-                'razon_social' => $razon,
-                'rep_legal_nombre' => $nombre . ' ' . $apellido,
-                'rep_legal_rut' => $rut ?: '17.297.004-4',
-                'rep_legal_email' => $email
-            ]);
-
-            // Enviar correo de bienvenida institucional con enlace al manual PDF
-            MailService::sendB2BWelcome($email, $nombre . ' ' . $apellido, $comp['razon_social'], $comp['rut']);
-        } catch (Exception $eB2b) {
-            error_log("Error en auto-registro B2B: " . $eB2b->getMessage());
+                // Enviar correo de bienvenida institucional con enlace al manual PDF
+                MailService::sendB2BWelcome($email, $nombre . ' ' . $apellido, $comp['razon_social'], $comp['rut']);
+            } catch (Exception $eB2b) {
+                error_log("Error en auto-registro B2B: " . $eB2b->getMessage());
+            }
         }
 
         $stmtUser = self::getDb()->prepare("SELECT * FROM users WHERE id = ?");
