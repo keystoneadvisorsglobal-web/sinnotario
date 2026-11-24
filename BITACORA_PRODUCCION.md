@@ -1,5 +1,26 @@
 # 📝 BITÁCORA DE DESPLIEGUES A PRODUCCIÓN: SINNOTARIO.CL
 
+### [2026-11-24 02:40 UTC-3] - SOL-0350
+- **Cliente / Proyecto:** Keystone Advisors / SinNotario.cl
+- **Ambiente Destino:** Producción (`https://sinnotario.cl`)
+- **Identificador de Solución:** `SOL-0350`
+- **Alcance de los Cambios:**
+  - **Emailing & Notificaciones: Purga Integral de Emojis en Asuntos y Supresión de Preheaders Desalineados (Fix `theme-emoji`):**
+    1. **Diagnóstico y Causa Raíz:**
+       - El servidor y webmail de Titan Mail interpreta los caracteres Unicode de emojis en las cabeceras `Subject` o en los preheaders invisibles de HTML y los sustituye internamente por componentes de visualización rich `<span class="theme-emoji">✅</span>`.
+       - Al incluir un bloque `<div style="display:none...">` al inicio del body de la plantilla, el cliente webmail lo renderizaba en el encabezado visible del correo como texto plano, filtrando el tag HTML crudo `<span class="theme-emoji">✅</span>`.
+    2. **Sanitización Integral en `MailService.php`:**
+       - Se eliminó el bloque `div` preheader flotante dentro de `wrapTemplate()`.
+       - Se aplicó filtro regex en `MailService::send()` y en el título HTML para depurar rangos Unicode de emojis (`[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}]/u`).
+    3. **Normalización de Asuntos en Servicios Transaccionales:**
+       - En `MercadoPagoService.php`, se reemplazaron los asuntos con emojis por texto limpio corporativo (`Recarga Acreditada...`, `Pago Confirmado...`, `Rescata tu compra...`).
+       - En `B2BService.php`, se reemplazó `✍️ Firma Requerida...` por `Firma Requerida...`.
+    4. **Pruebas Validadas y Smoke Tests:**
+       - PHP Lint remoto: 0 errores de sintaxis en `MailService.php`, `MercadoPagoService.php` y `B2BService.php`.
+       - Despacho de correo de prueba real ejecutado con éxito vía CLI a `facturacion@keystoneadvisors.cl`.
+       - Smoke tests HTTP 200 en `empresas.php` en QA y Producción.
+- **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en QA y Producción.
+
 ### [2026-11-24 01:20 UTC-3] - SOL-0345
 - **Cliente / Proyecto:** Keystone Advisors / SinNotario.cl
 - **Ambiente Destino:** Producción (`https://sinnotario.cl`)

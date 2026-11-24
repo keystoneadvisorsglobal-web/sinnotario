@@ -504,7 +504,7 @@ class B2BService {
                         </p>
                     ";
                 } else {
-                    $emailSubject = "✍️ Firma Requerida: {$docTitle} — {$empresaNombre}";
+                    $emailSubject = "Firma Requerida: {$docTitle} — {$empresaNombre}";
                     $emailBody = "
                         <p style='font-size:15px; color:#1E293B;'>
                             Hola <strong>" . htmlspecialchars($item['colaborador_nombre']) . "</strong>,
