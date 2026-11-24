@@ -71,11 +71,10 @@ if ($externalRef || $orderIdParam) {
     <link rel="icon" type="image/png" sizes="32x32" href="assets/logos/sinnotario-logo.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/style.css?v=20261110_3">
-    <!-- PapaParse para procesamiento cliente de alta velocidad -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <!-- Quill.js Rich Text Editor para Redacción Legal B2B (CDN Cloudflare y JSDelivr con Fallback) -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.snow.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.min.js"></script>
+    <!-- Librerías Locales Autónomas (Sin Dependencias Externas de CDN) -->
+    <script src="assets/vendor/papaparse.min.js?v=5.4.1"></script>
+    <link rel="stylesheet" href="assets/vendor/quill/quill.snow.min.css?v=1.3.7">
+    <script src="assets/vendor/quill/quill.min.js?v=1.3.7"></script>
     <style>
         .b2b-layout {
             max-width: 1200px;
