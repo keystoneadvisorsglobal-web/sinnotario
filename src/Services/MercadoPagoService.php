@@ -935,6 +935,31 @@ class MercadoPagoService {
         $repNombre = $comp['rep_legal_nombre'] ?: 'Representante Legal';
         $email = trim($comp['rep_legal_email'] ?? '');
         $tel = trim($comp['whatsapp_phone'] ?? '');
+
+        // Si la orden tiene user_id o billing_email, priorizar el correo de quien compró
+        if (!empty($order['billing_email']) && filter_var($order['billing_email'], FILTER_VALIDATE_EMAIL)) {
+            $email = trim($order['billing_email']);
+        } elseif (!empty($order['user_id'])) {
+            $stmtU = $pdo->prepare("SELECT email, nombre, apellido, telefono FROM users WHERE id = ?");
+            $stmtU->execute([$order['user_id']]);
+            $u = $stmtU->fetch(PDO::FETCH_ASSOC);
+            if ($u) {
+                if (!empty($u['email'])) $email = trim($u['email']);
+                if (empty($repNombre) || $repNombre === 'Representante Legal') $repNombre = trim("{$u['nombre']} {$u['apellido']}");
+                if (empty($tel) && !empty($u['telefono'])) $tel = trim($u['telefono']);
+            }
+        }
+
+        // Si el email de la empresa sigue siendo el fallback genérico contacto@sinnotario.cl y hay un user_id asociado a la empresa
+        if (($email === 'contacto@sinnotario.cl' || empty($email)) && !empty($comp['user_id'])) {
+            $stmtUC = $pdo->prepare("SELECT email, nombre, apellido FROM users WHERE id = ?");
+            $stmtUC->execute([$comp['user_id']]);
+            $uC = $stmtUC->fetch(PDO::FETCH_ASSOC);
+            if ($uC && !empty($uC['email'])) {
+                $email = trim($uC['email']);
+                if (empty($repNombre) || $repNombre === 'Representante Legal') $repNombre = trim("{$uC['nombre']} {$uC['apellido']}");
+            }
+        }
         $montoTotalFmt = '$' . number_format($order['monto_total'], 0, ',', '.');
         $siteUrl = 'https://sinnotario.cl';
         $b2bUrl = "{$siteUrl}/empresas.php";

@@ -2401,3 +2401,13 @@
   2) Botón verde 'Sincronizar y Conciliar con Mercado Pago' en la sección de Pagos & Conciliación de `admin.php`.
   3) Quality Gates: PHP Lint 0 errores, despliegue sincronizado en QA y Producción, y smoke test HTTP 200 OK.
 - **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en Producción.
+
+### [2026-11-24 02:20] - Sin Notario (Producción)
+- **Ambiente Destino:** `https://sinnotario.cl` (PRODUCCIÓN Hostinger)
+- **Identificador:** `SOL-0349`
+- **Componentes Promovidos:** `src/Services/MercadoPagoService.php`
+- **Resultado de Ejecución:** Éxito absoluto. Enrutamiento del correo de confirmación de compra B2B al correo real del usuario comprador:
+  1) Corrección de destinatario en `MercadoPagoService::sendB2BPaymentConfirmation()` priorizando `billing_email` y el correo del usuario logueado (`users.email` por `user_id`), evitando el desvío hacia `contacto@sinnotario.cl`.
+  2) Sincronización en base de datos para la empresa asociada a `facturacion@keystoneadvisors.cl`.
+  3) Reenvío exitoso del correo de confirmación por la compra del Pack 10 Firmas FEA ($47.481 CLP).
+- **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en Producción.
