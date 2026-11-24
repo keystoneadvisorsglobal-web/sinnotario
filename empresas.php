@@ -73,6 +73,9 @@ if ($externalRef || $orderIdParam) {
     <link rel="stylesheet" href="assets/css/style.css?v=20261110_3">
     <!-- PapaParse para procesamiento cliente de alta velocidad -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <!-- Quill.js Rich Text Editor para Redacción Legal B2B -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
     <style>
         .b2b-layout {
             max-width: 1200px;
@@ -131,6 +134,46 @@ if ($externalRef || $orderIdParam) {
             padding: 1.5rem;
             margin-top: 2.5rem;
             box-shadow: var(--shadow-sm);
+        }
+        /* Estilos Personalizados para Editor Quill Legal B2B */
+        .ql-toolbar.ql-snow {
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            border-color: #CBD5E1;
+            background: #F8FAFC;
+        }
+        .ql-container.ql-snow {
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+            border-color: #CBD5E1;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            background: #FFFFFF;
+        }
+        .ql-editor {
+            min-height: 280px;
+            max-height: 50vh;
+            overflow-y: auto;
+        }
+        .var-chip {
+            background: #EFF6FF;
+            color: #1D4ED8;
+            border: 1px solid #BFDBFE;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .var-chip:hover {
+            background: #DBEAFE;
+            border-color: #3B82F6;
+            transform: translateY(-1px);
         }
     </style>
 </head>
@@ -1238,41 +1281,81 @@ if ($externalRef || $orderIdParam) {
         </div>
     </div>
 
-    <!-- Modal de Creación / Edición de Plantilla Propia -->
-    <div id="templateModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
-        <div style="background:#FFF; max-width:750px; width:90%; border-radius:12px; padding:2rem; box-shadow:var(--shadow-lg); max-height:90vh; overflow-y:auto;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
-                <h3 style="font-weight:800; color:var(--primary); margin:0;">Diseñar Plantilla Propia de Contrato</h3>
-                <button type="button" style="background:none; border:none; font-size:1.5rem; cursor:pointer;" onclick="closeTemplateModal()">&times;</button>
+    <!-- Modal de Creación / Edición de Plantilla Propia con Editor Quill.js -->
+    <div id="templateModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center; backdrop-filter:blur(2px);">
+        <div style="background:#FFF; max-width:880px; width:94%; border-radius:12px; padding:2rem; box-shadow:var(--shadow-lg); max-height:92vh; display:flex; flex-direction:column;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid #E2E8F0; padding-bottom:0.75rem;">
+                <div style="display:flex; align-items:center; gap:0.75rem;">
+                    <div style="width:40px; height:40px; border-radius:8px; background:#FEF3C7; color:#D4AF37; display:flex; align-items:center; justify-content:center; font-size:1.2rem;">
+                        <i class="fas fa-file-contract"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-weight:800; color:var(--primary); margin:0; font-size:1.25rem;">Editor Enriquecido de Plantillas Corporativas</h3>
+                        <p style="margin:2px 0 0; font-size:0.8rem; color:#64748B;">Personaliza el formato legal y añade variables dinámicas en 1 clic para emisión masiva.</p>
+                    </div>
+                </div>
+                <button type="button" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#64748B;" onclick="closeTemplateModal()">&times;</button>
             </div>
 
-            <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:8px; padding:0.85rem; font-size:0.82rem; color:#1E40AF; margin-bottom:1.25rem;">
-                <strong>Instrucciones:</strong> Escribe o pega el texto legal de tu empresa. Inserta variables como <code>{{NOMBRE}}</code>, <code>{{RUT}}</code>, <code>{{CARGO}}</code>, <code>{{SUELDO}}</code>, <code>{{FECHA_INICIO}}</code>. El sistema las detectará automáticamente para armar tu planilla Excel personalizada.
-            </div>
+            <form onsubmit="saveCustomTemplate(event)" style="display:flex; flex-direction:column; overflow-y:auto; padding-right:4px;">
+                <input type="hidden" id="tplIdInput" value="">
+                
+                <div style="display:grid; grid-template-columns: 2fr 1fr; gap:1rem; margin-bottom:1rem;">
+                    <div>
+                        <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">Título de la Plantilla</label>
+                        <input type="text" id="tplTitleInput" class="form-control" style="width:100%; padding:8px 12px; border:1px solid #CBD5E1; border-radius:6px; font-size:0.9rem;" placeholder="Ej. Contrato Faena Minera Antofagasta" required>
+                    </div>
+                    <div>
+                        <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">Categoría</label>
+                        <select id="tplCategorySelect" class="form-control" style="width:100%; padding:8px 12px; border:1px solid #CBD5E1; border-radius:6px; font-size:0.9rem;">
+                            <option value="laboral">Laboral & RRHH (Contratos y Anexos)</option>
+                            <option value="comercial">Comercial & Servicios</option>
+                            <option value="arriendo">Inmobiliario & Arriendos</option>
+                        </select>
+                    </div>
+                </div>
 
-            <form onsubmit="saveCustomTemplate(event)">
+                <!-- Barra de Variables en 1 Clic -->
+                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:0.75rem 1rem; margin-bottom:0.75rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <span style="font-size:0.78rem; font-weight:800; color:#0F2A4A; text-transform:uppercase; letter-spacing:0.5px;">
+                            <i class="fas fa-magic" style="color:#D4AF37;"></i> Variables en 1 Clic (haz clic para insertar en el cursor):
+                        </span>
+                        <span style="font-size:0.72rem; color:#64748B;">Se auto-mapean en la planilla Excel</span>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                        <button type="button" class="var-chip" onclick="insertTemplateVariable('NOMBRE')"><i class="fas fa-user"></i> {{NOMBRE}}</button>
+                        <button type="button" class="var-chip" onclick="insertTemplateVariable('RUT')"><i class="fas fa-id-card"></i> {{RUT}}</button>
+                        <button type="button" class="var-chip" onclick="insertTemplateVariable('EMAIL')"><i class="fas fa-envelope"></i> {{EMAIL}}</button>
+                        <button type="button" class="var-chip" onclick="insertTemplateVariable('TELEFONO')"><i class="fas fa-phone"></i> {{TELEFONO}}</button>
+                        <button type="button" class="var-chip" onclick="insertTemplateVariable('CARGO')"><i class="fas fa-briefcase"></i> {{CARGO}}</button>
+                        <button type="button" class="var-chip" onclick="insertTemplateVariable('SUELDO')"><i class="fas fa-coins"></i> {{SUELDO}}</button>
+                        <button type="button" class="var-chip" onclick="insertTemplateVariable('FECHA_INICIO')"><i class="fas fa-calendar-alt"></i> {{FECHA_INICIO}}</button>
+                        <button type="button" class="var-chip" onclick="insertTemplateVariable('DIRECCION')"><i class="fas fa-map-marker-alt"></i> {{DIRECCION}}</button>
+                        <button type="button" class="var-chip" onclick="insertTemplateVariable('COMUNA')"><i class="fas fa-city"></i> {{COMUNA}}</button>
+                        <button type="button" class="var-chip" onclick="insertTemplateVariable('EMPRESA_RAZON_SOCIAL')"><i class="fas fa-building"></i> {{EMPRESA_RAZON_SOCIAL}}</button>
+                        <button type="button" class="var-chip" onclick="insertTemplateVariable('EMPRESA_RUT')"><i class="fas fa-fingerprint"></i> {{EMPRESA_RUT}}</button>
+                        <button type="button" class="var-chip" onclick="promptCustomVariable()" style="background:#FEF3C7; color:#B45309; border-color:#FDE68A;"><i class="fas fa-plus-circle"></i> Otra variable...</button>
+                    </div>
+                </div>
+
+                <!-- Contenedor Editor Quill Enriquecido -->
                 <div style="margin-bottom:1rem;">
-                    <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">Título de la Plantilla</label>
-                    <input type="text" id="tplTitleInput" class="form-control" style="width:100%; padding:8px 12px; border:1px solid #CBD5E1; border-radius:6px;" placeholder="Ej. Contrato Faena Minera Antofagasta" required>
+                    <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">Cuerpo del Contrato y Cláusulas</label>
+                    <div id="quillTemplateEditor"></div>
+                    <textarea id="tplBodyInput" style="display:none;"></textarea>
                 </div>
 
-                <div style="margin-bottom:1rem;">
-                    <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">Categoría</label>
-                    <select id="tplCategorySelect" class="form-control" style="width:100%; padding:8px 12px; border:1px solid #CBD5E1; border-radius:6px;">
-                        <option value="laboral">Laboral & RRHH (Contratos y Anexos)</option>
-                        <option value="comercial">Comercial & Servicios</option>
-                        <option value="arriendo">Inmobiliario & Arriendos</option>
-                    </select>
-                </div>
-
-                <div style="margin-bottom:1.25rem;">
-                    <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">Cuerpo del Contrato con Variables</label>
-                    <textarea id="tplBodyInput" rows="12" class="form-control" style="width:100%; padding:10px; border:1px solid #CBD5E1; border-radius:6px; font-family:monospace; font-size:0.85rem; line-height:1.4;" placeholder="En Santiago de Chile, comparecen por una parte {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, y por la otra don/doña {{NOMBRE}}, cédula nacional de identidad N° {{RUT}}..." required></textarea>
-                </div>
-
-                <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
-                    <button type="button" class="btn-cta" style="background:#F1F5F9; color:#334155 !important;" onclick="closeTemplateModal()">Cancelar</button>
-                    <button type="submit" class="btn-cta btn-gold">Guardar Plantilla y Mapear Variables</button>
+                <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #E2E8F0; padding-top:1rem; margin-top:auto;">
+                    <div style="font-size:0.8rem; color:#64748B;">
+                        <i class="fas fa-shield-alt" style="color:#10B981;"></i> Compatible con exportación PDF en Cloudflare R2 y firma con ClaveÚnica.
+                    </div>
+                    <div style="display:flex; gap:0.5rem;">
+                        <button type="button" class="btn-cta" style="background:#F1F5F9; color:#334155 !important;" onclick="closeTemplateModal()">Cancelar</button>
+                        <button type="submit" class="btn-cta btn-gold" id="btnSaveTemplateModal">
+                            <i class="fas fa-save"></i> Guardar Plantilla y Mapear Variables
+                        </button>
+                    </div>
                 </div>
             </form>
         </div>
@@ -2036,10 +2119,7 @@ if ($externalRef || $orderIdParam) {
                 // Editar plantilla propia existente
                 const tplObj = cachedCompanyTemplates.find(t => String(t.id) === String(slug));
                 if (tplObj) {
-                    document.getElementById('tplTitleInput').value = tplObj.titulo || '';
-                    document.getElementById('tplCategorySelect').value = tplObj.categoria || 'laboral';
-                    document.getElementById('tplBodyInput').value = tplObj.cuerpo_texto || '';
-                    document.getElementById('templateModal').style.display = 'flex';
+                    openTemplateEditor(tplObj);
                 }
                 return;
             }
@@ -2051,8 +2131,6 @@ if ($externalRef || $orderIdParam) {
                 if (json.success && json.data) {
                     const data = json.data;
                     const compName = (currentCompany && currentCompany.razon_social) ? currentCompany.razon_social : 'Mi Empresa';
-                    document.getElementById('tplTitleInput').value = `${data.titulo} - ${compName}`;
-                    document.getElementById('tplCategorySelect').value = data.categoria || 'laboral';
                     
                     // Inyectar razón social y rut si están disponibles
                     let body = data.cuerpo_texto || '';
@@ -2062,10 +2140,13 @@ if ($externalRef || $orderIdParam) {
                     if (currentCompany && currentCompany.rut) {
                         body = body.replace(/\{\{EMPRESA_RUT\}\}/g, currentCompany.rut);
                     }
-                    document.getElementById('tplBodyInput').value = body;
 
-                    // Abrir modal de edición
-                    document.getElementById('templateModal').style.display = 'flex';
+                    openTemplateEditor({
+                        id: '',
+                        titulo: `${data.titulo} - ${compName}`,
+                        categoria: data.categoria || 'laboral',
+                        cuerpo_texto: body
+                    });
                 } else {
                     alert("No se pudo obtener el texto base de la plantilla.");
                 }
@@ -2729,6 +2810,9 @@ if ($externalRef || $orderIdParam) {
                                         ${t.variables.map(v => `<code style="background:#FFF; border:1px solid #CBD5E1; padding:1px 5px; border-radius:3px; margin:2px; display:inline-block;">{{${v}}}</code>`).join('')}
                                     </div>
                                     <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+                                        <button type="button" class="btn-cta" style="background:#FFF; color:#2563EB !important; border:1px solid #BFDBFE; padding:4px 10px; font-size:0.75rem;" onclick="openTemplateEditor(cachedCompanyTemplates.find(t => t.id === ${t.id}))">
+                                            <i class="fas fa-edit"></i> Editar Plantilla
+                                        </button>
                                         <button type="button" class="btn-cta" style="background:#FFF; color:#334155 !important; border:1px solid #CBD5E1; padding:4px 10px; font-size:0.75rem;" onclick="downloadCustomTemplateCsv(${t.id}, '${t.titulo}', ${JSON.stringify(t.variables).replace(/"/g, '&quot;')})">
                                             <i class="fas fa-file-csv"></i> Descargar Excel Modelo
                                         </button>
@@ -2753,30 +2837,126 @@ if ($externalRef || $orderIdParam) {
             }
         }
 
-        function openTemplateEditor() {
-            document.getElementById('templateModal').style.display = 'flex';
+        // Instancia global de Quill para edición enriquecida legal
+        let quillTemplate = null;
+
+        function initQuillTemplateEditor() {
+            if (quillTemplate) return;
+            const editorEl = document.getElementById('quillTemplateEditor');
+            if (!editorEl) return;
+
+            quillTemplate = new Quill('#quillTemplateEditor', {
+                theme: 'snow',
+                placeholder: 'Escribe o pega el texto contractual aquí...',
+                modules: {
+                    toolbar: [
+                        [{ 'header': [1, 2, 3, false] }],
+                        ['bold', 'italic', 'underline'],
+                        [{ 'align': [] }],
+                        [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+                        ['clean']
+                    ]
+                }
+            });
+        }
+
+        function openTemplateEditor(tpl = null) {
+            initQuillTemplateEditor();
+            const modal = document.getElementById('templateModal');
+            modal.style.display = 'flex';
+
+            if (tpl) {
+                document.getElementById('tplIdInput').value = tpl.id || '';
+                document.getElementById('tplTitleInput').value = tpl.titulo || '';
+                document.getElementById('tplCategorySelect').value = tpl.categoria || 'laboral';
+                const bodyText = tpl.cuerpo_texto || '';
+                document.getElementById('tplBodyInput').value = bodyText;
+                if (quillTemplate) {
+                    quillTemplate.setText(bodyText);
+                }
+            } else {
+                document.getElementById('tplIdInput').value = '';
+                document.getElementById('tplTitleInput').value = '';
+                document.getElementById('tplCategorySelect').value = 'laboral';
+                document.getElementById('tplBodyInput').value = '';
+                if (quillTemplate) {
+                    quillTemplate.setText('');
+                }
+            }
         }
 
         function closeTemplateModal() {
             document.getElementById('templateModal').style.display = 'none';
         }
 
+        // Inserción de variables dinámicas en el cursor del editor Quill en 1 clic
+        function insertTemplateVariable(varName) {
+            if (!varName) return;
+            initQuillTemplateEditor();
+            const placeholder = `{{${varName.toUpperCase().trim()}}}`;
+            
+            if (quillTemplate) {
+                const range = quillTemplate.getSelection(true);
+                const index = range ? range.index : quillTemplate.getLength();
+                quillTemplate.insertText(index, placeholder + ' ', {
+                    'bold': true,
+                    'color': '#1D4ED8'
+                });
+                quillTemplate.setSelection(index + placeholder.length + 1);
+                quillTemplate.focus();
+            } else {
+                // Fallback textarea
+                const tplBody = document.getElementById('tplBodyInput');
+                tplBody.value += ' ' + placeholder + ' ';
+            }
+        }
+
+        function promptCustomVariable() {
+            const v = prompt("Ingresa el nombre de la variable personalizada (ej: BONO_COLACION, TURNO, VEHICULO):");
+            if (v && v.trim()) {
+                const sanitized = v.trim().replace(/[^a-zA-Z0-9_]/g, '_').toUpperCase();
+                insertTemplateVariable(sanitized);
+            }
+        }
+
         async function saveCustomTemplate(e) {
             e.preventDefault();
+            const tplId = document.getElementById('tplIdInput').value.trim();
             const titulo = document.getElementById('tplTitleInput').value.trim();
-            const cuerpo = document.getElementById('tplBodyInput').value.trim();
             const categoria = document.getElementById('tplCategorySelect').value;
+            
+            let cuerpo = '';
+            if (quillTemplate) {
+                cuerpo = quillTemplate.getText().trim();
+            } else {
+                cuerpo = document.getElementById('tplBodyInput').value.trim();
+            }
+
+            if (!titulo || !cuerpo) {
+                alert("Por favor ingresa un título y el cuerpo del contrato.");
+                return;
+            }
+
+            const btnSave = document.getElementById('btnSaveTemplateModal');
+            const originalHtml = btnSave.innerHTML;
+            btnSave.disabled = true;
+            btnSave.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Guardando y mapeando variables...`;
 
             try {
+                const payload = {
+                    company_id: currentCompany.id,
+                    titulo: titulo,
+                    cuerpo_texto: cuerpo,
+                    categoria: categoria
+                };
+                if (tplId) {
+                    payload.template_id = parseInt(tplId);
+                }
+
                 const res = await fetch('api/index.php?action=b2b_save_company_template', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        company_id: currentCompany.id,
-                        titulo: titulo,
-                        cuerpo_texto: cuerpo,
-                        categoria: categoria
-                    })
+                    body: JSON.stringify(payload)
                 });
                 const json = await res.json();
                 if (json.success) {
@@ -2790,10 +2970,13 @@ if ($externalRef || $orderIdParam) {
                         handleBatchTemplateChange();
                     }
                 } else {
-                    alert("Error: " + json.error);
+                    alert("Error al guardar: " + json.error);
                 }
             } catch (e) {
-                alert("Error al guardar: " + e.message);
+                alert("Error de comunicación: " + e.message);
+            } finally {
+                btnSave.disabled = false;
+                btnSave.innerHTML = originalHtml;
             }
         }
 
