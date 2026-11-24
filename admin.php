@@ -1489,6 +1489,74 @@ function resolvePaymentMethodDetail(array $ord): array {
                 <div class="table-wrap">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
                         <h3 style="font-size: 1.1rem; font-weight: 800; color: var(--primary); margin: 0;">
+                            <i class="fas fa-receipt" style="color:#10B981;"></i> Últimas Transacciones y Órdenes de Pago (Retail & B2B)
+                        </h3>
+                        <button onclick="switchTab('pagos')" class="btn-cta" style="background:#F1F5F9; color:#334155 !important; font-size:0.8rem; padding:0.4rem 0.8rem;">
+                            Ver todas en Conciliación <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Referencia / Pasarela</th>
+                                <th>Tipo / Concepto</th>
+                                <th>Cliente / Empresa</th>
+                                <th>Monto Pagado</th>
+                                <th>Estado Financiero</th>
+                                <th>Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if (empty($allPaymentOrders)): ?>
+                                <tr><td colspan="7" style="text-align: center; color: #64748B; padding: 2rem;">No hay transacciones registradas aún.</td></tr>
+                            <?php else: ?>
+                                <?php foreach (array_slice($allPaymentOrders, 0, 5) as $ord): ?>
+                                    <tr>
+                                        <td><strong>#<?= (int)$ord['id'] ?></strong></td>
+                                        <td>
+                                            <span style="font-size:0.75rem; font-weight:700; color:#1E293B; word-break:break-all;"><?= htmlspecialchars($ord['external_reference']) ?></span><br>
+                                            <span style="font-size:0.72rem; color:#64748B;">
+                                                <i class="fas fa-credit-card"></i> <?= htmlspecialchars($ord['gateway'] ?? 'MERCADO_PAGO') ?>
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <?php if ($ord['payment_type'] === 'B2B_PACK'): ?>
+                                                <span style="color:#D97706; font-weight:700; font-size:0.8rem;"><i class="fas fa-box"></i> Bolsa B2B: <?= htmlspecialchars($ord['pack_key']) ?></span>
+                                            <?php else: ?>
+                                                <span style="color:#2563EB; font-weight:700; font-size:0.8rem;"><i class="fas fa-file-alt"></i> Trámite Retail</span>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td>
+                                            <?php if (!empty($ord['empresa_razon'])): ?>
+                                                <strong style="color:#0F2A4A; font-size:0.85rem;"><?= htmlspecialchars($ord['empresa_razon']) ?></strong><br>
+                                                <code style="font-size:0.72rem; color:#64748B;">RUT: <?= htmlspecialchars($ord['empresa_rut']) ?></code>
+                                            <?php else: ?>
+                                                <strong style="color:#0F2A4A; font-size:0.85rem;"><?= htmlspecialchars(trim(($ord['usuario_nombre'] ?? '') . ' ' . ($ord['usuario_apellido'] ?? '')) ?: ($ord['usuario_email'] ?? 'Cliente Particular')) ?></strong>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td>
+                                            <strong style="color:#059669; font-size:0.95rem;">$<?= number_format($ord['monto_total'], 0, ',', '.') ?></strong>
+                                        </td>
+                                        <td>
+                                            <?php if (in_array($ord['estado'], ['PAGADO', 'APROBADO', 'CONCILIADO'])): ?>
+                                                <span class="badge badge-pagado"><i class="fas fa-check-circle"></i> <?= htmlspecialchars($ord['estado']) ?></span>
+                                            <?php else: ?>
+                                                <span class="badge badge-pendiente"><i class="fas fa-clock"></i> <?= htmlspecialchars($ord['estado']) ?></span>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td style="color: #64748B; font-size: 0.8rem;"><?= htmlspecialchars($ord['created_at']) ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Tabla de Documentos Recientes -->
+                <div class="table-wrap" style="margin-top: 2rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                        <h3 style="font-size: 1.1rem; font-weight: 800; color: var(--primary); margin: 0;">
                             Últimos Documentos Registrados y Custodia R2
                         </h3>
                         <button onclick="switchTab('documentos')" class="btn-cta" style="background:#F1F5F9; color:#334155 !important; font-size:0.8rem; padding:0.4rem 0.8rem;">

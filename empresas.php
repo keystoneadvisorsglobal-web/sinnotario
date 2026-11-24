@@ -11,6 +11,19 @@ require_once __DIR__ . '/src/Services/B2BService.php';
 $currentUser = AuthService::getCurrentUser();
 $isGuest = empty($currentUser);
 
+$serverCompany = null;
+if (!$isGuest) {
+    $pdoLocal = Database::getInstance();
+    $stmtDirectComp = $pdoLocal->prepare("SELECT * FROM companies WHERE user_id = ?");
+    $stmtDirectComp->execute([$currentUser['id']]);
+    $serverCompany = $stmtDirectComp->fetch(PDO::FETCH_ASSOC);
+    if (!$serverCompany && !empty($currentUser['empresa_rut'])) {
+        $stmtRutComp = $pdoLocal->prepare("SELECT * FROM companies WHERE rut = ?");
+        $stmtRutComp->execute([$currentUser['empresa_rut']]);
+        $serverCompany = $stmtRutComp->fetch(PDO::FETCH_ASSOC);
+    }
+}
+
 $pdo = Database::getInstance();
 $stmtSets = $pdo->query("SELECT * FROM system_settings");
 $settingsRows = $stmtSets ? $stmtSets->fetchAll(PDO::FETCH_ASSOC) : [];
@@ -511,10 +524,10 @@ if ($externalRef || $orderIdParam) {
                         <div style="font-size: 0.72rem; color: #64748B; font-weight: 700; text-transform: uppercase;" id="lblSaldoModalidad">BOLSAS DISPONIBLES</div>
                         <div style="display:flex; align-items:center; justify-content:flex-end; gap:0.75rem; margin-top:2px;" id="valSaldoModalidad">
                             <span style="font-size: 0.95rem; font-weight: 800; color: #16A34A; background:#DCFCE7; padding:2px 8px; border-radius:6px;" title="Firmas Electrónicas Simples Disponibles">
-                                <i class="fas fa-file-signature"></i> FES: <strong id="dispSaldoPrepago">0</strong>
+                                <i class="fas fa-file-signature"></i> FES: <strong id="dispSaldoPrepago"><?= $serverCompany ? (int)$serverCompany['saldo_firmas_prepago'] : 0 ?></strong>
                             </span>
                             <span style="font-size: 0.95rem; font-weight: 800; color: #1D4ED8; background:#DBEAFE; padding:2px 8px; border-radius:6px;" title="Firmas Avanzadas ClaveÚnica Disponibles">
-                                <i class="fas fa-shield-alt"></i> FEA: <strong id="dispSaldoFea">0</strong>
+                                <i class="fas fa-shield-alt"></i> FEA: <strong id="dispSaldoFea"><?= $serverCompany ? (int)$serverCompany['saldo_firmas_fea'] : 0 ?></strong>
                             </span>
                         </div>
                         <div style="font-size: 0.72rem; color: #64748B; margin-top:2px;" id="subSaldoModalidad">Total histórico emitido: <strong id="dispHistoricoUsadas">0</strong></div>
@@ -768,7 +781,7 @@ if ($externalRef || $orderIdParam) {
                             </button>
                         </div>
                         <div id="batchCertHint" style="font-size:0.74rem; color:#15803D; margin-top:4px; font-weight:600;">
-                            🟢 Bolsa FES: <strong id="hintSaldoFes">0</strong> disponibles
+                            🟢 Bolsa FES: <strong id="hintSaldoFes"><?= $serverCompany ? (int)$serverCompany['saldo_firmas_prepago'] : 0 ?></strong> disponibles
                         </div>
                     </div>
 
@@ -1580,13 +1593,7 @@ if ($externalRef || $orderIdParam) {
         const IS_GUEST_USER = <?= $isGuest ? 'true' : 'false' ?>;
         let currentBatch = null;
         let parsedRows = [];
-        let currentCompany = {
-            rut: '',
-            razon_social: '',
-            rep_legal_nombre: '',
-            rep_legal_rut: '',
-            rep_legal_email: ''
-        };
+        let currentCompany = <?= $serverCompany ? json_encode($serverCompany, JSON_UNESCAPED_UNICODE) : '{"rut":"","razon_social":"","rep_legal_nombre":"","rep_legal_rut":"","rep_legal_email":""}' ?>;
 
         document.addEventListener('DOMContentLoaded', () => {
             if (!IS_GUEST_USER) {
