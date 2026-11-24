@@ -2391,3 +2391,13 @@
   4) Incorporación de las 13 plantillas oficiales en el selector de emisión masiva.
   5) Quality Gates: PHP Lint 0 errores en todos los archivos tocados, despliegue en QA y Producción, y smoke tests HTTP 200 OK.
 - **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en Producción.
+
+### [2026-11-24 02:15] - Sin Notario (Producción)
+- **Ambiente Destino:** `https://sinnotario.cl` (PRODUCCIÓN Hostinger)
+- **Identificador:** `SOL-0348`
+- **Componentes Promovidos:** `admin.php`, `src/Services/MercadoPagoService.php`
+- **Resultado de Ejecución:** Éxito absoluto. Implementación de conciliación y sincronización financiera automática con la API de Mercado Pago:
+  1) Método `MercadoPagoService::syncAndReconcileWithMercadoPago()` para inspeccionar cobros aprobados en Mercado Pago, cruzar `external_reference` con `payment_orders`, actualizar órdenes pendientes a pagadas y conciliar con cartola bancaria.
+  2) Botón verde 'Sincronizar y Conciliar con Mercado Pago' en la sección de Pagos & Conciliación de `admin.php`.
+  3) Quality Gates: PHP Lint 0 errores, despliegue sincronizado en QA y Producción, y smoke test HTTP 200 OK.
+- **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado en Producción.
