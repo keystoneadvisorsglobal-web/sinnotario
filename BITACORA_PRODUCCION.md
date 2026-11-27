@@ -1,5 +1,30 @@
 # 📝 BITÁCORA DE DESPLIEGUES A PRODUCCIÓN: SINNOTARIO.CL
 
+### [2026-11-26 22:15 UTC-3] - SOL-0353
+- **Cliente / Proyecto:** Keystone Advisors / SinNotario.cl
+- **Ambiente Destino:** Servidor Central (`sinnotario.cl`, `qa.sinnotario.cl`, `dev.sinnotario.cl` y Gateway)
+- **Identificador de Solución:** `SOL-0353`
+- **Alcance de los Cambios:**
+  - **Clonación de Producción a `dev.sinnotario.cl` y Escaneo Tripartito de Grafo (DEV/QA/PROD) al Gateway:**
+    1. **Clonación de Producción a Desarrollo (`dev.sinnotario.cl`):**
+       - Se sincronizó el árbol completo de producción hacia `/home/u705937345/domains/sinnotario.cl/public_html/dev/` excluyendo subdirectorios recursivos y respaldos.
+       - Se verificó la sintaxis PHP (`php -l`) con 0 errores y se certificó respuesta `HTTP/2 200 OK`.
+       - Se normalizó el `index.php` de raíz en los entornos para garantizar servicio ininterrumpido.
+    2. **Escaneo AST Profundo del Code Knowledge Graph:**
+       - Se desarrolló e implementó el script de análisis estático `core/scan_sinnotario_envs.py`.
+       - Escaneo simultáneo de los tres ambientes:
+         - **DEV:** 86 archivos escaneados ➔ 924 entidades ➔ 793 nodos únicos ingestados.
+         - **QA:** 85 archivos escaneados ➔ 910 entidades ➔ 792 nodos únicos ingestados.
+         - **PROD:** 86 archivos escaneados ➔ 924 entidades ➔ 793 nodos únicos ingestados.
+    3. **Ingesta en el Gateway y Proyección en KeyHub:**
+       - Ingesta directa en `/home/u705937345/domains/keystoneadvisors.cl/public_html/gateway/data/context_graph.sqlite`.
+       - Datos disponibles para KeyHub en la matriz de ambientes de `prj_sn_d342` y en el visualizador de topología.
+    4. **Smoke Tests Validados:**
+       - `https://sinnotario.cl/` ➔ `HTTP/2 200 OK`
+       - `https://qa.sinnotario.cl/` ➔ `HTTP/2 200 OK`
+       - `https://dev.sinnotario.cl/` ➔ `HTTP/2 200 OK`
+- **Estado Final:** ✅ Éxito Total / 100% Operativo y Desplegado.
+
 ### [2026-11-24 09:28 UTC-3] - SOL-0352
 - **Cliente / Proyecto:** Keystone Advisors / SinNotario.cl
 - **Ambiente Destino:** Producción (`https://sinnotario.cl`)
