@@ -2373,6 +2373,11 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
                                     window.location.href = payJson.data.payment_url;
                                     return;
                                 }
+                            } else if (payJson && payJson.success === false && payJson.error) {
+                                alert('No se pudo iniciar la pasarela de pago: ' + payJson.error);
+                                btn.disabled = false;
+                                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Emitir y Despachar a Firmantes';
+                                return;
                             }
                         } catch (ePay) {
                             console.warn("Pasarela no configurada aún, pasando a verificación directa:", ePay);
