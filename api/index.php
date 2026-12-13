@@ -28,12 +28,22 @@ $action = isset($_GET['action']) ? $_GET['action'] : '';
 
 function jsonResponse($success, $data = null, $error = null, $code = 200) {
     http_response_code($code);
-    echo json_encode([
+    $flags = JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | (defined('JSON_INVALID_UTF8_SUBSTITUTE') ? JSON_INVALID_UTF8_SUBSTITUTE : 0);
+    $encoded = json_encode([
         'success' => $success,
         'data' => $data,
         'error' => $error,
         'timestamp' => date('c')
-    ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    ], $flags);
+    if ($encoded === false) {
+        $encoded = json_encode([
+            'success' => false,
+            'data' => null,
+            'error' => 'Error serializando respuesta JSON: ' . json_last_error_msg(),
+            'timestamp' => date('c')
+        ], JSON_UNESCAPED_UNICODE);
+    }
+    echo $encoded;
     exit;
 }
 
@@ -132,7 +142,7 @@ try {
             $sessionUser = $_SESSION['user_id'] ?? ($doc['user_id'] ?? null);
 
             // Captura de datos tributarios para Boleta / Factura Electrónica (SOL-0248)
-            $input = json_decode(file_get_contents('php://input'), true) ?? [];
+            $input = is_array($input) ? $input : [];
             $billingDocType = trim($input['billing_doc_type'] ?? ($_POST['billing_doc_type'] ?? 'boleta'));
             $billingRut = trim($input['billing_rut'] ?? ($_POST['billing_rut'] ?? ''));
             $billingRazonSocial = trim($input['billing_razon_social'] ?? ($_POST['billing_razon_social'] ?? ''));
@@ -459,6 +469,10 @@ try {
 
             // Generar inmediatamente el PDF oficial y guardarlo en Cloudflare R2
             $pdfResult = DocumentPdfService::generateAndVaultDocument((int)$docId);
+            // SOL-0496: Excluir binario PDF crudo (%PDF-1.4) para evitar fallo JSON_ERROR_UTF8 en json_encode
+            if (is_array($pdfResult)) {
+                unset($pdfResult['pdf_binary']);
+            }
 
             jsonResponse(true, [
                 'document_id' => $docId,
@@ -770,12 +784,14 @@ try {
                 }
             }
 
+            $isHttpsHost = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['SERVER_PORT'] ?? 80) == 443;
+            $curHost = !empty($_SERVER['HTTP_HOST']) ? (($isHttpsHost ? 'https://' : 'http://') . $_SERVER['HTTP_HOST']) : 'https://sinnotario.cl';
             $signResult = $signingMgr->processSigner(
                 (int)$signer['document_id'],
                 $signer,
                 $pdfBinary ?: 'PDF_PLACEHOLDER',
                 $tipoFirma,
-                ['redirect_url' => "https://sinnotario.cl/firmar.php?code={$signer['codigo_verificacion']}"]
+                ['redirect_url' => "{$curHost}/firmar.php?code={$signer['codigo_verificacion']}"]
             );
 
             // Actualizar estado de firma del compareciente
