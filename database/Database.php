@@ -159,6 +159,13 @@ class Database {
                 }
             }
 
+            // SOL-0494: Modelo Tributario Oficial por defecto -> Voucher Mercado Pago (Res. Ex. SII N° 176/2020)
+            $this->pdo->exec("UPDATE system_settings SET value = 'voucher_mp', updated_at = CURRENT_TIMESTAMP WHERE key = 'dte_active_provider' AND (value = 'mock' OR value = '' OR value IS NULL);");
+            $this->pdo->exec("UPDATE system_settings SET value = '78.089.686-8', updated_at = CURRENT_TIMESTAMP WHERE key = 'dte_emisor_rut' AND value IN ('77.892.450-K', '77892450-K');");
+            $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('dte_active_provider', 'voucher_mp');");
+            $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('dte_emisor_rut', '78.089.686-8');");
+            $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('dte_emisor_razon_social', 'Keystone Advisors SpA');");
+
             // Migrar columnas en documents
             $docColsStmt = $this->pdo->query("PRAGMA table_info(documents);");
             $docCols = $docColsStmt ? $docColsStmt->fetchAll(PDO::FETCH_COLUMN, 1) : [];

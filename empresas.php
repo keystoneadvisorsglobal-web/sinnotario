@@ -68,7 +68,11 @@ if ($externalRef || $orderIdParam) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Suite B2B Empresas & Emisión Masiva | SinNotario.cl</title>
     <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/logos/sinnotario-logo.png">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="alternate icon" type="image/png" sizes="32x32" href="assets/logos/sinnotario-logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/style.css?v=20261110_3">
     <!-- Librerías Locales Autónomas (Sin Dependencias Externas de CDN) -->
@@ -76,134 +80,832 @@ if ($externalRef || $orderIdParam) {
     <link rel="stylesheet" href="assets/vendor/quill/quill.snow.min.css?v=1.3.7">
     <script src="assets/vendor/quill/quill.min.js?v=1.3.7"></script>
     <style>
+        :root {
+            --vault-bg: #030816;
+            --vault-border: rgba(186, 230, 253, 0.24);
+            --vault-sky: #38BDF8;
+            --vault-emerald: #34D399;
+            --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        html, body {
+            background-color: #030816 !important;
+            color: #FFFFFF !important;
+            font-family: var(--font-sans) !important;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Monumental Vault Atmospheric Backdrop */
+        .sn-vault-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 75% 50% at 50% 0%, rgba(56, 189, 248, 0.15) 0%, transparent 65%),
+                radial-gradient(ellipse 55% 55% at 0% 35%, rgba(226, 232, 240, 0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 55% 55% at 100% 60%, rgba(14, 165, 233, 0.10) 0%, transparent 60%),
+                linear-gradient(180deg, #030816 0%, #050E24 50%, #020611 100%);
+        }
+
+        .sn-vault-backdrop::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-size: 72px 72px;
+            background-image:
+                linear-gradient(to right, rgba(186, 230, 253, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(186, 230, 253, 0.035) 1px, transparent 1px);
+            mask-image: radial-gradient(ellipse 90% 75% at 50% 30%, black 20%, transparent 85%);
+            -webkit-mask-image: radial-gradient(ellipse 90% 75% at 50% 30%, black 20%, transparent 85%);
+        }
+
+        @keyframes snChromeSweep {
+            0%, 15% { background-position: 0% 50%; }
+            55%, 100% { background-position: 200% 50%; }
+        }
+
+        .sn-chrome-wordmark {
+            font-family: var(--font-display);
+            font-weight: 900;
+            letter-spacing: -0.035em;
+            line-height: 1;
+            text-shadow: none !important;
+            background-image: linear-gradient(
+                112deg,
+                #ffffff 0%,
+                #e2e8f0 18%,
+                #94a3b8 34%,
+                #ffffff 47%,
+                #f8fafc 53%,
+                #64748b 66%,
+                #f1f5f9 82%,
+                #ffffff 100%
+            );
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 0 rgba(4, 7, 15, 0.98)) drop-shadow(0 6px 16px rgba(0, 0, 0, 0.92));
+            animation: snChromeSweep 8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        .sn-luminous-ice {
+            text-shadow: none !important;
+            background-image: linear-gradient(115deg, #ffffff 0%, #e0f2fe 28%, #7dd3fc 58%, #ffffff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* =====================================================================
+           1. EXECUTIVE NAVBAR (1:1 WITH SINNOTARIO VAULT)
+           ===================================================================== */
+        .sn-vault-header {
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(4, 9, 24, 0.92);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+
+        .sn-vault-header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            width: 100%;
+            padding: 0.75rem 1.5rem;
+            box-sizing: border-box;
+        }
+
+        .sn-brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 1.15rem;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .sn-brand-emblem {
+            width: 72px;
+            height: 72px;
+            flex-shrink: 0;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.92));
+        }
+
+        .sn-brand-link:hover .sn-brand-emblem {
+            transform: scale(1.05);
+        }
+
+        .sn-brand-title {
+            font-size: 34px;
+        }
+
+        .sn-brand-sub {
+            margin-top: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.22em;
+            color: #E2E8F0;
+        }
+
+        .sn-brand-sub-line {
+            width: 18px;
+            height: 1.5px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.85), transparent);
+        }
+
+        .sn-capsule-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.38rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.20);
+            background: rgba(10, 21, 46, 0.90);
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+
+        .sn-nav-item {
+            white-space: nowrap;
+            border-radius: 9999px;
+            padding: 0.52rem 1.15rem;
+            font-size: 15.5px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: #FFFFFF;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .sn-nav-item:hover {
+            background: rgba(255, 255, 255, 0.10);
+            color: #FFFFFF;
+        }
+
+        .sn-nav-item.active {
+            background: #FFFFFF;
+            color: #030816 !important;
+            font-weight: 800;
+            box-shadow: 0 2px 12px rgba(255, 255, 255, 0.28);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .sn-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-shrink: 0;
+        }
+
+        .sn-btn-glass {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.48rem;
+            white-space: nowrap;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.30);
+            background: rgba(255, 255, 255, 0.08);
+            padding: 0.58rem 1.1rem;
+            font-size: 14px;
+            font-weight: 600;
+            color: #FFFFFF !important;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sn-btn-glass:hover {
+            border-color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .sn-btn-white-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+            border-radius: 9999px;
+            border: none;
+            background: #FFFFFF;
+            padding: 0.6rem 1.3rem;
+            font-size: 14px;
+            font-weight: 800;
+            color: #030816 !important;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 0 26px rgba(255, 255, 255, 0.32);
+            transition: all 0.2s ease;
+        }
+
+        .sn-btn-white-pill:hover {
+            transform: scale(1.03);
+            background: #F0F9FF;
+        }
+
+        @media (max-width: 1460px) {
+            .sn-vault-header-inner {
+                padding: 0.65rem 1.15rem;
+                gap: 0.65rem;
+            }
+            .sn-brand-link {
+                gap: 0.85rem;
+            }
+            .sn-brand-emblem {
+                width: 60px;
+                height: 60px;
+            }
+            .sn-brand-title {
+                font-size: 29px;
+            }
+            .sn-brand-sub {
+                font-size: 10.5px;
+                letter-spacing: 0.18em;
+            }
+            .sn-capsule-nav {
+                gap: 0.2rem;
+                padding: 0.3rem;
+            }
+            .sn-nav-item {
+                padding: 0.46rem 0.85rem;
+                font-size: 14px;
+            }
+            .sn-header-actions {
+                gap: 0.45rem;
+            }
+            .sn-btn-glass,
+            .sn-btn-white-pill {
+                padding: 0.52rem 0.98rem;
+                font-size: 13.5px;
+            }
+        }
+
+        @media (max-width: 1140px) {
+            .sn-capsule-nav {
+                display: none;
+            }
+            .sn-brand-emblem {
+                width: 54px;
+                height: 54px;
+            }
+            .sn-brand-title {
+                font-size: 26px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .sn-hide-sm {
+                display: none !important;
+            }
+        }
+
+        /* =====================================================================
+           2. B2B SUITE ARCHITECTURAL LAYOUT & MODULES
+           ===================================================================== */
         .b2b-layout {
-            max-width: 1200px;
-            margin: 2rem auto 4rem;
+            position: relative;
+            z-index: 10;
+            max-width: 1360px;
+            margin: 2rem auto 4.5rem;
             padding: 0 1.5rem;
         }
+
+        .sn-pill-emerald {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.42rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(52, 211, 153, 0.55);
+            background: rgba(16, 185, 129, 0.16);
+            padding: 0.32rem 0.9rem;
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.13em;
+            color: #A7F3D0;
+        }
+
+        .sn-pill-sky {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.42rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(125, 211, 252, 0.48);
+            background: rgba(56, 189, 248, 0.16);
+            padding: 0.32rem 0.9rem;
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: #BAE6FD;
+        }
+
+        .sn-vault-card {
+            background: linear-gradient(165deg, rgba(14, 28, 58, 0.93) 0%, rgba(6, 13, 30, 0.97) 100%) !important;
+            border: 1px solid var(--vault-border) !important;
+            border-radius: 20px !important;
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.20) !important;
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            color: #FFFFFF;
+        }
+
+        .sn-studio-banner-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            padding: 1.85rem 2.25rem;
+            border-radius: 22px;
+            background: linear-gradient(165deg, rgba(14, 28, 58, 0.94) 0%, rgba(6, 13, 30, 0.98) 100%);
+            border: 1px solid var(--vault-border);
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .sn-studio-banner-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 2rem;
+            right: 2rem;
+            height: 3px;
+            border-radius: 0 0 999px 999px;
+            background: linear-gradient(90deg, transparent, #38BDF8 25%, #FFFFFF 50%, #34D399 75%, transparent);
+        }
+
         .company-badge-bar {
-            background: #FFFFFF;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 1.25rem 1.5rem;
+            background: linear-gradient(165deg, rgba(13, 26, 55, 0.95) 0%, rgba(5, 11, 26, 0.98) 100%) !important;
+            border: 1px solid rgba(186, 230, 253, 0.26) !important;
+            border-radius: 18px !important;
+            padding: 1.35rem 1.75rem !important;
             margin-bottom: 2rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: var(--shadow-sm);
+            flex-wrap: wrap;
+            gap: 1.25rem;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
         }
-        .upload-dropzone {
-            border: 2px dashed #CBD5E1;
+
+        /* Pack Cards */
+        .sn-pack-card {
+            background: linear-gradient(165deg, rgba(12, 24, 52, 0.94) 0%, rgba(6, 13, 29, 0.98) 100%) !important;
+            border: 1px solid rgba(186, 230, 253, 0.22) !important;
+            border-radius: 16px !important;
+            padding: 1.35rem !important;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+            transition: transform 0.22s ease, border-color 0.22s ease;
+        }
+
+        .sn-pack-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(125, 211, 252, 0.55) !important;
+        }
+
+        .sn-pack-card.featured-fes {
+            border: 2px solid #34D399 !important;
+            box-shadow: 0 18px 42px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+        }
+
+        .sn-pack-card.featured-fea {
+            border: 2px solid #38BDF8 !important;
+            box-shadow: 0 18px 42px rgba(56, 189, 248, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+        }
+
+        /* Tabs Bar & Buttons */
+        .sn-b2b-tabs-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 1.75rem;
+            padding: 0.45rem;
             border-radius: 16px;
-            padding: 3rem 2rem;
-            text-align: center;
-            background: #FFFFFF;
+            background: rgba(8, 17, 38, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+        }
+
+        .tab-btn-b2b {
+            background: transparent;
+            border: 1px solid transparent;
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #CBD5E1;
+            padding: 0.65rem 1.2rem;
+            border-radius: 12px;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }
+
+        .tab-btn-b2b:hover {
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .tab-btn-b2b.active {
+            color: #030816 !important;
+            background: #FFFFFF !important;
+            border-color: #FFFFFF !important;
+            font-weight: 800;
+            box-shadow: 0 4px 18px rgba(255, 255, 255, 0.28);
+        }
+
+        .tab-btn-b2b.active i {
+            color: #0284C7 !important;
+        }
+
+        .b2b-tab-pane {
+            display: none;
+        }
+
+        .b2b-tab-pane.active {
+            display: block;
+        }
+
+        /* Dropzones */
+        .upload-dropzone {
+            border: 2px dashed rgba(52, 211, 153, 0.50) !important;
+            border-radius: 20px !important;
+            padding: 3rem 2rem !important;
+            text-align: center;
+            background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.12), rgba(5, 12, 28, 0.92) 70%) !important;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
         .upload-dropzone:hover {
-            border-color: var(--primary);
-            background: #F8FAFC;
+            border-color: #34D399 !important;
+            background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.20), rgba(8, 18, 40, 0.96) 75%) !important;
+            transform: translateY(-2px);
         }
+
+        .upload-dropzone code,
+        .b2b-layout code {
+            background: rgba(56, 189, 248, 0.15);
+            color: #BAE6FD;
+            border: 1px solid rgba(125, 211, 252, 0.3);
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.82rem;
+        }
+
+        /* Tables & History Cards */
         .parsed-table-wrap {
             display: none;
             margin-top: 2rem;
-            background: #FFFFFF;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            padding: 1.5rem;
-            box-shadow: var(--shadow-sm);
+            background: linear-gradient(165deg, rgba(13, 26, 54, 0.95) 0%, rgba(6, 13, 30, 0.98) 100%) !important;
+            border-radius: 18px !important;
+            border: 1px solid var(--vault-border) !important;
+            padding: 1.65rem !important;
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.78) !important;
             animation: fadeIn 0.3s ease;
         }
+
+        .history-card {
+            background: linear-gradient(165deg, rgba(13, 26, 54, 0.95) 0%, rgba(6, 13, 30, 0.98) 100%) !important;
+            border: 1px solid var(--vault-border) !important;
+            border-radius: 18px !important;
+            padding: 1.65rem !important;
+            margin-top: 2.25rem;
+            box-shadow: 0 22px 50px rgba(0, 0, 0, 0.78) !important;
+        }
+
+        .b2b-layout table th {
+            background: #061024 !important;
+            color: #BAE6FD !important;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            border-bottom: 1px solid rgba(186, 230, 253, 0.22) !important;
+        }
+
+        .b2b-layout table td {
+            color: #F1F5F9;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+        }
+
         .metric-pill {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 700;
+            padding: 5px 13px;
+            border-radius: 9999px;
+            font-size: 0.84rem;
+            font-weight: 800;
         }
-        .metric-valid { background: #DCFCE7; color: #15803D; }
-        .metric-invalid { background: #FEE2E2; color: #B91C1C; }
-        .history-card {
-            background: #FFFFFF;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-top: 2.5rem;
-            box-shadow: var(--shadow-sm);
+
+        .metric-valid {
+            background: rgba(16, 185, 129, 0.18) !important;
+            color: #6EE7B7 !important;
+            border: 1px solid rgba(52, 211, 153, 0.45);
         }
-        /* Estilos Personalizados para Editor Quill Legal B2B */
+
+        .metric-invalid {
+            background: rgba(244, 63, 94, 0.18) !important;
+            color: #FDA4AF !important;
+            border: 1px solid rgba(251, 113, 133, 0.45);
+        }
+
+        /* Form Inputs & Buttons inside Dark Vault */
+        .b2b-layout .form-control,
+        .sn-modal-vault .form-control,
+        #workerSearchInput {
+            background-color: #040B1A !important;
+            color: #FFFFFF !important;
+            border: 1px solid rgba(148, 163, 184, 0.36) !important;
+            border-radius: 11px !important;
+            font-family: var(--font-sans);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .b2b-layout .form-control:focus,
+        .sn-modal-vault .form-control:focus,
+        #workerSearchInput:focus {
+            outline: none !important;
+            border-color: #38BDF8 !important;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22) !important;
+        }
+
+        .b2b-layout select.form-control option,
+        .b2b-layout select.form-control optgroup,
+        .sn-modal-vault select.form-control option {
+            background-color: #071126;
+            color: #FFFFFF;
+        }
+
+        /* Unified High-Contrast CTA Buttons */
+        .btn-cta {
+            border-radius: 9999px !important;
+            font-family: var(--font-display) !important;
+            font-weight: 700 !important;
+            letter-spacing: -0.01em;
+            transition: all 0.2s ease !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            cursor: pointer;
+        }
+
+        .btn-cta.btn-gold {
+            background: #FFFFFF !important;
+            color: #030816 !important;
+            border: 1px solid #FFFFFF !important;
+            font-weight: 800 !important;
+            box-shadow: 0 0 24px rgba(255, 255, 255, 0.28) !important;
+        }
+
+        .btn-cta.btn-gold:hover:not(:disabled) {
+            background: #E0F2FE !important;
+            transform: translateY(-1px);
+            box-shadow: 0 0 30px rgba(125, 211, 252, 0.45) !important;
+        }
+
+        .btn-cta.btn-gold i {
+            color: #0284C7 !important;
+        }
+
+        .sn-btn-ghost {
+            background: rgba(255, 255, 255, 0.08) !important;
+            color: #FFFFFF !important;
+            border: 1px solid rgba(186, 230, 253, 0.32) !important;
+        }
+
+        .sn-btn-ghost:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.16) !important;
+            border-color: #FFFFFF !important;
+        }
+
+        /* Modals */
+        .sn-modal-backdrop {
+            background: rgba(2, 6, 18, 0.82) !important;
+            backdrop-filter: blur(10px) !important;
+            -webkit-backdrop-filter: blur(10px) !important;
+        }
+
+        .sn-modal-vault {
+            background: linear-gradient(165deg, #0E1D3D 0%, #050C1D 100%) !important;
+            border: 1px solid rgba(186, 230, 253, 0.30) !important;
+            border-radius: 22px !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+        }
+
+        /* Estilos Personalizados para Editor Quill Legal B2B (Papel Contractual Blanco Nítido) */
         .ql-toolbar.ql-snow {
-            border-top-left-radius: 8px;
-            border-top-right-radius: 8px;
-            border-color: #CBD5E1;
-            background: #F8FAFC;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            border-color: #CBD5E1 !important;
+            background: #F1F5F9 !important;
         }
+
         .ql-container.ql-snow {
-            border-bottom-left-radius: 8px;
-            border-bottom-right-radius: 8px;
-            border-color: #CBD5E1;
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+            border-color: #CBD5E1 !important;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-            font-size: 0.95rem;
-            line-height: 1.6;
-            background: #FFFFFF;
+            font-size: 0.96rem;
+            line-height: 1.65;
+            background: #FFFFFF !important;
+            color: #0F172A !important;
         }
+
         .ql-editor {
             min-height: 280px;
-            max-height: 50vh;
+            max-height: 48vh;
             overflow-y: auto;
+            color: #0F172A !important;
         }
+
+        .ql-editor.ql-blank::before {
+            color: #64748B !important;
+        }
+
         .var-chip {
-            background: #EFF6FF;
-            color: #1D4ED8;
-            border: 1px solid #BFDBFE;
-            padding: 3px 8px;
-            border-radius: 6px;
-            font-size: 0.75rem;
+            background: rgba(56, 189, 248, 0.16);
+            color: #BAE6FD;
+            border: 1px solid rgba(125, 211, 252, 0.40);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.76rem;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.15s ease;
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
         }
+
         .var-chip:hover {
-            background: #DBEAFE;
-            border-color: #3B82F6;
+            background: rgba(56, 189, 248, 0.28);
+            border-color: #7DD3FC;
+            color: #FFFFFF;
             transform: translateY(-1px);
+        }
+
+        /* Footer */
+        .sn-vault-footer {
+            position: relative;
+            z-index: 10;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(2, 6, 17, 0.92);
+            padding: 1.75rem 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .sn-vault-footer-inner {
+            max-width: 1360px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.86rem;
+            color: #94A3B8;
+        }
+
+        @media (max-width: 820px) {
+            .broadcast-dual-grid,
+            #waQrBoxGrid {
+                grid-template-columns: 1fr !important;
+            }
         }
     </style>
 </head>
 <body>
 
-    <header class="site-header">
-        <div class="nav-container">
-            <a href="index.php" class="brand-logo">
-                <img src="assets/logos/sinnotario-logo.png" alt="SinNotario.cl Logo">
+    <div class="sn-vault-backdrop" aria-hidden="true"></div>
+
+    <header class="sn-vault-header">
+        <div class="sn-vault-header-inner">
+            <a href="/" class="sn-brand-link">
+                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="sn-brand-emblem" aria-label="SinNotario">
+                    <defs>
+                        <linearGradient id="snOuterChrome" x1="10" y1="6" x2="110" y2="114" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FFFFFF" />
+                            <stop offset="22%" stop-color="#CBD5E1" />
+                            <stop offset="46%" stop-color="#334155" />
+                            <stop offset="53%" stop-color="#F8FAFC" />
+                            <stop offset="78%" stop-color="#64748B" />
+                            <stop offset="100%" stop-color="#E2E8F0" />
+                        </linearGradient>
+                        <linearGradient id="snInnerBevel" x1="18" y1="110" x2="102" y2="12" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#020409" />
+                            <stop offset="48%" stop-color="#334155" />
+                            <stop offset="100%" stop-color="#F1F5F9" />
+                        </linearGradient>
+                        <radialGradient id="snObsidianCore" cx="50%" cy="34%" r="72%">
+                            <stop offset="0%" stop-color="#141B29" />
+                            <stop offset="52%" stop-color="#070A11" />
+                            <stop offset="100%" stop-color="#020306" />
+                        </radialGradient>
+                        <linearGradient id="sn3dSidewall" x1="30" y1="30" x2="90" y2="95" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#475569" />
+                            <stop offset="50%" stop-color="#1E293B" />
+                            <stop offset="100%" stop-color="#090D16" />
+                        </linearGradient>
+                        <linearGradient id="snLetterChromeBright" x1="25" y1="30" x2="65" y2="88" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FFFFFF" />
+                            <stop offset="32%" stop-color="#F1F5F9" />
+                            <stop offset="50%" stop-color="#64748B" />
+                            <stop offset="56%" stop-color="#FFFFFF" />
+                            <stop offset="84%" stop-color="#CBD5E1" />
+                            <stop offset="100%" stop-color="#F8FAFC" />
+                        </linearGradient>
+                        <linearGradient id="snLetterPlatinum" x1="56" y1="28" x2="96" y2="90" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#F8FAFC" />
+                            <stop offset="36%" stop-color="#CBD5E1" />
+                            <stop offset="51%" stop-color="#475569" />
+                            <stop offset="58%" stop-color="#E2E8F0" />
+                            <stop offset="100%" stop-color="#94A3B8" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M32 8 H88 L112 32 V88 L88 112 H32 L8 88 V32 Z" fill="#020307" transform="translate(0, 3.5)" />
+                    <path d="M32 6 H88 L114 32 V88 L88 114 H32 L6 88 V32 Z" fill="url(#snOuterChrome)" />
+                    <path d="M34.5 10.5 H85.5 L109.5 34.5 V85.5 L85.5 109.5 H34.5 L10.5 85.5 V34.5 Z" fill="url(#snInnerBevel)" />
+                    <path d="M36.5 13.5 H83.5 L106.5 36.5 V83.5 L83.5 106.5 H36.5 L13.5 83.5 V36.5 Z" fill="url(#snObsidianCore)" />
+                    <circle cx="60" cy="60" r="41.5" stroke="url(#snOuterChrome)" stroke-opacity="0.32" stroke-width="1.2" />
+                    <circle cx="60" cy="60" r="37.5" stroke="#94A3B8" stroke-opacity="0.18" stroke-width="0.75" stroke-dasharray="3 4" />
+                    <rect x="58.5" y="15.5" width="3" height="5.5" rx="1" fill="#E2E8F0" fill-opacity="0.75" />
+                    <rect x="58.5" y="99" width="3" height="5.5" rx="1" fill="#94A3B8" fill-opacity="0.6" />
+                    <rect x="15.5" y="58.5" width="5.5" height="3" rx="1" fill="#E2E8F0" fill-opacity="0.7" />
+                    <rect x="99" y="58.5" width="5.5" height="3" rx="1" fill="#94A3B8" fill-opacity="0.6" />
+                    <g transform="translate(2.2, 3.2)" fill="url(#sn3dSidewall)">
+                        <path d="M53.5 36.5 H33.5 L26.5 43.5 V53.5 L33.5 59.5 H46.5 L48.5 61.5 V68.5 L46.5 70.5 H26.5 V80.5 H48.5 L56.5 72.5 V60.5 L49.5 54.5 H36.5 L35 53 V47.5 L37 45.5 H53.5 V36.5 Z" />
+                        <path d="M61.5 80.5 V36.5 H71.5 L85.5 61.5 V36.5 H94.5 V80.5 H84.5 L70.5 55.5 V80.5 H61.5 Z" />
+                    </g>
+                    <g transform="translate(1.0, 1.5)" fill="#334155">
+                        <path d="M53.5 36.5 H33.5 L26.5 43.5 V53.5 L33.5 59.5 H46.5 L48.5 61.5 V68.5 L46.5 70.5 H26.5 V80.5 H48.5 L56.5 72.5 V60.5 L49.5 54.5 H36.5 L35 53 V47.5 L37 45.5 H53.5 V36.5 Z" />
+                        <path d="M61.5 80.5 V36.5 H71.5 L85.5 61.5 V36.5 H94.5 V80.5 H84.5 L70.5 55.5 V80.5 H61.5 Z" />
+                    </g>
+                    <path d="M53.5 36.5 H33.5 L26.5 43.5 V53.5 L33.5 59.5 H46.5 L48.5 61.5 V68.5 L46.5 70.5 H26.5 V80.5 H48.5 L56.5 72.5 V60.5 L49.5 54.5 H36.5 L35 53 V47.5 L37 45.5 H53.5 V36.5 Z" fill="url(#snLetterChromeBright)" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="0.75" />
+                    <path d="M61.5 80.5 V36.5 H71.5 L85.5 61.5 V36.5 H94.5 V80.5 H84.5 L70.5 55.5 V80.5 H61.5 Z" fill="url(#snLetterPlatinum)" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="0.75" />
+                    <polygon points="59,54 61.5,58.5 59,63 56.5,58.5" fill="#FFFFFF" fill-opacity="0.95" />
+                </svg>
+                <div>
+                    <div class="sn-chrome-wordmark sn-brand-title">SinNotario</div>
+                    <div class="sn-brand-sub">
+                        <span class="sn-brand-sub-line"></span>
+                        <span>Bóveda Legal Digital</span>
+                    </div>
+                </div>
             </a>
-            <ul class="nav-links">
-                <li><a href="index.php">Portal Público</a></li>
-                <li><a href="empresas.php" class="active">Suite Empresas B2B</a></li>
-                <?php if (!$isGuest): ?>
-                    <li><a href="mi-cuenta.php" style="color:#64748B; font-size:0.85rem;"><i class="fas fa-user"></i> Modo Personal</a></li>
-                <?php endif; ?>
-            </ul>
-            <div style="display:flex; align-items:center; gap:8px;">
-                <a href="docs/manual-operativo-empresas.php" target="_blank" class="btn-cta" style="background:#F1F5F9; color:#0A1C33 !important; border:1px solid #CBD5E1;">
-                    <i class="fas fa-file-pdf"></i> Instructivo PDF
+
+            <!-- Center Smoked-Glass Capsule Menu -->
+            <nav class="sn-capsule-nav" aria-label="Navegación principal">
+                <a href="/" class="sn-nav-item">Inicio</a>
+                <a href="/#catalogo" class="sn-nav-item">Contratos</a>
+                <a href="/subir-documento.php" class="sn-nav-item">Subir mi PDF</a>
+                <a href="/#verificar" class="sn-nav-item">Verificar Firma</a>
+                <a href="/empresas.php" class="sn-nav-item active">
+                    <i class="fas fa-building" style="color:#0284C7;"></i> Empresas
                 </a>
-                <a href="https://wa.me/56984180479?text=Hola,%20solicito%20soporte%20corporativo%20B2B%20en%20SinNotario.cl" target="_blank" class="btn-cta btn-gold">
-                    <i class="fab fa-whatsapp"></i> Contactar Ejecutivo
-                </a>
+            </nav>
+
+            <!-- Right Executive Actions (Clean 2-Pill Budget so Zero Viewport Overflow) -->
+            <div class="sn-header-actions">
                 <?php if ($isGuest): ?>
-                    <a href="login.php?redirect=empresas.php" class="btn-cta" style="background:#0F2A4A; color:#FFFFFF !important; border:1px solid #0F2A4A;">
-                        <i class="fas fa-sign-in-alt"></i> Iniciar Sesión B2B
+                    <a href="docs/manual-operativo-empresas.php" target="_blank" class="sn-btn-glass sn-hide-sm" title="Manual Operativo B2B en PDF">
+                        <i class="fas fa-file-pdf" style="color:#7DD3FC;"></i> Instructivo PDF
+                    </a>
+                    <a href="login.php?redirect=empresas.php" class="sn-btn-white-pill">
+                        <i class="fas fa-sign-in-alt" style="color:#0284C7;"></i> Acceso Empresas
                     </a>
                 <?php else: ?>
-                    <a href="api/index.php?action=auth_logout" class="btn-cta" style="background:#F1F5F9; color:#64748B !important; border:1px solid #CBD5E1; font-size:0.82rem; padding:6px 12px;" title="Cerrar Sesión Corporativa">
-                        <i class="fas fa-sign-out-alt"></i> Salir
+                    <a href="mi-cuenta.php" class="sn-btn-glass sn-hide-sm" title="Ir a Modo Personal">
+                        <i class="fas fa-user" style="color:#7DD3FC;"></i> Modo Personal
+                    </a>
+                    <a href="api/index.php?action=auth_logout" class="sn-btn-glass" style="border-color:rgba(251,113,133,0.45); color:#FECDD3 !important;" title="Cerrar Sesión Corporativa">
+                        <i class="fas fa-sign-out-alt" style="color:#FB7185;"></i> Salir
                     </a>
                 <?php endif; ?>
             </div>
@@ -213,102 +915,109 @@ if ($externalRef || $orderIdParam) {
     <main class="b2b-layout">
         
         <?php if ($isGuest): ?>
-            <!-- Hero Comercial B2B: Conversión, Confianza y Propuesta de Valor -->
-            <div style="background: linear-gradient(135deg, #0A1C33 0%, #0F2A4A 100%); color: #FFFFFF; border-radius: 20px; padding: 3.5rem 2.5rem; margin-bottom: 3rem; border: 1.5px solid #D4AF37; box-shadow: 0 15px 35px rgba(15,42,74,0.22); text-align: center; position: relative; overflow: hidden;">
-                <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(212,175,55,0.18); color:#F59E0B; border:1px solid rgba(212,175,55,0.4); padding:6px 16px; border-radius:9999px; font-size:0.82rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:1.25rem;">
-                    <i class="fas fa-briefcase"></i> LegalTech para Recursos Humanos, Corredoras y Empresas
+            <!-- Hero Comercial B2B: Bóveda Corporativa de Alto Contraste -->
+            <div class="sn-vault-card" style="padding: 3.75rem 2.75rem; margin-bottom: 3.25rem; text-align: center; position: relative; overflow: hidden;">
+                <div style="position:absolute; top:0; left:15%; right:15%; height:3px; background:linear-gradient(90deg, transparent, #38BDF8 25%, #FFFFFF 50%, #34D399 75%, transparent);"></div>
+
+                <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:0.65rem; margin-bottom:1.35rem;">
+                    <span class="sn-pill-emerald">
+                        <i class="fas fa-check-circle"></i> Válido DT Ley N° 21.327 & Ley N° 19.799
+                    </span>
+                    <span class="sn-pill-sky">
+                        <i class="fas fa-briefcase"></i> RRHH · Corredoras · Estudios Jurídicos
+                    </span>
                 </div>
                 
-                <h1 style="font-size: 2.6rem; font-weight: 800; line-height: 1.2; margin: 0 auto 1.25rem; color: #FFFFFF; letter-spacing: -0.02em; max-width: 900px;">
-                    Digitaliza y Firma Masivamente los Contratos de tu Empresa en <span style="color:#D4AF37;">1 Clic</span>
+                <h1 style="font-family: var(--font-display); font-size: clamp(2.15rem, 3.8vw, 3.35rem); font-weight: 800; line-height: 1.12; margin: 0 auto 1.2rem; color: #FFFFFF; letter-spacing: -0.028em; max-width: 920px;">
+                    Firma Masiva de Contratos Corporativos en <span class="sn-luminous-ice">1 Clic</span>
                 </h1>
                 
-                <p style="color: #CBD5E1; font-size: 1.12rem; line-height: 1.65; max-width: 820px; margin: 0 auto 2.25rem;">
-                    Despacha cientos de contratos laborales, anexos y arriendos con firma electrónica con plena validez jurídica. Tus trabajadores firman cómodamente desde su celular o WhatsApp sin descargar apps, con 98% de tasa de respuesta inmediata y cumplimiento formal ante la <strong>Dirección del Trabajo (Ley N° 21.327)</strong> y tribunales (Ley N° 19.799).
+                <p style="color: #E2E8F0; font-size: 1.12rem; line-height: 1.6; max-width: 780px; margin: 0 auto 2.25rem;">
+                    Despacha cientos de contratos laborales, anexos y arriendos con plena validez jurídica. Tus colaboradores firman desde su celular o WhatsApp sin descargar apps, con custodia inmutable en Bóveda Digital.
                 </p>
                 
                 <!-- CTAs Principales de Conversión -->
-                <div style="display: flex; justify-content: center; align-items: center; gap: 1.2rem; flex-wrap: wrap;">
-                    <a href="login.php?tab=registro&account_type=empresa&redirect=empresas.php" class="btn-cta btn-gold" style="padding: 14px 28px; font-size: 1.05rem; font-weight: 800; box-shadow: 0 4px 15px rgba(212,175,55,0.4);">
-                        <i class="fas fa-rocket"></i> Crear Cuenta Empresa Gratis
+                <div style="display: flex; justify-content: center; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                    <a href="login.php?tab=registro&account_type=empresa&redirect=empresas.php" class="sn-btn-white-pill" style="padding: 0.9rem 1.9rem; font-size: 1.02rem;">
+                        <i class="fas fa-rocket" style="color:#0284C7;"></i> Crear Cuenta Empresa Gratis
                     </a>
-                    <a href="login.php?redirect=empresas.php" class="btn-cta" style="background: rgba(255,255,255,0.12); color: #FFFFFF !important; border: 1.5px solid rgba(255,255,255,0.3); padding: 14px 24px; font-size: 1rem; font-weight: 700; backdrop-filter: blur(5px);">
-                        <i class="fas fa-sign-in-alt"></i> Iniciar Sesión B2B
+                    <a href="login.php?redirect=empresas.php" class="sn-btn-glass" style="padding: 0.9rem 1.65rem; font-size: 0.98rem;">
+                        <i class="fas fa-sign-in-alt" style="color:#7DD3FC;"></i> Iniciar Sesión B2B
                     </a>
-                    <a href="https://wa.me/56984180479?text=Hola,%20solicito%20una%20demostraci%C3%B3n%20comercial%20de%20SinNotario%20Empresas" target="_blank" class="btn-cta" style="background: #10B981; color: #FFFFFF !important; padding: 14px 24px; font-size: 1rem; font-weight: 700; box-shadow: 0 4px 15px rgba(16,185,129,0.3);">
+                    <a href="https://wa.me/56984180479?text=Hola,%20solicito%20una%20demostraci%C3%B3n%20comercial%20de%20SinNotario%20Empresas" target="_blank" class="btn-cta" style="background: #059669; color: #FFFFFF !important; border: 1px solid rgba(52,211,153,0.6); padding: 0.9rem 1.65rem; font-size: 0.98rem; text-decoration:none; box-shadow: 0 8px 25px rgba(16,185,129,0.32);">
                         <i class="fab fa-whatsapp"></i> Hablar con un Ejecutivo
                     </a>
                 </div>
                 
                 <!-- Métricas de Impacto Comercial -->
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem; max-width: 860px; margin: 3rem auto 0; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.12);">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem; max-width: 880px; margin: 3rem auto 0; padding-top: 2rem; border-top: 1px solid rgba(186,230,253,0.18);">
                     <div>
-                        <div style="font-size: 2.2rem; font-weight: 800; color: #D4AF37;">98%</div>
-                        <div style="font-size: 0.85rem; color: #94A3B8; font-weight: 600;">Tasa de firma en 24h</div>
+                        <div style="font-family: var(--font-display); font-size: 2.35rem; font-weight: 800; color: #FFFFFF;">98%</div>
+                        <div style="font-size: 0.88rem; color: #BAE6FD; font-weight: 600;">Tasa de firma en 24h</div>
                     </div>
                     <div>
-                        <div style="font-size: 2.2rem; font-weight: 800; color: #D4AF37;">-85%</div>
-                        <div style="font-size: 0.85rem; color: #94A3B8; font-weight: 600;">Ahorro en trámites y notarías</div>
+                        <div style="font-family: var(--font-display); font-size: 2.35rem; font-weight: 800; color: #34D399;">-85%</div>
+                        <div style="font-size: 0.88rem; color: #CBD5E1; font-weight: 600;">Ahorro en trámites y notarías</div>
                     </div>
                     <div>
-                        <div style="font-size: 2.2rem; font-weight: 800; color: #D4AF37;">1 Clic</div>
-                        <div style="font-size: 0.85rem; color: #94A3B8; font-weight: 600;">Emisión para todo el personal</div>
+                        <div style="font-family: var(--font-display); font-size: 2.35rem; font-weight: 800; color: #7DD3FC;">1 Clic</div>
+                        <div style="font-size: 0.88rem; color: #CBD5E1; font-weight: 600;">Emisión para todo el personal</div>
                     </div>
                     <div>
-                        <div style="font-size: 2.2rem; font-weight: 800; color: #D4AF37;">100%</div>
-                        <div style="font-size: 0.85rem; color: #94A3B8; font-weight: 600;">Válido DT y Ley 19.799</div>
+                        <div style="font-family: var(--font-display); font-size: 2.35rem; font-weight: 800; color: #FFFFFF;">100%</div>
+                        <div style="font-size: 0.88rem; color: #A7F3D0; font-weight: 600;">Válido DT y Ley 19.799</div>
                     </div>
                 </div>
             </div>
 
-            <!-- Sección: Cómo Funciona en 3 Simples Pasos (Marketing Visual) -->
-            <div style="margin-bottom: 3.5rem;">
-                <div style="text-align: center; max-width: 650px; margin: 0 auto 2.25rem;">
-                    <span class="card-category laboral" style="font-size: 0.78rem;">Flujo Automatizado</span>
-                    <h2 style="font-size: 1.9rem; font-weight: 800; color: var(--primary); margin: 0.4rem 0;">¿Cómo funciona para tu empresa?</h2>
-                    <p style="color: #64748B; font-size: 0.98rem; margin: 0;">Olvídate del papel, los traslados y el papeleo notarial en tres simples etapas.</p>
+            <!-- Sección: Cómo Funciona en 3 Simples Pasos -->
+            <div style="margin-bottom: 3.75rem;">
+                <div style="text-align: center; max-width: 680px; margin: 0 auto 2.25rem;">
+                    <span class="sn-pill-sky">Flujo Automatizado</span>
+                    <h2 style="font-family: var(--font-display); font-size: 2.15rem; font-weight: 800; color: #FFFFFF; margin: 0.65rem 0 0.45rem; letter-spacing: -0.02em;">¿Cómo funciona para tu empresa?</h2>
+                    <p style="color: #CBD5E1; font-size: 1.02rem; margin: 0;">Cero papel, cero filas y trazabilidad legal inmediata en tres etapas.</p>
                 </div>
                 
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.5rem;">
                     <!-- Paso 1 -->
-                    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 2rem; position: relative; box-shadow: var(--shadow-sm); display: flex; flex-direction: column;">
-                        <div style="width: 48px; height: 48px; border-radius: 12px; background: #DCFCE7; color: #16A34A; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 800; margin-bottom: 1.25rem;">
+                    <div class="sn-vault-card" style="padding: 2rem; display: flex; flex-direction: column;">
+                        <div style="width: 50px; height: 50px; border-radius: 14px; background: rgba(16,185,129,0.18); border: 1px solid rgba(52,211,153,0.45); color: #6EE7B7; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; margin-bottom: 1.25rem;">
                             1
                         </div>
-                        <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--primary); margin: 0 0 0.6rem;">Carga tu Nómina</h3>
-                        <p style="font-size: 0.92rem; color: #64748B; line-height: 1.55; margin: 0 0 1rem; flex-grow: 1;">
-                            Importa tu planilla Excel o CSV habitual con los datos de tus colaboradores. El sistema autovalida los RUTs con Módulo 11 y genera los contratos en segundos.
+                        <h3 style="font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; color: #FFFFFF; margin: 0 0 0.6rem;">Carga tu Nómina</h3>
+                        <p style="font-size: 0.95rem; color: #CBD5E1; line-height: 1.6; margin: 0 0 1.15rem; flex-grow: 1;">
+                            Importa tu planilla Excel o CSV con los datos de tus colaboradores. El motor valida cada RUT con Módulo 11 y arma los contratos al instante.
                         </p>
-                        <div style="background: #F8FAFC; border-radius: 8px; padding: 0.6rem 0.85rem; font-size: 0.8rem; color: #475569; font-weight: 600;">
-                            <i class="fas fa-check text-green-600"></i> Plantillas predefinidas o propias
+                        <div style="background: rgba(4,10,24,0.75); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 0.65rem 0.9rem; font-size: 0.82rem; color: #A7F3D0; font-weight: 600;">
+                            <i class="fas fa-check-circle"></i> Plantillas oficiales o propias de tu empresa
                         </div>
                     </div>
                     
                     <!-- Paso 2 -->
-                    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 2rem; position: relative; box-shadow: var(--shadow-sm); display: flex; flex-direction: column;">
-                        <div style="width: 48px; height: 48px; border-radius: 12px; background: #DBEAFE; color: #2563EB; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 800; margin-bottom: 1.25rem;">
+                    <div class="sn-vault-card" style="padding: 2rem; display: flex; flex-direction: column;">
+                        <div style="width: 50px; height: 50px; border-radius: 14px; background: rgba(56,189,248,0.18); border: 1px solid rgba(125,211,252,0.45); color: #7DD3FC; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; margin-bottom: 1.25rem;">
                             2
                         </div>
-                        <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--primary); margin: 0 0 0.6rem;">Despacho Directo Multicanal</h3>
-                        <p style="font-size: 0.92rem; color: #64748B; line-height: 1.55; margin: 0 0 1rem; flex-grow: 1;">
-                            Tus trabajadores reciben una notificación instantánea por <strong>WhatsApp Corporativo y Correo Electrónico</strong> con enlace seguro y clave temporal de firma.
+                        <h3 style="font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; color: #FFFFFF; margin: 0 0 0.6rem;">Despacho Multicanal</h3>
+                        <p style="font-size: 0.95rem; color: #CBD5E1; line-height: 1.6; margin: 0 0 1.15rem; flex-grow: 1;">
+                            Cada firmante recibe notificación directa por <strong>WhatsApp Corporativo y Correo</strong> con enlace cifrado para firmar desde su teléfono.
                         </p>
-                        <div style="background: #F8FAFC; border-radius: 8px; padding: 0.6rem 0.85rem; font-size: 0.8rem; color: #475569; font-weight: 600;">
-                            <i class="fas fa-mobile-alt text-blue-600"></i> Firma en 1 toque desde cualquier teléfono
+                        <div style="background: rgba(4,10,24,0.75); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 0.65rem 0.9rem; font-size: 0.82rem; color: #BAE6FD; font-weight: 600;">
+                            <i class="fas fa-mobile-alt"></i> Firma en 1 toque sin instalar aplicaciones
                         </div>
                     </div>
                     
                     <!-- Paso 3 -->
-                    <div style="background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 16px; padding: 2rem; position: relative; box-shadow: var(--shadow-sm); display: flex; flex-direction: column;">
-                        <div style="width: 48px; height: 48px; border-radius: 12px; background: #FEF3C7; color: #D97706; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 800; margin-bottom: 1.25rem;">
+                    <div class="sn-vault-card" style="padding: 2rem; display: flex; flex-direction: column;">
+                        <div style="width: 50px; height: 50px; border-radius: 14px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.35); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; margin-bottom: 1.25rem;">
                             3
                         </div>
-                        <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--primary); margin: 0 0 0.6rem;">Custodia y Carpeta DT</h3>
-                        <p style="font-size: 0.92rem; color: #64748B; line-height: 1.55; margin: 0 0 1rem; flex-grow: 1;">
-                            El Representante Legal firma todo el lote en paralelo. Los contratos se sellan con <strong>código QR y Hash SHA-256</strong>, listos para descargar o subir a Mi DT.
+                        <h3 style="font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; color: #FFFFFF; margin: 0 0 0.6rem;">Custodia y Carpeta DT</h3>
+                        <p style="font-size: 0.95rem; color: #CBD5E1; line-height: 1.6; margin: 0 0 1.15rem; flex-grow: 1;">
+                            El Representante Legal firma todo el lote en paralelo. Cada documento queda sellado con <strong>QR y Hash SHA-256</strong> listo para Mi DT.
                         </p>
-                        <div style="background: #F8FAFC; border-radius: 8px; padding: 0.6rem 0.85rem; font-size: 0.8rem; color: #475569; font-weight: 600;">
-                            <i class="fas fa-shield-alt text-amber-600"></i> Bóveda criptográfica inalterable Cloudflare R2
+                        <div style="background: rgba(4,10,24,0.75); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 0.65rem 0.9rem; font-size: 0.82rem; color: #E2E8F0; font-weight: 600;">
+                            <i class="fas fa-shield-alt" style="color:#38BDF8;"></i> Bóveda inalterable Cloudflare R2
                         </div>
                     </div>
                 </div>
@@ -327,111 +1036,112 @@ if ($externalRef || $orderIdParam) {
             $fea200 = $activePacks['PACK_FEA_200'];
             $fea500 = $activePacks['PACK_FEA_500'];
             ?>
-            <div style="margin-bottom: 3rem;">
-                <div style="text-align:center; margin-bottom:1.5rem;">
-                    <h2 style="font-size:1.8rem; font-weight:800; color:var(--primary); margin:0 0 0.4rem;">
-                        <i class="fas fa-tags" style="color:var(--gold);"></i> Planes y Tarifas Corporativas con Descuento por Volumen
+            <div style="margin-bottom: 3.75rem;">
+                <div style="text-align:center; margin-bottom:1.65rem;">
+                    <span class="sn-pill-emerald"><i class="fas fa-tags"></i> Sin Mensualidades · Las Bolsas No Vencen</span>
+                    <h2 style="font-family:var(--font-display); font-size:2.1rem; font-weight:800; color:#FFFFFF; margin:0.65rem 0 0.4rem; letter-spacing:-0.02em;">
+                        Planes y Tarifas Corporativas por Volumen
                     </h2>
-                    <p style="font-size:0.95rem; color:#64748B; margin:0;">
-                        Sin mensualidades fijas ni costos ocultos. Paga únicamente por lo que firmas (FES simple o FEA avanzada con ClaveÚnica).
+                    <p style="font-size:1rem; color:#CBD5E1; margin:0;">
+                        Paga solo por lo que firmas: Firma Electrónica Simple (FES) o Firma Avanzada con ClaveÚnica (FEA).
                     </p>
                 </div>
 
                 <!-- Selector de Modalidad FES vs FEA -->
-                <div style="display:flex; justify-content:center; gap:0.5rem; margin-bottom:1.5rem;">
-                    <button type="button" class="btn-cta" id="btnToggleLineFesGuest" style="background:#16A34A; color:#FFF !important; padding:8px 18px; font-size:0.9rem; font-weight:700;" onclick="switchGuestPackLine('FES')">
+                <div style="display:flex; justify-content:center; gap:0.5rem; margin-bottom:1.75rem;">
+                    <button type="button" class="btn-cta" id="btnToggleLineFesGuest" style="background:#059669; color:#FFFFFF !important; border:1px solid rgba(52,211,153,0.6); padding:10px 22px; font-size:0.95rem;" onclick="switchGuestPackLine('FES')">
                         <i class="fas fa-file-signature"></i> Firma Simple (FES)
                     </button>
-                    <button type="button" class="btn-cta" id="btnToggleLineFeaGuest" style="background:#F1F5F9; color:#475569 !important; border:1px solid #CBD5E1; padding:8px 18px; font-size:0.9rem; font-weight:700;" onclick="switchGuestPackLine('FEA')">
+                    <button type="button" class="btn-cta" id="btnToggleLineFeaGuest" style="background:rgba(255,255,255,0.06); color:#CBD5E1 !important; border:1px solid rgba(255,255,255,0.18); padding:10px 22px; font-size:0.95rem;" onclick="switchGuestPackLine('FEA')">
                         <i class="fas fa-shield-alt"></i> Avanzada ClaveÚnica (FEA)
                     </button>
                 </div>
 
                 <!-- Grilla de Packs FES Públicos -->
-                <div id="packLineFES" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1rem;">
-                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:var(--shadow-sm);">
+                <div id="packLineFES" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:1.15rem;">
+                    <div class="sn-pack-card" style="display:flex; flex-direction:column; justify-content:space-between;">
                         <div>
-                            <span style="font-size:0.72rem; font-weight:800; color:#15803D; background:#DCFCE7; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fes10['badge']) ?></span>
-                            <h4 style="margin:6px 0 2px; font-size:1.25rem; color:var(--primary); font-weight:800;">$<?= number_format($fes10['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
-                            <p style="margin:0; font-size:0.8rem; color:#64748B;"><?= htmlspecialchars($fes10['nombre']) ?> ($<?= number_format($fes10['total'], 0, '', '.') ?> CLP)</p>
+                            <span style="font-size:0.74rem; font-weight:800; color:#6EE7B7; background:rgba(16,185,129,0.18); border:1px solid rgba(52,211,153,0.35); padding:3px 9px; border-radius:6px;"><?= htmlspecialchars($fes10['badge']) ?></span>
+                            <h4 style="font-family:var(--font-display); margin:10px 0 4px; font-size:1.5rem; color:#FFFFFF; font-weight:800;">$<?= number_format($fes10['precio_unit'], 0, '', '.') ?> <span style="font-size:0.82rem; font-weight:500; color:#94A3B8;">+ IVA / firma</span></h4>
+                            <p style="margin:0; font-size:0.86rem; color:#CBD5E1;"><?= htmlspecialchars($fes10['nombre']) ?> ($<?= number_format($fes10['total'], 0, '', '.') ?> CLP)</p>
                         </div>
-                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FES_10') ?>" class="btn-cta" style="background:#16A34A; color:#FFF !important; padding:8px 14px; font-size:0.85rem; margin-top:1rem; text-align:center; text-decoration:none;">
+                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FES_10') ?>" class="btn-cta" style="background:#059669; color:#FFF !important; padding:10px 16px; font-size:0.88rem; margin-top:1.25rem; text-decoration:none;">
                             Comenzar con 10 Firmas
                         </a>
                     </div>
-                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:var(--shadow-sm);">
+                    <div class="sn-pack-card" style="display:flex; flex-direction:column; justify-content:space-between;">
                         <div>
-                            <span style="font-size:0.72rem; font-weight:800; color:#15803D; background:#DCFCE7; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fes50['badge']) ?></span>
-                            <h4 style="margin:6px 0 2px; font-size:1.25rem; color:var(--primary); font-weight:800;">$<?= number_format($fes50['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
-                            <p style="margin:0; font-size:0.8rem; color:#64748B;"><?= htmlspecialchars($fes50['ahorro_desc']) ?> ($<?= number_format($fes50['total'], 0, '', '.') ?> CLP)</p>
+                            <span style="font-size:0.74rem; font-weight:800; color:#6EE7B7; background:rgba(16,185,129,0.18); border:1px solid rgba(52,211,153,0.35); padding:3px 9px; border-radius:6px;"><?= htmlspecialchars($fes50['badge']) ?></span>
+                            <h4 style="font-family:var(--font-display); margin:10px 0 4px; font-size:1.5rem; color:#FFFFFF; font-weight:800;">$<?= number_format($fes50['precio_unit'], 0, '', '.') ?> <span style="font-size:0.82rem; font-weight:500; color:#94A3B8;">+ IVA / firma</span></h4>
+                            <p style="margin:0; font-size:0.86rem; color:#CBD5E1;"><?= htmlspecialchars($fes50['ahorro_desc']) ?> ($<?= number_format($fes50['total'], 0, '', '.') ?> CLP)</p>
                         </div>
-                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FES_50') ?>" class="btn-cta" style="background:#0F2A4A; color:#FFF !important; padding:8px 14px; font-size:0.85rem; margin-top:1rem; text-align:center; text-decoration:none;">
+                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FES_50') ?>" class="btn-cta sn-btn-ghost" style="padding:10px 16px; font-size:0.88rem; margin-top:1.25rem; text-decoration:none;">
                             Adquirir Pack 50
                         </a>
                     </div>
-                    <div style="background:#FFFFFF; border:2px solid #16A34A; border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 8px 20px rgba(22,163,74,0.12); position:relative;">
-                        <span style="position:absolute; top:-10px; right:12px; background:#16A34A; color:#FFF; font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:10px;">MÁS POPULAR FES</span>
+                    <div class="sn-pack-card featured-fes" style="display:flex; flex-direction:column; justify-content:space-between; position:relative;">
+                        <span style="position:absolute; top:-11px; right:14px; background:#10B981; color:#022C22; font-size:0.7rem; font-weight:900; padding:3px 10px; border-radius:999px; letter-spacing:0.05em;">MÁS POPULAR FES</span>
                         <div>
-                            <span style="font-size:0.75rem; font-weight:800; color:#15803D; background:#DCFCE7; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fes200['nombre']) ?></span>
-                            <h4 style="margin:6px 0 2px; font-size:1.25rem; color:var(--primary); font-weight:800;">$<?= number_format($fes200['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
-                            <p style="margin:0; font-size:0.8rem; color:#64748B;"><?= htmlspecialchars($fes200['ahorro_desc']) ?> ($<?= number_format($fes200['total'], 0, '', '.') ?> CLP)</p>
+                            <span style="font-size:0.75rem; font-weight:800; color:#A7F3D0; background:rgba(16,185,129,0.22); border:1px solid rgba(52,211,153,0.45); padding:3px 9px; border-radius:6px;"><?= htmlspecialchars($fes200['nombre']) ?></span>
+                            <h4 style="font-family:var(--font-display); margin:10px 0 4px; font-size:1.5rem; color:#FFFFFF; font-weight:800;">$<?= number_format($fes200['precio_unit'], 0, '', '.') ?> <span style="font-size:0.82rem; font-weight:500; color:#94A3B8;">+ IVA / firma</span></h4>
+                            <p style="margin:0; font-size:0.86rem; color:#CBD5E1;"><?= htmlspecialchars($fes200['ahorro_desc']) ?> ($<?= number_format($fes200['total'], 0, '', '.') ?> CLP)</p>
                         </div>
-                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FES_200') ?>" class="btn-cta" style="background:#16A34A; color:#FFF !important; padding:8px 14px; font-size:0.85rem; margin-top:1rem; text-align:center; text-decoration:none; font-weight:800;">
+                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FES_200') ?>" class="btn-cta btn-gold" style="padding:10px 16px; font-size:0.88rem; margin-top:1.25rem; text-decoration:none;">
                             Adquirir Pack 200
                         </a>
                     </div>
-                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:var(--shadow-sm);">
+                    <div class="sn-pack-card" style="display:flex; flex-direction:column; justify-content:space-between;">
                         <div>
-                            <span style="font-size:0.72rem; font-weight:800; color:#15803D; background:#DCFCE7; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fes500['badge']) ?></span>
-                            <h4 style="margin:6px 0 2px; font-size:1.25rem; color:var(--primary); font-weight:800;">$<?= number_format($fes500['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
-                            <p style="margin:0; font-size:0.8rem; color:#64748B;"><?= htmlspecialchars($fes500['ahorro_desc']) ?> ($<?= number_format($fes500['total'], 0, '', '.') ?> CLP)</p>
+                            <span style="font-size:0.74rem; font-weight:800; color:#6EE7B7; background:rgba(16,185,129,0.18); border:1px solid rgba(52,211,153,0.35); padding:3px 9px; border-radius:6px;"><?= htmlspecialchars($fes500['badge']) ?></span>
+                            <h4 style="font-family:var(--font-display); margin:10px 0 4px; font-size:1.5rem; color:#FFFFFF; font-weight:800;">$<?= number_format($fes500['precio_unit'], 0, '', '.') ?> <span style="font-size:0.82rem; font-weight:500; color:#94A3B8;">+ IVA / firma</span></h4>
+                            <p style="margin:0; font-size:0.86rem; color:#CBD5E1;"><?= htmlspecialchars($fes500['ahorro_desc']) ?> ($<?= number_format($fes500['total'], 0, '', '.') ?> CLP)</p>
                         </div>
-                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FES_500') ?>" class="btn-cta" style="background:#0F2A4A; color:#FFF !important; padding:8px 14px; font-size:0.85rem; margin-top:1rem; text-align:center; text-decoration:none;">
+                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FES_500') ?>" class="btn-cta sn-btn-ghost" style="padding:10px 16px; font-size:0.88rem; margin-top:1.25rem; text-decoration:none;">
                             Adquirir Pack 500
                         </a>
                     </div>
                 </div>
 
                 <!-- Grilla de Packs FEA Públicos -->
-                <div id="packLineFEA" style="display:none; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:1rem;">
-                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:var(--shadow-sm);">
+                <div id="packLineFEA" style="display:none; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:1.15rem;">
+                    <div class="sn-pack-card" style="display:flex; flex-direction:column; justify-content:space-between;">
                         <div>
-                            <span style="font-size:0.72rem; font-weight:800; color:#1E40AF; background:#DBEAFE; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fea10['badge']) ?></span>
-                            <h4 style="margin:6px 0 2px; font-size:1.25rem; color:var(--primary); font-weight:800;">$<?= number_format($fea10['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
-                            <p style="margin:0; font-size:0.8rem; color:#64748B;"><?= htmlspecialchars($fea10['nombre']) ?> ($<?= number_format($fea10['total'], 0, '', '.') ?> CLP)</p>
+                            <span style="font-size:0.74rem; font-weight:800; color:#BAE6FD; background:rgba(56,189,248,0.18); border:1px solid rgba(125,211,252,0.4); padding:3px 9px; border-radius:6px;"><?= htmlspecialchars($fea10['badge']) ?></span>
+                            <h4 style="font-family:var(--font-display); margin:10px 0 4px; font-size:1.5rem; color:#FFFFFF; font-weight:800;">$<?= number_format($fea10['precio_unit'], 0, '', '.') ?> <span style="font-size:0.82rem; font-weight:500; color:#94A3B8;">+ IVA / firma</span></h4>
+                            <p style="margin:0; font-size:0.86rem; color:#CBD5E1;"><?= htmlspecialchars($fea10['nombre']) ?> ($<?= number_format($fea10['total'], 0, '', '.') ?> CLP)</p>
                         </div>
-                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FEA_10') ?>" class="btn-cta" style="background:#2563EB; color:#FFF !important; padding:8px 14px; font-size:0.85rem; margin-top:1rem; text-align:center; text-decoration:none;">
+                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FEA_10') ?>" class="btn-cta" style="background:#0284C7; color:#FFF !important; padding:10px 16px; font-size:0.88rem; margin-top:1.25rem; text-decoration:none;">
                             Comenzar con 10 FEA
                         </a>
                     </div>
-                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:var(--shadow-sm);">
+                    <div class="sn-pack-card" style="display:flex; flex-direction:column; justify-content:space-between;">
                         <div>
-                            <span style="font-size:0.72rem; font-weight:800; color:#1E40AF; background:#DBEAFE; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fea50['badge']) ?></span>
-                            <h4 style="margin:6px 0 2px; font-size:1.25rem; color:var(--primary); font-weight:800;">$<?= number_format($fea50['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
-                            <p style="margin:0; font-size:0.8rem; color:#64748B;"><?= htmlspecialchars($fea50['ahorro_desc']) ?> ($<?= number_format($fea50['total'], 0, '', '.') ?> CLP)</p>
+                            <span style="font-size:0.74rem; font-weight:800; color:#BAE6FD; background:rgba(56,189,248,0.18); border:1px solid rgba(125,211,252,0.4); padding:3px 9px; border-radius:6px;"><?= htmlspecialchars($fea50['badge']) ?></span>
+                            <h4 style="font-family:var(--font-display); margin:10px 0 4px; font-size:1.5rem; color:#FFFFFF; font-weight:800;">$<?= number_format($fea50['precio_unit'], 0, '', '.') ?> <span style="font-size:0.82rem; font-weight:500; color:#94A3B8;">+ IVA / firma</span></h4>
+                            <p style="margin:0; font-size:0.86rem; color:#CBD5E1;"><?= htmlspecialchars($fea50['ahorro_desc']) ?> ($<?= number_format($fea50['total'], 0, '', '.') ?> CLP)</p>
                         </div>
-                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FEA_50') ?>" class="btn-cta" style="background:#0F2A4A; color:#FFF !important; padding:8px 14px; font-size:0.85rem; margin-top:1rem; text-align:center; text-decoration:none;">
+                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FEA_50') ?>" class="btn-cta sn-btn-ghost" style="padding:10px 16px; font-size:0.88rem; margin-top:1.25rem; text-decoration:none;">
                             Adquirir FEA 50
                         </a>
                     </div>
-                    <div style="background:#FFFFFF; border:2px solid #D4AF37; border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 8px 20px rgba(212,175,55,0.15); position:relative;">
-                        <span style="position:absolute; top:-10px; right:12px; background:#D4AF37; color:#0A1C33; font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:10px;">MEJOR PRECIO FEA</span>
+                    <div class="sn-pack-card featured-fea" style="display:flex; flex-direction:column; justify-content:space-between; position:relative;">
+                        <span style="position:absolute; top:-11px; right:14px; background:#38BDF8; color:#030816; font-size:0.7rem; font-weight:900; padding:3px 10px; border-radius:999px; letter-spacing:0.05em;">MEJOR PRECIO FEA</span>
                         <div>
-                            <span style="font-size:0.75rem; font-weight:800; color:#92400E; background:#FEF3C7; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fea200['nombre']) ?></span>
-                            <h4 style="margin:6px 0 2px; font-size:1.25rem; color:var(--primary); font-weight:800;">$<?= number_format($fea200['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
-                            <p style="margin:0; font-size:0.8rem; color:#64748B;"><?= htmlspecialchars($fea200['ahorro_desc']) ?> ($<?= number_format($fea200['total'], 0, '', '.') ?> CLP)</p>
+                            <span style="font-size:0.75rem; font-weight:800; color:#BAE6FD; background:rgba(56,189,248,0.22); border:1px solid rgba(125,211,252,0.5); padding:3px 9px; border-radius:6px;"><?= htmlspecialchars($fea200['nombre']) ?></span>
+                            <h4 style="font-family:var(--font-display); margin:10px 0 4px; font-size:1.5rem; color:#FFFFFF; font-weight:800;">$<?= number_format($fea200['precio_unit'], 0, '', '.') ?> <span style="font-size:0.82rem; font-weight:500; color:#94A3B8;">+ IVA / firma</span></h4>
+                            <p style="margin:0; font-size:0.86rem; color:#CBD5E1;"><?= htmlspecialchars($fea200['ahorro_desc']) ?> ($<?= number_format($fea200['total'], 0, '', '.') ?> CLP)</p>
                         </div>
-                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FEA_200') ?>" class="btn-cta btn-gold" style="padding:8px 14px; font-size:0.85rem; margin-top:1rem; text-align:center; text-decoration:none; font-weight:800;">
+                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FEA_200') ?>" class="btn-cta btn-gold" style="padding:10px 16px; font-size:0.88rem; margin-top:1.25rem; text-decoration:none;">
                             Adquirir FEA 200
                         </a>
                     </div>
-                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem; display:flex; flex-direction:column; justify-content:space-between; box-shadow:var(--shadow-sm);">
+                    <div class="sn-pack-card" style="display:flex; flex-direction:column; justify-content:space-between;">
                         <div>
-                            <span style="font-size:0.72rem; font-weight:800; color:#1E40AF; background:#DBEAFE; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fea500['badge']) ?></span>
-                            <h4 style="margin:6px 0 2px; font-size:1.25rem; color:var(--primary); font-weight:800;">$<?= number_format($fea500['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
-                            <p style="margin:0; font-size:0.8rem; color:#64748B;"><?= htmlspecialchars($fea500['ahorro_desc']) ?> ($<?= number_format($fea500['total'], 0, '', '.') ?> CLP)</p>
+                            <span style="font-size:0.74rem; font-weight:800; color:#BAE6FD; background:rgba(56,189,248,0.18); border:1px solid rgba(125,211,252,0.4); padding:3px 9px; border-radius:6px;"><?= htmlspecialchars($fea500['badge']) ?></span>
+                            <h4 style="font-family:var(--font-display); margin:10px 0 4px; font-size:1.5rem; color:#FFFFFF; font-weight:800;">$<?= number_format($fea500['precio_unit'], 0, '', '.') ?> <span style="font-size:0.82rem; font-weight:500; color:#94A3B8;">+ IVA / firma</span></h4>
+                            <p style="margin:0; font-size:0.86rem; color:#CBD5E1;"><?= htmlspecialchars($fea500['ahorro_desc']) ?> ($<?= number_format($fea500['total'], 0, '', '.') ?> CLP)</p>
                         </div>
-                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FEA_500') ?>" class="btn-cta" style="background:#0F2A4A; color:#FFF !important; padding:8px 14px; font-size:0.85rem; margin-top:1rem; text-align:center; text-decoration:none;">
+                        <a href="login.php?redirect=<?= urlencode('empresas.php?buy_pack=PACK_FEA_500') ?>" class="btn-cta sn-btn-ghost" style="padding:10px 16px; font-size:0.88rem; margin-top:1.25rem; text-decoration:none;">
                             Adquirir FEA 500
                         </a>
                     </div>
@@ -439,153 +1149,185 @@ if ($externalRef || $orderIdParam) {
             </div>
 
             <!-- Bondades Tecnológicas y Legales B2B -->
-            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:16px; padding:2.5rem 2rem; margin-bottom:3rem;">
-                <div style="text-align:center; max-width:700px; margin:0 auto 2rem;">
-                    <span class="card-category laboral">Diferenciales Exclusivos</span>
-                    <h3 style="font-size:1.6rem; font-weight:800; color:var(--primary); margin:0.5rem 0;">¿Por qué las empresas eligen SinNotario?</h3>
-                    <p style="color:#64748B; font-size:0.95rem;">Diseñado específicamente para departamentos de Recursos Humanos, Corredoras de Propiedades y Estudios Jurídicos.</p>
+            <div class="sn-vault-card" style="padding:2.75rem 2.25rem; margin-bottom:3.5rem;">
+                <div style="text-align:center; max-width:700px; margin:0 auto 2.25rem;">
+                    <span class="sn-pill-sky">Diferenciales Exclusivos</span>
+                    <h3 style="font-family:var(--font-display); font-size:1.95rem; font-weight:800; color:#FFFFFF; margin:0.6rem 0 0.4rem;">¿Por qué las empresas eligen SinNotario?</h3>
+                    <p style="color:#CBD5E1; font-size:0.98rem; margin:0;">Arquitectura diseñada para departamentos de RRHH, Corredoras de Propiedades y Estudios Jurídicos.</p>
                 </div>
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:1.5rem;">
-                    <div style="background:#FFF; padding:1.5rem; border-radius:12px; border:1px solid #E2E8F0;">
-                        <div style="width:40px; height:40px; border-radius:8px; background:#DCFCE7; color:#15803D; display:flex; align-items:center; justify-content:center; font-size:1.2rem; margin-bottom:1rem;">
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:1.35rem;">
+                    <div style="background:rgba(4,10,24,0.75); padding:1.5rem; border-radius:16px; border:1px solid rgba(186,230,253,0.18);">
+                        <div style="width:44px; height:44px; border-radius:12px; background:rgba(16,185,129,0.18); color:#34D399; display:flex; align-items:center; justify-content:center; font-size:1.25rem; margin-bottom:1rem;">
                             <i class="fas fa-file-excel"></i>
                         </div>
-                        <h4 style="font-size:1.05rem; font-weight:700; color:var(--primary); margin:0 0 0.5rem;">Emisión Masiva desde Excel</h4>
-                        <p style="font-size:0.88rem; color:#64748B; margin:0; line-height:1.5;">Arrastra tu planilla Excel o CSV con cientos de colaboradores y genera contratos individuales validados con Módulo 11 en segundos.</p>
+                        <h4 style="font-family:var(--font-display); font-size:1.1rem; font-weight:800; color:#FFFFFF; margin:0 0 0.5rem;">Emisión Masiva desde Excel</h4>
+                        <p style="font-size:0.9rem; color:#CBD5E1; margin:0; line-height:1.55;">Arrastra tu planilla Excel o CSV y genera cientos de contratos individuales validados con Módulo 11 en segundos.</p>
                     </div>
-                    <div style="background:#FFF; padding:1.5rem; border-radius:12px; border:1px solid #E2E8F0;">
-                        <div style="width:40px; height:40px; border-radius:8px; background:#FEF3C7; color:#B45309; display:flex; align-items:center; justify-content:center; font-size:1.2rem; margin-bottom:1rem;">
+                    <div style="background:rgba(4,10,24,0.75); padding:1.5rem; border-radius:16px; border:1px solid rgba(186,230,253,0.18);">
+                        <div style="width:44px; height:44px; border-radius:12px; background:rgba(52,211,153,0.18); color:#6EE7B7; display:flex; align-items:center; justify-content:center; font-size:1.25rem; margin-bottom:1rem;">
                             <i class="fab fa-whatsapp"></i>
                         </div>
-                        <h4 style="font-size:1.05rem; font-weight:700; color:var(--primary); margin:0 0 0.5rem;">WhatsApp Oficial Propio</h4>
-                        <p style="font-size:0.88rem; color:#64748B; margin:0; line-height:1.5;">Conecta el número telefónico corporativo de tu empresa. Tus trabajadores reciben sus enlaces de firma sin desconfianza ni SPAM.</p>
+                        <h4 style="font-family:var(--font-display); font-size:1.1rem; font-weight:800; color:#FFFFFF; margin:0 0 0.5rem;">WhatsApp Oficial Propio</h4>
+                        <p style="font-size:0.9rem; color:#CBD5E1; margin:0; line-height:1.55;">Conecta el número corporativo de tu empresa. Tus colaboradores reciben sus enlaces de firma con máxima confianza.</p>
                     </div>
-                    <div style="background:#FFF; padding:1.5rem; border-radius:12px; border:1px solid #E2E8F0;">
-                        <div style="width:40px; height:40px; border-radius:8px; background:#DBEAFE; color:#1D4ED8; display:flex; align-items:center; justify-content:center; font-size:1.2rem; margin-bottom:1rem;">
+                    <div style="background:rgba(4,10,24,0.75); padding:1.5rem; border-radius:16px; border:1px solid rgba(186,230,253,0.18);">
+                        <div style="width:44px; height:44px; border-radius:12px; background:rgba(56,189,248,0.18); color:#7DD3FC; display:flex; align-items:center; justify-content:center; font-size:1.25rem; margin-bottom:1rem;">
                             <i class="fas fa-stamp"></i>
                         </div>
-                        <h4 style="font-size:1.05rem; font-weight:700; color:var(--primary); margin:0 0 0.5rem;">Firma en 1 Clic del Rep. Legal</h4>
-                        <p style="font-size:0.88rem; color:#64748B; margin:0; line-height:1.5;">El Representante Legal no pierde horas firmando documento a documento: ingresa su ClaveÚnica una vez y estampa todo el lote en paralelo.</p>
+                        <h4 style="font-family:var(--font-display); font-size:1.1rem; font-weight:800; color:#FFFFFF; margin:0 0 0.5rem;">Firma en 1 Clic del Rep. Legal</h4>
+                        <p style="font-size:0.9rem; color:#CBD5E1; margin:0; line-height:1.55;">El Representante Legal autoriza una sola vez y estampa todo el lote contractual en paralelo.</p>
                     </div>
-                    <div style="background:#FFF; padding:1.5rem; border-radius:12px; border:1px solid #E2E8F0;">
-                        <div style="width:40px; height:40px; border-radius:8px; background:#F1F5F9; color:#0F2A4A; display:flex; align-items:center; justify-content:center; font-size:1.2rem; margin-bottom:1rem;">
+                    <div style="background:rgba(4,10,24,0.75); padding:1.5rem; border-radius:16px; border:1px solid rgba(186,230,253,0.18);">
+                        <div style="width:44px; height:44px; border-radius:12px; background:rgba(255,255,255,0.12); color:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:1.25rem; margin-bottom:1rem;">
                             <i class="fas fa-file-invoice-dollar"></i>
                         </div>
-                        <h4 style="font-size:1.05rem; font-weight:700; color:var(--primary); margin:0 0 0.5rem;">Factura Electrónica con IVA</h4>
-                        <p style="font-size:0.88rem; color:#64748B; margin:0; line-height:1.5;">Emisión inmediata de Factura Afecta DTE para deducir el 100% del gasto tributario e IVA crédito fiscal de tu empresa ante el SII.</p>
+                        <h4 style="font-family:var(--font-display); font-size:1.1rem; font-weight:800; color:#FFFFFF; margin:0 0 0.5rem;">Factura Electrónica con IVA</h4>
+                        <p style="font-size:0.9rem; color:#CBD5E1; margin:0; line-height:1.55;">Emisión inmediata de Factura Afecta DTE 33 para aprovechar el 100% del gasto tributario e IVA crédito fiscal.</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Sección Preguntas Frecuentes Corporativas (Marketing & FAQ) -->
-            <div style="max-width:850px; margin:0 auto 3.5rem;">
+            <!-- Sección Preguntas Frecuentes Corporativas -->
+            <div style="max-width:880px; margin:0 auto 3.5rem;">
                 <div style="text-align:center; margin-bottom:2rem;">
-                    <h3 style="font-size:1.6rem; font-weight:800; color:var(--primary); margin:0 0 0.4rem;">Preguntas Frecuentes para Empresas</h3>
-                    <p style="color:#64748B; font-size:0.95rem; margin:0;">Todo lo que el área legal y RRHH necesita saber antes de comenzar.</p>
+                    <h3 style="font-family:var(--font-display); font-size:1.9rem; font-weight:800; color:#FFFFFF; margin:0 0 0.4rem;">Preguntas Frecuentes Empresas</h3>
+                    <p style="color:#CBD5E1; font-size:0.98rem; margin:0;">Respaldo normativo y operativo para tu equipo legal y de RRHH.</p>
                 </div>
                 
                 <div style="display:flex; flex-direction:column; gap:1rem;">
-                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem 1.5rem;">
-                        <h4 style="font-size:1rem; font-weight:700; color:var(--primary); margin:0 0 0.4rem;">
-                            <i class="fas fa-question-circle" style="color:var(--gold);"></i> ¿Tiene validez ante la Dirección del Trabajo (DT)?
+                    <div class="sn-vault-card" style="padding:1.4rem 1.65rem;">
+                        <h4 style="font-family:var(--font-display); font-size:1.05rem; font-weight:800; color:#FFFFFF; margin:0 0 0.45rem;">
+                            <i class="fas fa-check-circle" style="color:#34D399;"></i> ¿Tiene validez ante la Dirección del Trabajo (DT)?
                         </h4>
-                        <p style="font-size:0.9rem; color:#64748B; margin:0; line-height:1.5;">
-                            Sí, 100%. Cumple a cabalidad con la Ley N° 21.327 sobre modernización de la Dirección del Trabajo y la Circular N° 34, permitiendo exportar contratos y anexos firmados para su carga inmediata en el Registro Electrónico Laboral (Mi DT).
+                        <p style="font-size:0.92rem; color:#CBD5E1; margin:0; line-height:1.55;">
+                            Sí, 100%. Cumple con la Ley N° 21.327 y Circular N° 34, permitiendo exportar contratos y anexos firmados para su carga directa en el Registro Electrónico Laboral (Mi DT).
                         </p>
                     </div>
                     
-                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem 1.5rem;">
-                        <h4 style="font-size:1rem; font-weight:700; color:var(--primary); margin:0 0 0.4rem;">
-                            <i class="fas fa-question-circle" style="color:var(--gold);"></i> ¿Los trabajadores deben descargar alguna aplicación o registrarse?
+                    <div class="sn-vault-card" style="padding:1.4rem 1.65rem;">
+                        <h4 style="font-family:var(--font-display); font-size:1.05rem; font-weight:800; color:#FFFFFF; margin:0 0 0.45rem;">
+                            <i class="fas fa-mobile-alt" style="color:#38BDF8;"></i> ¿Los trabajadores deben descargar alguna aplicación o registrarse?
                         </h4>
-                        <p style="font-size:0.9rem; color:#64748B; margin:0; line-height:1.5;">
-                            No. El trabajador recibe un enlace directo por WhatsApp o email con token cifrado. Puede leer su contrato íntegro y firmar en segundos desde el navegador web de cualquier teléfono móvil.
+                        <p style="font-size:0.92rem; color:#CBD5E1; margin:0; line-height:1.55;">
+                            No. Reciben un enlace directo por WhatsApp o correo con token cifrado para leer su contrato y firmar en segundos desde el navegador de cualquier celular.
                         </p>
                     </div>
                     
-                    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem 1.5rem;">
-                        <h4 style="font-size:1rem; font-weight:700; color:var(--primary); margin:0 0 0.4rem;">
-                            <i class="fas fa-question-circle" style="color:var(--gold);"></i> ¿Las bolsas de firmas tienen fecha de vencimiento?
+                    <div class="sn-vault-card" style="padding:1.4rem 1.65rem;">
+                        <h4 style="font-family:var(--font-display); font-size:1.05rem; font-weight:800; color:#FFFFFF; margin:0 0 0.45rem;">
+                            <i class="fas fa-infinity" style="color:#7DD3FC;"></i> ¿Las bolsas de firmas tienen fecha de vencimiento?
                         </h4>
-                        <p style="font-size:0.9rem; color:#64748B; margin:0; line-height:1.5;">
-                            No expiran. Las firmas prepagadas quedan abonadas a la cuenta de tu empresa hasta que decidas utilizarlas, sin mensualidades ni cobros de mantención.
+                        <p style="font-size:0.92rem; color:#CBD5E1; margin:0; line-height:1.55;">
+                            No expiran. Las firmas prepagadas quedan abonadas en la bóveda de tu empresa hasta utilizarlas, sin mensualidades ni cobros fijos.
                         </p>
                     </div>
                 </div>
             </div>
 
             <!-- Call to Action Final para Visitantes -->
-            <div style="text-align:center; padding:2rem 1.5rem 3rem;">
-                <h3 style="font-size:1.7rem; font-weight:800; color:var(--primary); margin-bottom:0.75rem;">¿Listo para digitalizar la firma de tu empresa?</h3>
-                <p style="color:#64748B; font-size:1rem; margin-bottom:1.5rem;">Crea tu cuenta institucional en menos de 2 minutos y accede a la consola de carga masiva.</p>
+            <div class="sn-vault-card" style="text-align:center; padding:2.75rem 2rem; margin-bottom:1rem;">
+                <h3 style="font-family:var(--font-display); font-size:1.95rem; font-weight:800; color:#FFFFFF; margin:0 0 0.65rem;">¿Listo para activar la Bóveda Corporativa?</h3>
+                <p style="color:#CBD5E1; font-size:1.02rem; margin:0 auto 1.65rem; max-width:600px;">Crea tu cuenta institucional en menos de 2 minutos y habilita la consola de carga masiva.</p>
                 <div style="display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
-                    <a href="login.php?tab=registro&account_type=empresa&redirect=empresas.php" class="btn-cta btn-gold" style="padding:12px 28px; font-size:1.05rem; font-weight:800;">
-                        <i class="fas fa-user-plus"></i> Registrar Empresa Ahora
+                    <a href="login.php?tab=registro&account_type=empresa&redirect=empresas.php" class="sn-btn-white-pill" style="padding:0.85rem 1.9rem; font-size:1rem;">
+                        <i class="fas fa-user-plus" style="color:#0284C7;"></i> Registrar Empresa Ahora
                     </a>
-                    <a href="docs/manual-operativo-empresas.php" target="_blank" class="btn-cta" style="background:#F1F5F9; color:#0F2A4A !important; border:1px solid #CBD5E1; padding:12px 20px; font-size:0.95rem;">
-                        <i class="fas fa-file-pdf"></i> Descargar Instructivo Corporativo PDF
+                    <a href="docs/manual-operativo-empresas.php" target="_blank" class="sn-btn-glass" style="padding:0.85rem 1.5rem; font-size:0.95rem;">
+                        <i class="fas fa-file-pdf" style="color:#7DD3FC;"></i> Descargar Instructivo PDF
                     </a>
                 </div>
             </div>
 
         <?php else: ?>
-            <!-- CONSOLA PRIVADA DE EMPRESA (SOLO VISIBLE CUANDO ESTÁ AUTENTICADO COMO EMPRESA) -->
-            <div style="text-align: center; margin-bottom: 2rem;">
-                <span class="card-category laboral">Recursos Humanos & Corredoras</span>
-                <h1 style="font-size: 2.2rem; font-weight: 800; color: var(--primary); margin-top: 0.5rem; letter-spacing: -0.02em;">
-                    Suite B2B: Emisión Masiva y Firma en 1 Clic
-                </h1>
-                <p style="color: #64748B; font-size: 1rem; max-width: 750px; margin: 0 auto;">
-                    Sube tu planilla Excel o CSV de trabajadores o arrendatarios. Nuestro motor valida los RUTs con Módulo 11, emite contratos individuales certificados bajo la Ley N° 19.799 y Ley N° 21.327, y convoca a firmar automáticamente.
-                </p>
+            <!-- CONSOLA PRIVADA DE EMPRESA (AUTENTICADO) -->
+            <div class="sn-studio-banner-card">
+                <div>
+                    <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.65rem;">
+                        <span class="sn-pill-emerald">
+                            <i class="fas fa-shield-alt"></i> Ley N° 19.799 & Ley N° 21.327 (Mi DT)
+                        </span>
+                        <span class="sn-pill-sky">
+                            <i class="fas fa-building"></i> RRHH · Corredoras · Operaciones
+                        </span>
+                    </div>
+                    <h1 style="font-family: var(--font-display); font-size: clamp(1.9rem, 2.9vw, 2.65rem); font-weight: 800; color: #FFFFFF; margin: 0; letter-spacing: -0.025em; line-height: 1.12;">
+                        Suite B2B: Emisión Masiva y Firma <span class="sn-luminous-ice">en 1 Clic</span>
+                    </h1>
+                    <p style="color: #CBD5E1; font-size: 0.98rem; max-width: 780px; margin: 0.55rem 0 0; line-height: 1.5;">
+                        Carga tu planilla Excel/CSV o difunde un PDF único a toda tu nómina con validación Módulo 11, custodia SHA-256 y despacho por WhatsApp y correo.
+                    </p>
+                </div>
+                <div style="display:flex; align-items:center; gap:0.65rem; flex-wrap:wrap;">
+                    <a href="docs/manual-operativo-empresas.php" target="_blank" class="sn-btn-glass" title="Manual Operativo B2B en PDF">
+                        <i class="fas fa-file-pdf" style="color:#7DD3FC;"></i> Instructivo PDF
+                    </a>
+                    <a href="https://wa.me/56984180479?text=Hola,%20solicito%20soporte%20corporativo%20B2B%20en%20SinNotario.cl" target="_blank" class="sn-btn-glass" title="Contactar Ejecutivo B2B">
+                        <i class="fab fa-whatsapp" style="color:#34D399;"></i> Contactar Ejecutivo
+                    </a>
+                </div>
             </div>
 
             <!-- Barra de Empresa y Métricas de Plan / Suscripción -->
+            <?php if ($paymentStatus === 'success' && !empty($externalRef)): ?>
+                <div style="background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.45); border-radius: 16px; padding: 1.1rem 1.4rem; margin-bottom: 1.35rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 0.85rem;">
+                        <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(16, 185, 129, 0.25); color: #34D399; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div>
+                            <div style="font-family: var(--font-display); font-weight: 800; color: #FFFFFF; font-size: 1rem;">¡Recarga Corporativa Acreditada con Éxito!</div>
+                            <div style="font-size: 0.82rem; color: #CBD5E1;">Tu bolsa de firmas ya está activa y tu comprobante electrónico de recaudación se encuentra disponible.</div>
+                        </div>
+                    </div>
+                    <a href="comprobante.php?ref=<?= urlencode($externalRef) ?>" target="_blank" class="btn-cta" style="background: linear-gradient(135deg, #0284C7, #10B981); color: #FFFFFF !important; padding: 8px 16px; font-size: 0.84rem; border-radius: 10px; text-decoration: none; font-weight: 700;">
+                        <i class="fas fa-receipt"></i> Ver / Descargar Comprobante de Pago
+                    </a>
+                </div>
+            <?php endif; ?>
             <div class="company-badge-bar">
-                <div style="display: flex; align-items: center; gap: 1rem;">
-                    <div style="width: 48px; height: 48px; border-radius: 10px; background: #0A1C33; color: #D4AF37; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
+                <div style="display: flex; align-items: center; gap: 1.1rem;">
+                    <div style="width: 54px; height: 54px; border-radius: 14px; background: linear-gradient(145deg, rgba(56,189,248,0.22), rgba(15,23,42,0.9)); border: 1px solid rgba(125,211,252,0.45); color: #7DD3FC; display: flex; align-items: center; justify-content: center; font-size: 1.45rem; flex-shrink: 0;">
                         <i class="fas fa-building"></i>
                     </div>
                     <div>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span style="font-weight: 800; font-size: 1.1rem; color: var(--primary);" id="dispRazonSocial">Keystone Advisors SpA</span>
-                            <span style="background:#DCFCE7; color:#15803D; font-size:0.75rem; font-weight:800; padding:2px 8px; border-radius:12px;" id="dispPlanEstado">PLAN ACTIVO</span>
-                            <span style="background:#EFF6FF; color:#1D4ED8; font-size:0.75rem; font-weight:800; padding:2px 8px; border-radius:12px;" id="dispModalidadCobro">PREPAGO</span>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <span style="font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; color: #FFFFFF;" id="dispRazonSocial">Keystone Advisors SpA</span>
+                            <span style="background:rgba(16,185,129,0.18); color:#6EE7B7; border:1px solid rgba(52,211,153,0.45); font-size:0.74rem; font-weight:800; padding:2px 9px; border-radius:999px;" id="dispPlanEstado">PLAN ACTIVO</span>
+                            <span style="background:rgba(56,189,248,0.18); color:#BAE6FD; border:1px solid rgba(125,211,252,0.45); font-size:0.74rem; font-weight:800; padding:2px 9px; border-radius:999px;" id="dispModalidadCobro">PREPAGO</span>
                         </div>
-                        <div style="font-size: 0.85rem; color: #64748B; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:2px;">
-                            <span>RUT: <strong id="dispRutEmpresa">78.089.686-8</strong> | Tarifa por Firma: <strong id="dispTarifaTramo">$7.990 CLP</strong></span>
+                        <div style="font-size: 0.86rem; color: #CBD5E1; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:4px;">
+                            <span>RUT: <strong style="color:#FFFFFF;" id="dispRutEmpresa">78.089.686-8</strong> · Tarifa Base: <strong style="color:#7DD3FC;" id="dispTarifaTramo">$7.990 CLP</strong></span>
                             <a href="https://www.keystoneadvisors.cl/trust/?domain=sinnotario.cl" target="_blank" rel="noopener" title="Ver Telemetría en Vivo de Ciberseguridad TrustZero" style="display:inline-flex; align-items:center;">
                                 <img src="https://www.keystoneadvisors.cl/api/trust/badge.php?domain=sinnotario.cl" alt="TrustZero Verified" style="height:20px; border-radius:3px; vertical-align:middle;">
                             </a>
                         </div>
                     </div>
                 </div>
-                <div style="display: flex; align-items: center; gap: 1.25rem;">
+                <div style="display: flex; align-items: center; gap: 1.15rem; flex-wrap: wrap;">
                     <!-- Widget Financiero: Bolsa Prepago o Facturación Postpago (Dual FES / FEA SOL-0116) -->
-                    <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.5rem 1rem; text-align: right;" id="widgetFinanciero">
-                        <div style="font-size: 0.72rem; color: #64748B; font-weight: 700; text-transform: uppercase;" id="lblSaldoModalidad">BOLSAS DISPONIBLES</div>
-                        <div style="display:flex; align-items:center; justify-content:flex-end; gap:0.75rem; margin-top:2px;" id="valSaldoModalidad">
-                            <span style="font-size: 0.95rem; font-weight: 800; color: #16A34A; background:#DCFCE7; padding:2px 8px; border-radius:6px;" title="Firmas Electrónicas Simples Disponibles">
+                    <div style="background: rgba(4, 10, 24, 0.88); border: 1px solid rgba(186, 230, 253, 0.24); border-radius: 14px; padding: 0.65rem 1.15rem; text-align: right;" id="widgetFinanciero">
+                        <div style="font-size: 0.7rem; color: #94A3B8; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;" id="lblSaldoModalidad">BOLSAS DISPONIBLES</div>
+                        <div style="display:flex; align-items:center; justify-content:flex-end; gap:0.65rem; margin-top:4px;" id="valSaldoModalidad">
+                            <span style="font-size: 0.92rem; font-weight: 800; color: #6EE7B7; background:rgba(16,185,129,0.18); border:1px solid rgba(52,211,153,0.4); padding:3px 9px; border-radius:8px;" title="Firmas Electrónicas Simples Disponibles">
                                 <i class="fas fa-file-signature"></i> FES: <strong id="dispSaldoPrepago"><?= $serverCompany ? (int)$serverCompany['saldo_firmas_prepago'] : 0 ?></strong>
                             </span>
-                            <span style="font-size: 0.95rem; font-weight: 800; color: #1D4ED8; background:#DBEAFE; padding:2px 8px; border-radius:6px;" title="Firmas Avanzadas ClaveÚnica Disponibles">
+                            <span style="font-size: 0.92rem; font-weight: 800; color: #BAE6FD; background:rgba(56,189,248,0.18); border:1px solid rgba(125,211,252,0.4); padding:3px 9px; border-radius:8px;" title="Firmas Avanzadas ClaveÚnica Disponibles">
                                 <i class="fas fa-shield-alt"></i> FEA: <strong id="dispSaldoFea"><?= $serverCompany ? (int)$serverCompany['saldo_firmas_fea'] : 0 ?></strong>
                             </span>
                         </div>
-                        <div style="font-size: 0.72rem; color: #64748B; margin-top:2px;" id="subSaldoModalidad">Total histórico emitido: <strong id="dispHistoricoUsadas">0</strong></div>
+                        <div style="font-size: 0.74rem; color: #94A3B8; margin-top:4px;" id="subSaldoModalidad">Total histórico emitido: <strong style="color:#E2E8F0;" id="dispHistoricoUsadas">0</strong></div>
                     </div>
                     
-                    <div style="display:flex; flex-direction:column; gap:4px;">
-                        <button type="button" class="btn-cta btn-gold" style="padding:6px 12px; font-size:0.82rem;" onclick="openRechargeModal()">
+                    <div style="display:flex; flex-direction:column; gap:6px;">
+                        <button type="button" class="btn-cta btn-gold" style="padding:7px 14px; font-size:0.84rem;" onclick="openRechargeModal()">
                             <i class="fas fa-shopping-cart"></i> Comprar Bolsa
                         </button>
-                        <button type="button" class="btn-cta" style="background:#F1F5F9; color:#334155 !important; border:1px solid #CBD5E1; padding:4px 10px; font-size:0.8rem;" onclick="openCompanyModal()">
+                        <button type="button" class="btn-cta sn-btn-ghost" style="padding:5px 12px; font-size:0.8rem;" onclick="openCompanyModal()">
                             <i class="fas fa-cog"></i> Configurar
                         </button>
                     </div>
                 </div>
             </div>
-        </div>
 
         <!-- Banner de Selección de Bolsas con Descuento (Dual FES vs FEA SOL-0116) -->
         <?php 
@@ -600,22 +1342,22 @@ if ($externalRef || $orderIdParam) {
         $fea200 = $activePacks['PACK_FEA_200'];
         $fea500 = $activePacks['PACK_FEA_500'];
         ?>
-        <div style="margin-bottom: 2rem;">
+        <div style="margin-bottom: 2.25rem;">
             <!-- Selector de Tipo de Firma para Packs -->
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.75rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.15rem; flex-wrap:wrap; gap:0.85rem;">
                 <div>
-                    <h3 style="font-size:1.15rem; font-weight:800; color:var(--primary); margin:0;">
-                        <i class="fas fa-tags" style="color:var(--gold);"></i> Bolsas de Firmas Prepagadas con Descuento por Volumen
+                    <h3 style="font-family:var(--font-display); font-size:1.3rem; font-weight:800; color:#FFFFFF; margin:0;">
+                        <i class="fas fa-tags" style="color:#38BDF8;"></i> Bolsas Prepagadas con Descuento por Volumen
                     </h3>
-                    <p style="font-size:0.83rem; color:#64748B; margin:2px 0 0;">
-                        Escoge la línea que mejor se adapte a tus operaciones: Firma Simple (FES) o Firma Avanzada ClaveÚnica (FEA).
+                    <p style="font-size:0.88rem; color:#CBD5E1; margin:3px 0 0;">
+                        Elige Firma Simple (FES) o Firma Avanzada con ClaveÚnica (FEA). Tus créditos nunca expiran.
                     </p>
                 </div>
-                <div style="display:inline-flex; background:#E2E8F0; padding:4px; border-radius:10px; gap:4px;">
-                    <button type="button" id="tabPackFesBtn" onclick="togglePackLine('FES')" style="padding:6px 14px; border-radius:8px; font-size:0.82rem; font-weight:800; border:none; cursor:pointer; background:#16A34A; color:#FFFFFF; transition:all 0.2s;">
+                <div style="display:inline-flex; background:rgba(8,17,38,0.92); border:1px solid rgba(255,255,255,0.18); padding:4px; border-radius:999px; gap:4px;">
+                    <button type="button" id="tabPackFesBtn" onclick="togglePackLine('FES')" style="padding:7px 16px; border-radius:999px; font-size:0.83rem; font-weight:800; border:none; cursor:pointer; background:#059669; color:#FFFFFF; transition:all 0.2s;">
                         <i class="fas fa-file-signature"></i> Firma Simple (FES)
                     </button>
-                    <button type="button" id="tabPackFeaBtn" onclick="togglePackLine('FEA')" style="padding:6px 14px; border-radius:8px; font-size:0.82rem; font-weight:800; border:none; cursor:pointer; background:transparent; color:#475569; transition:all 0.2s;">
+                    <button type="button" id="tabPackFeaBtn" onclick="togglePackLine('FEA')" style="padding:7px 16px; border-radius:999px; font-size:0.83rem; font-weight:800; border:none; cursor:pointer; background:transparent; color:#CBD5E1; transition:all 0.2s;">
                         <i class="fas fa-shield-alt"></i> Avanzada ClaveÚnica (FEA)
                     </button>
                 </div>
@@ -623,103 +1365,95 @@ if ($externalRef || $orderIdParam) {
 
             <!-- GRILLA PACKS FES -->
             <div id="gridPacksFES" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
-                <!-- FES Pack 10 Starter -->
-                <div style="background:#FFFFFF; border:1px solid #BBF7D0; border-top:3px solid #16A34A; border-radius:12px; padding:1.25rem; display:flex; justify-content:space-between; align-items:center; box-shadow:var(--shadow-sm);">
+                <div class="sn-pack-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
                     <div>
-                        <span style="font-size:0.72rem; font-weight:800; color:#15803D; background:#DCFCE7; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fes10['badge']) ?></span>
-                        <h4 style="margin:4px 0; font-size:1.15rem; color:var(--primary); font-weight:800;">$<?= number_format($fes10['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
-                        <p style="margin:0; font-size:0.76rem; color:#64748B;"><?= htmlspecialchars($fes10['nombre']) ?> ($<?= number_format($fes10['total'], 0, '', '.') ?> CLP)</p>
+                        <span style="font-size:0.72rem; font-weight:800; color:#6EE7B7; background:rgba(16,185,129,0.18); border:1px solid rgba(52,211,153,0.35); padding:2px 8px; border-radius:5px;"><?= htmlspecialchars($fes10['badge']) ?></span>
+                        <h4 style="font-family:var(--font-display); margin:6px 0 3px; font-size:1.25rem; color:#FFFFFF; font-weight:800;">$<?= number_format($fes10['precio_unit'], 0, '', '.') ?> <span style="font-size:0.78rem; font-weight:500; color:#94A3B8;">+ IVA / firma</span></h4>
+                        <p style="margin:0; font-size:0.78rem; color:#CBD5E1;"><?= htmlspecialchars($fes10['nombre']) ?> ($<?= number_format($fes10['total'], 0, '', '.') ?> CLP)</p>
                     </div>
-                    <button type="button" class="btn-cta" style="background:#16A34A; color:#FFF !important; padding:6px 12px; font-size:0.82rem;" onclick="rechargePack('PACK_FES_10')">
+                    <button type="button" class="btn-cta" style="background:#059669; color:#FFF !important; border:none; padding:7px 14px; font-size:0.82rem;" onclick="rechargePack('PACK_FES_10')">
                         Probar
                     </button>
                 </div>
 
-                <!-- FES Pack 50 -->
-                <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem; display:flex; justify-content:space-between; align-items:center; box-shadow:var(--shadow-sm);">
+                <div class="sn-pack-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
                     <div>
-                        <span style="font-size:0.72rem; font-weight:800; color:#15803D; background:#DCFCE7; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fes50['badge']) ?></span>
-                        <h4 style="margin:4px 0; font-size:1.15rem; color:var(--primary); font-weight:800;">$<?= number_format($fes50['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
-                        <p style="margin:0; font-size:0.76rem; color:#64748B;"><?= htmlspecialchars($fes50['ahorro_desc']) ?> ($<?= number_format($fes50['total'], 0, '', '.') ?> CLP)</p>
+                        <span style="font-size:0.72rem; font-weight:800; color:#6EE7B7; background:rgba(16,185,129,0.18); border:1px solid rgba(52,211,153,0.35); padding:2px 8px; border-radius:5px;"><?= htmlspecialchars($fes50['badge']) ?></span>
+                        <h4 style="font-family:var(--font-display); margin:6px 0 3px; font-size:1.25rem; color:#FFFFFF; font-weight:800;">$<?= number_format($fes50['precio_unit'], 0, '', '.') ?> <span style="font-size:0.78rem; font-weight:500; color:#94A3B8;">+ IVA / firma</span></h4>
+                        <p style="margin:0; font-size:0.78rem; color:#CBD5E1;"><?= htmlspecialchars($fes50['ahorro_desc']) ?> ($<?= number_format($fes50['total'], 0, '', '.') ?> CLP)</p>
                     </div>
-                    <button type="button" class="btn-cta" style="background:#0F2A4A; color:#FFF !important; padding:6px 12px; font-size:0.82rem;" onclick="rechargePack('PACK_FES_50')">
+                    <button type="button" class="btn-cta sn-btn-ghost" style="padding:7px 14px; font-size:0.82rem;" onclick="rechargePack('PACK_FES_50')">
                         Recargar
                     </button>
                 </div>
 
-                <!-- FES Pack 200 Popular -->
-                <div style="background:#FFFFFF; border:2px solid #16A34A; border-radius:12px; padding:1.25rem; display:flex; justify-content:space-between; align-items:center; box-shadow:var(--shadow-sm); position:relative;">
-                    <span style="position:absolute; top:-10px; right:15px; background:#16A34A; color:#FFF; font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:10px;"><?= htmlspecialchars($fes200['badge']) ?></span>
+                <div class="sn-pack-card featured-fes" style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; position:relative;">
+                    <span style="position:absolute; top:-10px; right:14px; background:#10B981; color:#022C22; font-size:0.68rem; font-weight:900; padding:2px 9px; border-radius:999px;"><?= htmlspecialchars($fes200['badge']) ?></span>
                     <div>
-                        <span style="font-size:0.75rem; font-weight:800; color:#15803D; background:#DCFCE7; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fes200['nombre']) ?></span>
-                        <h4 style="margin:4px 0; font-size:1.15rem; color:var(--primary); font-weight:800;">$<?= number_format($fes200['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
-                        <p style="margin:0; font-size:0.78rem; color:#64748B;"><?= htmlspecialchars($fes200['ahorro_desc']) ?> ($<?= number_format($fes200['total'], 0, '', '.') ?> CLP)</p>
+                        <span style="font-size:0.74rem; font-weight:800; color:#A7F3D0; background:rgba(16,185,129,0.22); padding:2px 8px; border-radius:5px;"><?= htmlspecialchars($fes200['nombre']) ?></span>
+                        <h4 style="font-family:var(--font-display); margin:6px 0 3px; font-size:1.25rem; color:#FFFFFF; font-weight:800;">$<?= number_format($fes200['precio_unit'], 0, '', '.') ?> <span style="font-size:0.78rem; font-weight:500; color:#94A3B8;">+ IVA / firma</span></h4>
+                        <p style="margin:0; font-size:0.78rem; color:#CBD5E1;"><?= htmlspecialchars($fes200['ahorro_desc']) ?> ($<?= number_format($fes200['total'], 0, '', '.') ?> CLP)</p>
                     </div>
-                    <button type="button" class="btn-cta" style="background:#16A34A; color:#FFF !important; padding:6px 12px; font-size:0.82rem;" onclick="rechargePack('PACK_FES_200')">
+                    <button type="button" class="btn-cta btn-gold" style="padding:7px 14px; font-size:0.82rem;" onclick="rechargePack('PACK_FES_200')">
                         Recargar
                     </button>
                 </div>
 
-                <!-- FES Pack 500 Enterprise -->
-                <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem; display:flex; justify-content:space-between; align-items:center; box-shadow:var(--shadow-sm);">
+                <div class="sn-pack-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
                     <div>
-                        <span style="font-size:0.75rem; font-weight:800; color:#15803D; background:#DCFCE7; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fes500['badge']) ?></span>
-                        <h4 style="margin:4px 0; font-size:1.15rem; color:var(--primary); font-weight:800;">$<?= number_format($fes500['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
-                        <p style="margin:0; font-size:0.78rem; color:#64748B;"><?= htmlspecialchars($fes500['ahorro_desc']) ?> ($<?= number_format($fes500['total'], 0, '', '.') ?> CLP)</p>
+                        <span style="font-size:0.72rem; font-weight:800; color:#6EE7B7; background:rgba(16,185,129,0.18); border:1px solid rgba(52,211,153,0.35); padding:2px 8px; border-radius:5px;"><?= htmlspecialchars($fes500['badge']) ?></span>
+                        <h4 style="font-family:var(--font-display); margin:6px 0 3px; font-size:1.25rem; color:#FFFFFF; font-weight:800;">$<?= number_format($fes500['precio_unit'], 0, '', '.') ?> <span style="font-size:0.78rem; font-weight:500; color:#94A3B8;">+ IVA / firma</span></h4>
+                        <p style="margin:0; font-size:0.78rem; color:#CBD5E1;"><?= htmlspecialchars($fes500['ahorro_desc']) ?> ($<?= number_format($fes500['total'], 0, '', '.') ?> CLP)</p>
                     </div>
-                    <button type="button" class="btn-cta" style="background:#0F2A4A; color:#FFF !important; padding:6px 12px; font-size:0.82rem;" onclick="rechargePack('PACK_FES_500')">
+                    <button type="button" class="btn-cta sn-btn-ghost" style="padding:7px 14px; font-size:0.82rem;" onclick="rechargePack('PACK_FES_500')">
                         Recargar
                     </button>
                 </div>
             </div>
 
-            <!-- GRILLA PACKS FEA (INICIALMENTE OCULTA O ALTERNABLE) -->
+            <!-- GRILLA PACKS FEA -->
             <div id="gridPacksFEA" style="display: none; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem;">
-                <!-- FEA Pack 10 Starter -->
-                <div style="background:#FFFFFF; border:1px solid #BFDBFE; border-top:3px solid #2563EB; border-radius:12px; padding:1.25rem; display:flex; justify-content:space-between; align-items:center; box-shadow:var(--shadow-sm);">
+                <div class="sn-pack-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
                     <div>
-                        <span style="font-size:0.72rem; font-weight:800; color:#1D4ED8; background:#DBEAFE; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fea10['badge']) ?></span>
-                        <h4 style="margin:4px 0; font-size:1.15rem; color:var(--primary); font-weight:800;">$<?= number_format($fea10['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
-                        <p style="margin:0; font-size:0.76rem; color:#64748B;"><?= htmlspecialchars($fea10['nombre']) ?> ($<?= number_format($fea10['total'], 0, '', '.') ?> CLP)</p>
+                        <span style="font-size:0.72rem; font-weight:800; color:#BAE6FD; background:rgba(56,189,248,0.18); border:1px solid rgba(125,211,252,0.4); padding:2px 8px; border-radius:5px;"><?= htmlspecialchars($fea10['badge']) ?></span>
+                        <h4 style="font-family:var(--font-display); margin:6px 0 3px; font-size:1.25rem; color:#FFFFFF; font-weight:800;">$<?= number_format($fea10['precio_unit'], 0, '', '.') ?> <span style="font-size:0.78rem; font-weight:500; color:#94A3B8;">+ IVA / firma</span></h4>
+                        <p style="margin:0; font-size:0.78rem; color:#CBD5E1;"><?= htmlspecialchars($fea10['nombre']) ?> ($<?= number_format($fea10['total'], 0, '', '.') ?> CLP)</p>
                     </div>
-                    <button type="button" class="btn-cta" style="background:#2563EB; color:#FFF !important; padding:6px 12px; font-size:0.82rem;" onclick="rechargePack('PACK_FEA_10')">
+                    <button type="button" class="btn-cta" style="background:#0284C7; color:#FFF !important; border:none; padding:7px 14px; font-size:0.82rem;" onclick="rechargePack('PACK_FEA_10')">
                         Probar
                     </button>
                 </div>
 
-                <!-- FEA Pack 50 -->
-                <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem; display:flex; justify-content:space-between; align-items:center; box-shadow:var(--shadow-sm);">
+                <div class="sn-pack-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
                     <div>
-                        <span style="font-size:0.72rem; font-weight:800; color:#1D4ED8; background:#DBEAFE; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fea50['badge']) ?></span>
-                        <h4 style="margin:4px 0; font-size:1.15rem; color:var(--primary); font-weight:800;">$<?= number_format($fea50['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
-                        <p style="margin:0; font-size:0.76rem; color:#64748B;"><?= htmlspecialchars($fea50['ahorro_desc']) ?> ($<?= number_format($fea50['total'], 0, '', '.') ?> CLP)</p>
+                        <span style="font-size:0.72rem; font-weight:800; color:#BAE6FD; background:rgba(56,189,248,0.18); border:1px solid rgba(125,211,252,0.4); padding:2px 8px; border-radius:5px;"><?= htmlspecialchars($fea50['badge']) ?></span>
+                        <h4 style="font-family:var(--font-display); margin:6px 0 3px; font-size:1.25rem; color:#FFFFFF; font-weight:800;">$<?= number_format($fea50['precio_unit'], 0, '', '.') ?> <span style="font-size:0.78rem; font-weight:500; color:#94A3B8;">+ IVA / firma</span></h4>
+                        <p style="margin:0; font-size:0.78rem; color:#CBD5E1;"><?= htmlspecialchars($fea50['ahorro_desc']) ?> ($<?= number_format($fea50['total'], 0, '', '.') ?> CLP)</p>
                     </div>
-                    <button type="button" class="btn-cta" style="background:#0F2A4A; color:#FFF !important; padding:6px 12px; font-size:0.82rem;" onclick="rechargePack('PACK_FEA_50')">
+                    <button type="button" class="btn-cta sn-btn-ghost" style="padding:7px 14px; font-size:0.82rem;" onclick="rechargePack('PACK_FEA_50')">
                         Recargar
                     </button>
                 </div>
 
-                <!-- FEA Pack 200 Popular -->
-                <div style="background:#FFFFFF; border:2px solid #D4AF37; border-radius:12px; padding:1.25rem; display:flex; justify-content:space-between; align-items:center; box-shadow:var(--shadow-sm); position:relative;">
-                    <span style="position:absolute; top:-10px; right:15px; background:#D4AF37; color:#0A1C33; font-size:0.68rem; font-weight:800; padding:2px 8px; border-radius:10px;"><?= htmlspecialchars($fea200['badge']) ?></span>
+                <div class="sn-pack-card featured-fea" style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; position:relative;">
+                    <span style="position:absolute; top:-10px; right:14px; background:#38BDF8; color:#030816; font-size:0.68rem; font-weight:900; padding:2px 9px; border-radius:999px;"><?= htmlspecialchars($fea200['badge']) ?></span>
                     <div>
-                        <span style="font-size:0.75rem; font-weight:800; color:#B45309; background:#FEF3C7; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fea200['nombre']) ?></span>
-                        <h4 style="margin:4px 0; font-size:1.15rem; color:var(--primary); font-weight:800;">$<?= number_format($fea200['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
-                        <p style="margin:0; font-size:0.78rem; color:#64748B;"><?= htmlspecialchars($fea200['ahorro_desc']) ?> ($<?= number_format($fea200['total'], 0, '', '.') ?> CLP)</p>
+                        <span style="font-size:0.74rem; font-weight:800; color:#BAE6FD; background:rgba(56,189,248,0.22); padding:2px 8px; border-radius:5px;"><?= htmlspecialchars($fea200['nombre']) ?></span>
+                        <h4 style="font-family:var(--font-display); margin:6px 0 3px; font-size:1.25rem; color:#FFFFFF; font-weight:800;">$<?= number_format($fea200['precio_unit'], 0, '', '.') ?> <span style="font-size:0.78rem; font-weight:500; color:#94A3B8;">+ IVA / firma</span></h4>
+                        <p style="margin:0; font-size:0.78rem; color:#CBD5E1;"><?= htmlspecialchars($fea200['ahorro_desc']) ?> ($<?= number_format($fea200['total'], 0, '', '.') ?> CLP)</p>
                     </div>
-                    <button type="button" class="btn-cta btn-gold" style="padding:6px 12px; font-size:0.82rem;" onclick="rechargePack('PACK_FEA_200')">
+                    <button type="button" class="btn-cta btn-gold" style="padding:7px 14px; font-size:0.82rem;" onclick="rechargePack('PACK_FEA_200')">
                         Recargar
                     </button>
                 </div>
 
-                <!-- FEA Pack 500 Enterprise -->
-                <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; padding:1.25rem; display:flex; justify-content:space-between; align-items:center; box-shadow:var(--shadow-sm);">
+                <div class="sn-pack-card" style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
                     <div>
-                        <span style="font-size:0.75rem; font-weight:800; color:#15803D; background:#DCFCE7; padding:2px 8px; border-radius:4px;"><?= htmlspecialchars($fea500['badge']) ?></span>
-                        <h4 style="margin:4px 0; font-size:1.15rem; color:var(--primary); font-weight:800;">$<?= number_format($fea500['precio_unit'], 0, '', '.') ?> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">+ IVA / firma</span></h4>
-                        <p style="margin:0; font-size:0.78rem; color:#64748B;"><?= htmlspecialchars($fea500['ahorro_desc']) ?> ($<?= number_format($fea500['total'], 0, '', '.') ?> CLP)</p>
+                        <span style="font-size:0.72rem; font-weight:800; color:#BAE6FD; background:rgba(56,189,248,0.18); border:1px solid rgba(125,211,252,0.4); padding:2px 8px; border-radius:5px;"><?= htmlspecialchars($fea500['badge']) ?></span>
+                        <h4 style="font-family:var(--font-display); margin:6px 0 3px; font-size:1.25rem; color:#FFFFFF; font-weight:800;">$<?= number_format($fea500['precio_unit'], 0, '', '.') ?> <span style="font-size:0.78rem; font-weight:500; color:#94A3B8;">+ IVA / firma</span></h4>
+                        <p style="margin:0; font-size:0.78rem; color:#CBD5E1;"><?= htmlspecialchars($fea500['ahorro_desc']) ?> ($<?= number_format($fea500['total'], 0, '', '.') ?> CLP)</p>
                     </div>
-                    <button type="button" class="btn-cta" style="background:#0F2A4A; color:#FFF !important; padding:6px 12px; font-size:0.82rem;" onclick="rechargePack('PACK_FEA_500')">
+                    <button type="button" class="btn-cta sn-btn-ghost" style="padding:7px 14px; font-size:0.82rem;" onclick="rechargePack('PACK_FEA_500')">
                         Recargar
                     </button>
                 </div>
@@ -727,7 +1461,7 @@ if ($externalRef || $orderIdParam) {
         </div>
 
         <!-- Navegación por Pestañas Corporativas B2B -->
-        <div style="display:flex; gap:0.5rem; margin-bottom:1.5rem; border-bottom:2px solid #E2E8F0; padding-bottom:0.5rem;">
+        <div class="sn-b2b-tabs-bar">
             <button type="button" class="tab-btn-b2b active" onclick="switchB2BTab('emision', this)">
                 <i class="fas fa-file-excel"></i> 1. Smart Bulk & Emisión
             </button>
@@ -742,60 +1476,28 @@ if ($externalRef || $orderIdParam) {
             </button>
         </div>
 
-        <style>
-            .tab-btn-b2b {
-                background: none;
-                border: none;
-                font-size: 0.95rem;
-                font-weight: 700;
-                color: #64748B;
-                padding: 8px 16px;
-                border-radius: 8px;
-                cursor: pointer;
-                transition: all 0.2s;
-                display: flex;
-                align-items: center;
-                gap: 8px;
-            }
-            .tab-btn-b2b:hover {
-                color: var(--primary);
-                background: #F1F5F9;
-            }
-            .tab-btn-b2b.active {
-                color: #0A1C33;
-                background: #FEF3C7;
-                border: 1px solid #D4AF37;
-            }
-            .b2b-tab-pane {
-                display: none;
-            }
-            .b2b-tab-pane.active {
-                display: block;
-            }
-        </style>
-
         <!-- PESTAÑA 1: SMART BULK & EMISIÓN -->
         <div id="pane_emision" class="b2b-tab-pane active">
 
             <!-- Selector de Modo de Emisión: Planilla vs PDF Único -->
-            <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:12px; padding:0.5rem; margin-bottom:1.5rem; display:flex; gap:0.5rem; max-width:650px;">
-                <button type="button" id="btnModeSpreadsheet" class="tab-btn-b2b active" style="flex:1; justify-content:center; padding:10px 14px; font-size:0.92rem;" onclick="switchEmisionMode('spreadsheet')">
-                    <i class="fas fa-file-excel" style="color:#10B981;"></i> Opción A: Contratos con Variables (Planilla Excel)
+            <div style="background:rgba(8,17,38,0.92); border:1px solid rgba(255,255,255,0.16); border-radius:14px; padding:0.4rem; margin-bottom:1.5rem; display:flex; flex-wrap:wrap; gap:0.45rem; max-width:680px;">
+                <button type="button" id="btnModeSpreadsheet" class="tab-btn-b2b active" style="flex:1; justify-content:center; padding:10px 14px; font-size:0.9rem;" onclick="switchEmisionMode('spreadsheet')">
+                    <i class="fas fa-file-excel"></i> Opción A: Contratos con Variables (Planilla Excel)
                 </button>
-                <button type="button" id="btnModeBroadcast" class="tab-btn-b2b" style="flex:1; justify-content:center; padding:10px 14px; font-size:0.92rem;" onclick="switchEmisionMode('broadcast')">
-                    <i class="fas fa-bullhorn" style="color:#2563EB;"></i> Opción B: Difusión Masiva de PDF Único
+                <button type="button" id="btnModeBroadcast" class="tab-btn-b2b" style="flex:1; justify-content:center; padding:10px 14px; font-size:0.9rem;" onclick="switchEmisionMode('broadcast')">
+                    <i class="fas fa-bullhorn"></i> Opción B: Difusión Masiva de PDF Único
                 </button>
             </div>
 
             <!-- CONTENEDOR MODO A: PLANILLA DINÁMICA -->
             <div id="modeSpreadsheetWrap">
                 <!-- Barra Superior de Selección de Plantilla y Tipo de Certificación (Dual FES vs FEA) -->
-                <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:12px; padding:1.25rem 1.5rem; margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+                <div class="sn-vault-card" style="padding:1.4rem 1.65rem; margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.15rem;">
                     <div style="flex:1; min-width:280px;">
-                        <label style="display:block; font-size:0.85rem; font-weight:800; color:var(--primary); margin-bottom:4px;">
-                            <i class="fas fa-file-signature" style="color:var(--gold);"></i> 1. Selecciona la Plantilla para Emisión Masiva:
+                        <label style="display:block; font-size:0.88rem; font-weight:800; color:#FFFFFF; margin-bottom:6px;">
+                            <i class="fas fa-file-signature" style="color:#38BDF8;"></i> 1. Selecciona la Plantilla para Emisión Masiva:
                         </label>
-                        <select id="selectBatchTemplate" class="form-control" style="width:100%; padding:9px 12px; font-size:0.92rem; font-weight:700; color:#0A1C33; border:2px solid #D4AF37; border-radius:8px; background:#FFFBF0;" onchange="handleBatchTemplateChange()">
+                        <select id="selectBatchTemplate" class="form-control" style="width:100%; padding:10px 14px; font-size:0.92rem; font-weight:700;" onchange="handleBatchTemplateChange()">
                             <optgroup label="📋 Plantillas Oficiales SinNotario (Wizard Universal)">
                                 <option value="contrato-individual-trabajo" data-type="official" selected>Contrato Individual de Trabajo (Ley 40 Horas N° 21.561)</option>
                                 <option value="finiquito-laboral-mutuo-acuerdo" data-type="official">Finiquito Laboral por Mutuo Acuerdo (Código del Trabajo)</option>
@@ -819,30 +1521,30 @@ if ($externalRef || $orderIdParam) {
 
                     <!-- Selector de Certificación Legal (FES vs FEA) -->
                     <div style="min-width:260px;">
-                        <label style="display:block; font-size:0.85rem; font-weight:800; color:var(--primary); margin-bottom:4px;">
-                            <i class="fas fa-shield-alt" style="color:#2563EB;"></i> 2. Tipo de Firma y Certificación:
+                        <label style="display:block; font-size:0.88rem; font-weight:800; color:#FFFFFF; margin-bottom:6px;">
+                            <i class="fas fa-shield-alt" style="color:#34D399;"></i> 2. Tipo de Firma y Certificación:
                         </label>
-                        <div style="display:flex; background:#F1F5F9; padding:3px; border-radius:8px; gap:4px; border:1px solid #CBD5E1;">
-                            <button type="button" id="btnBatchCertFes" onclick="selectBatchCertType('FES')" style="flex:1; padding:7px 10px; font-size:0.8rem; font-weight:800; border:none; border-radius:6px; cursor:pointer; background:#16A34A; color:#FFF; transition:all 0.2s;">
+                        <div style="display:flex; background:#040B1A; padding:4px; border-radius:10px; gap:4px; border:1px solid rgba(148,163,184,0.32);">
+                            <button type="button" id="btnBatchCertFes" onclick="selectBatchCertType('FES')" style="flex:1; padding:7px 10px; font-size:0.8rem; font-weight:800; border:none; border-radius:7px; cursor:pointer; background:#059669; color:#FFF; transition:all 0.2s;">
                                 <i class="fas fa-file-signature"></i> Simple (FES)
                             </button>
-                            <button type="button" id="btnBatchCertFea" onclick="selectBatchCertType('FEA')" style="flex:1; padding:7px 10px; font-size:0.8rem; font-weight:800; border:none; border-radius:6px; cursor:pointer; background:transparent; color:#475569; transition:all 0.2s;">
+                            <button type="button" id="btnBatchCertFea" onclick="selectBatchCertType('FEA')" style="flex:1; padding:7px 10px; font-size:0.8rem; font-weight:800; border:none; border-radius:7px; cursor:pointer; background:transparent; color:#CBD5E1; transition:all 0.2s;">
                                 <i class="fas fa-shield-alt"></i> ClaveÚnica (FEA)
                             </button>
                         </div>
-                        <div id="batchCertHint" style="font-size:0.74rem; color:#15803D; margin-top:4px; font-weight:600;">
+                        <div id="batchCertHint" style="font-size:0.76rem; color:#6EE7B7; margin-top:5px; font-weight:700;">
                             🟢 Bolsa FES: <strong id="hintSaldoFes"><?= $serverCompany ? (int)$serverCompany['saldo_firmas_prepago'] : 0 ?></strong> disponibles
                         </div>
                     </div>
 
-                    <div style="display:flex; align-items:flex-end; gap:0.5rem; flex-wrap:wrap;">
-                        <button type="button" class="btn-cta" style="background:#F1F5F9; color:#0A1C33 !important; border:1px solid #CBD5E1; padding:9px 12px; font-size:0.85rem;" onclick="downloadSampleCsv()">
-                            <i class="fas fa-download"></i> Planilla (.csv)
+                    <div style="display:flex; align-items:flex-end; gap:0.55rem; flex-wrap:wrap;">
+                        <button type="button" class="btn-cta sn-btn-ghost" style="padding:9px 14px; font-size:0.84rem;" onclick="downloadSampleCsv()">
+                            <i class="fas fa-download" style="color:#7DD3FC;"></i> Planilla (.csv)
                         </button>
-                        <a href="javascript:void(0)" onclick="openTemplateWizardPreview()" class="btn-cta" style="background:#FFF; color:#2563EB !important; border:1px solid #BFDBFE; padding:9px 12px; font-size:0.85rem;" title="Ver estructura y redacción de la plantilla">
-                            <i class="fas fa-eye"></i> Ver Plantilla
+                        <a href="javascript:void(0)" onclick="openTemplateWizardPreview()" class="btn-cta sn-btn-ghost" style="padding:9px 14px; font-size:0.84rem; text-decoration:none;" title="Ver estructura y redacción de la plantilla">
+                            <i class="fas fa-eye" style="color:#38BDF8;"></i> Ver Plantilla
                         </a>
-                        <button type="button" class="btn-cta btn-gold" id="btnCloneBatchTemplate" style="padding:9px 12px; font-size:0.85rem;" onclick="cloneAndEditSelectedTemplate()" title="Clonar esta plantilla oficial, personalizar sus cláusulas y guardarla como propia">
+                        <button type="button" class="btn-cta btn-gold" id="btnCloneBatchTemplate" style="padding:9px 15px; font-size:0.84rem;" onclick="cloneAndEditSelectedTemplate()" title="Clonar esta plantilla oficial, personalizar sus cláusulas y guardarla como propia">
                             <i class="fas fa-copy"></i> Clonar y Editar como Plantilla de mi Empresa
                         </button>
                     </div>
@@ -851,16 +1553,18 @@ if ($externalRef || $orderIdParam) {
                 <!-- Zona de Carga Masiva Drag-and-Drop -->
                 <div class="upload-dropzone" id="dropzone" onclick="document.getElementById('excelFileInput').click()">
                     <input type="file" id="excelFileInput" accept=".csv, .txt, .xlsx" style="display: none;" onchange="handleExcelUpload(event)">
-                    <i class="fas fa-file-excel fa-3x" style="color: #10B981; margin-bottom: 1rem;"></i>
-                    <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--primary);">Arrastra tu planilla CSV/Excel o haz clic para cargar</h3>
-                    <p style="color: #64748B; font-size: 0.88rem; margin-top: 0.35rem;">
+                    <div style="width:68px; height:68px; border-radius:18px; background:rgba(16,185,129,0.18); border:1px solid rgba(52,211,153,0.45); display:flex; align-items:center; justify-content:center; margin:0 auto 1.1rem; color:#34D399; font-size:2rem;">
+                        <i class="fas fa-file-excel"></i>
+                    </div>
+                    <h3 style="font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; color: #FFFFFF; margin: 0 0 0.45rem;">Arrastra tu planilla CSV/Excel o haz clic para cargar</h3>
+                    <p style="color: #CBD5E1; font-size: 0.92rem; margin: 0 auto; max-width: 680px; line-height: 1.55;">
                         Formatos admitidos: <code>.csv</code> (separado por coma o punto y coma). Columnas recomendadas: <code>nombre</code>, <code>rut</code>, <code>email</code>, <code>telefono</code>, <code>cargo</code>, <code>sueldo</code>.
                     </p>
-                    <div style="margin-top: 1.5rem; display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
-                        <button type="button" class="btn-cta" style="background:#F1F5F9; color:#334155 !important; border:1px solid #CBD5E1;" onclick="event.stopPropagation(); downloadSampleCsv();">
-                            <i class="fas fa-download"></i> Descargar Planilla Modelo (.csv)
+                    <div style="margin-top: 1.65rem; display: flex; justify-content: center; gap: 0.9rem; flex-wrap: wrap;">
+                        <button type="button" class="btn-cta sn-btn-ghost" style="padding:10px 18px; font-size:0.88rem;" onclick="event.stopPropagation(); downloadSampleCsv();">
+                            <i class="fas fa-download" style="color:#7DD3FC;"></i> Descargar Planilla Modelo (.csv)
                         </button>
-                        <button type="button" class="btn-cta btn-gold" onclick="event.stopPropagation(); openSimulationModal();">
+                        <button type="button" class="btn-cta btn-gold" style="padding:10px 20px; font-size:0.88rem;" onclick="event.stopPropagation(); openSimulationModal();">
                             <i class="fas fa-flask"></i> Simular Emisión Piloto (Prueba Sin Consumo)
                         </button>
                     </div>
@@ -869,33 +1573,33 @@ if ($externalRef || $orderIdParam) {
 
             <!-- CONTENEDOR MODO B: DIFUSIÓN Y FIRMA MASIVA DE PDF ÚNICO -->
             <div id="modeBroadcastWrap" style="display: none;">
-                <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:12px; padding:1.5rem; margin-bottom:1.5rem; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-                    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1.25rem; flex-wrap:wrap; gap:1rem;">
+                <div class="sn-vault-card" style="padding:1.75rem; margin-bottom:1.5rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1.35rem; flex-wrap:wrap; gap:1rem;">
                         <div>
-                            <h3 style="font-size:1.2rem; font-weight:800; color:var(--primary); margin:0;">
-                                <i class="fas fa-bullhorn" style="color:#2563EB;"></i> Difusión y Acuse de Recibo Masivo de PDF Único
+                            <h3 style="font-family:var(--font-display); font-size:1.3rem; font-weight:800; color:#FFFFFF; margin:0;">
+                                <i class="fas fa-bullhorn" style="color:#38BDF8;"></i> Difusión y Acuse de Recibo Masivo de PDF Único
                             </h3>
-                            <p style="color:#64748B; font-size:0.88rem; margin:4px 0 0;">
-                                Sube un documento común (Reglamento Interno, Protocolo Ley Karin, Entrega de EPP) y desdrápalo a toda tu nómina con certificación y archivo en el Expediente Digital de cada colaborador.
+                            <p style="color:#CBD5E1; font-size:0.9rem; margin:5px 0 0;">
+                                Sube un documento común (Reglamento Interno, Protocolo Ley Karin, Entrega de EPP) y despáchalo a toda tu nómina con archivo automático en cada Expediente Digital.
                             </p>
                         </div>
-                        <span style="background:#EFF6FF; color:#1D4ED8; font-weight:700; font-size:0.8rem; padding:4px 12px; border-radius:9999px; border:1px solid #BFDBFE;">
+                        <span class="sn-pill-sky">
                             <i class="fas fa-balance-scale"></i> Plena Validez Ley N° 19.799
                         </span>
                     </div>
 
                     <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:1.25rem; margin-bottom:1.5rem;">
                         <div>
-                            <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">
+                            <label style="display:block; font-size:0.86rem; font-weight:700; color:#E2E8F0; margin-bottom:6px;">
                                 Título del Documento Corporativo:
                             </label>
-                            <input type="text" id="broadcastDocTitle" class="form-control" placeholder="Ej: Reglamento Interno de Orden, Higiene y Seguridad 2026" style="width:100%; padding:9px 12px; font-size:0.9rem;" value="Reglamento Interno de Orden, Higiene y Seguridad">
+                            <input type="text" id="broadcastDocTitle" class="form-control" placeholder="Ej: Reglamento Interno de Orden, Higiene y Seguridad 2026" style="width:100%; padding:10px 14px; font-size:0.92rem;" value="Reglamento Interno de Orden, Higiene y Seguridad">
                         </div>
                         <div>
-                            <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">
+                            <label style="display:block; font-size:0.86rem; font-weight:700; color:#E2E8F0; margin-bottom:6px;">
                                 Tipo / Categoría de Documento:
                             </label>
-                            <select id="broadcastDocCategory" class="form-control" style="width:100%; padding:9px 12px; font-size:0.9rem;">
+                            <select id="broadcastDocCategory" class="form-control" style="width:100%; padding:10px 14px; font-size:0.92rem;">
                                 <option value="REGLAMENTO_INTERNO" selected>Reglamento Interno (RIOHS - Código del Trabajo)</option>
                                 <option value="LEY_KARIN">Protocolo de Acoso y Violencia (Ley Karin N° 21.643)</option>
                                 <option value="EPP">Entrega de Equipos de Protección Personal (EPP)</option>
@@ -904,18 +1608,18 @@ if ($externalRef || $orderIdParam) {
                             </select>
                         </div>
                         <div>
-                            <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">
+                            <label style="display:block; font-size:0.86rem; font-weight:700; color:#E2E8F0; margin-bottom:6px;">
                                 Tipo de Firma y Certificación:
                             </label>
-                            <div style="display:flex; background:#F1F5F9; padding:3px; border-radius:8px; gap:4px; border:1px solid #CBD5E1;">
-                                <button type="button" id="btnBroadcastCertFes" onclick="selectBroadcastCertType('FES')" style="flex:1; padding:7px 10px; font-size:0.8rem; font-weight:800; border:none; border-radius:6px; cursor:pointer; background:#16A34A; color:#FFF; transition:all 0.2s;">
+                            <div style="display:flex; background:#040B1A; padding:4px; border-radius:10px; gap:4px; border:1px solid rgba(148,163,184,0.32);">
+                                <button type="button" id="btnBroadcastCertFes" onclick="selectBroadcastCertType('FES')" style="flex:1; padding:7px 10px; font-size:0.8rem; font-weight:800; border:none; border-radius:7px; cursor:pointer; background:#059669; color:#FFF; transition:all 0.2s;">
                                     <i class="fas fa-file-signature"></i> Simple (FES)
                                 </button>
-                                <button type="button" id="btnBroadcastCertFea" onclick="selectBroadcastCertType('FEA')" style="flex:1; padding:7px 10px; font-size:0.8rem; font-weight:800; border:none; border-radius:6px; cursor:pointer; background:transparent; color:#475569; transition:all 0.2s;">
+                                <button type="button" id="btnBroadcastCertFea" onclick="selectBroadcastCertType('FEA')" style="flex:1; padding:7px 10px; font-size:0.8rem; font-weight:800; border:none; border-radius:7px; cursor:pointer; background:transparent; color:#CBD5E1; transition:all 0.2s;">
                                     <i class="fas fa-shield-alt"></i> ClaveÚnica (FEA)
                                 </button>
                             </div>
-                            <div id="broadcastCertHint" style="font-size:0.74rem; color:#15803D; margin-top:4px; font-weight:600;">
+                            <div id="broadcastCertHint" style="font-size:0.76rem; color:#6EE7B7; margin-top:5px; font-weight:700;">
                                 🟢 Bolsa FES: <strong id="hintBroadcastSaldoFes">0</strong> disponibles
                             </div>
                         </div>
@@ -923,61 +1627,61 @@ if ($externalRef || $orderIdParam) {
 
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;" class="broadcast-dual-grid">
                         <!-- Columna 1: Subida de PDF Único -->
-                        <div style="border:2px dashed #93C5FD; background:#F8FAFC; border-radius:10px; padding:1.5rem; text-align:center; cursor:pointer;" onclick="document.getElementById('broadcastPdfInput').click()">
+                        <div style="border:2px dashed rgba(125,211,252,0.5); background:rgba(4,10,24,0.8); border-radius:16px; padding:1.75rem; text-align:center; cursor:pointer; transition:all 0.2s;" onclick="document.getElementById('broadcastPdfInput').click()">
                             <input type="file" id="broadcastPdfInput" accept=".pdf" style="display:none;" onchange="handleBroadcastPdfUpload(event)">
-                            <i class="fas fa-file-pdf fa-3x" style="color:#DC2626; margin-bottom:0.75rem;"></i>
-                            <h4 style="font-size:1.05rem; font-weight:700; color:var(--primary); margin:0 0 4px;" id="broadcastPdfNameText">
+                            <i class="fas fa-file-pdf fa-3x" style="color:#38BDF8; margin-bottom:0.85rem;"></i>
+                            <h4 style="font-family:var(--font-display); font-size:1.1rem; font-weight:800; color:#FFFFFF; margin:0 0 5px;" id="broadcastPdfNameText">
                                 Haz clic o arrastra el archivo PDF Único
                             </h4>
-                            <p style="color:#64748B; font-size:0.82rem; margin:0;" id="broadcastPdfInfoText">
+                            <p style="color:#CBD5E1; font-size:0.84rem; margin:0;" id="broadcastPdfInfoText">
                                 Archivo en formato PDF estándar (máx. 25 MB).
                             </p>
                         </div>
 
                         <!-- Columna 2: Subida de Nómina de Trabajadores -->
-                        <div style="border:2px dashed #86EFAC; background:#F8FAFC; border-radius:10px; padding:1.5rem; text-align:center; cursor:pointer;" onclick="document.getElementById('broadcastCsvInput').click()">
+                        <div style="border:2px dashed rgba(52,211,153,0.5); background:rgba(4,10,24,0.8); border-radius:16px; padding:1.75rem; text-align:center; cursor:pointer; transition:all 0.2s;" onclick="document.getElementById('broadcastCsvInput').click()">
                             <input type="file" id="broadcastCsvInput" accept=".csv, .txt, .xlsx" style="display:none;" onchange="handleBroadcastCsvUpload(event)">
-                            <i class="fas fa-users fa-3x" style="color:#10B981; margin-bottom:0.75rem;"></i>
-                            <h4 style="font-size:1.05rem; font-weight:700; color:var(--primary); margin:0 0 4px;" id="broadcastCsvNameText">
+                            <i class="fas fa-users fa-3x" style="color:#34D399; margin-bottom:0.85rem;"></i>
+                            <h4 style="font-family:var(--font-display); font-size:1.1rem; font-weight:800; color:#FFFFFF; margin:0 0 5px;" id="broadcastCsvNameText">
                                 Carga la Nómina de Trabajadores (.csv)
                             </h4>
-                            <p style="color:#64748B; font-size:0.82rem; margin:0;" id="broadcastCsvInfoText">
+                            <p style="color:#CBD5E1; font-size:0.84rem; margin:0;" id="broadcastCsvInfoText">
                                 Columnas: <code>nombre, rut, email, telefono, cargo</code>
                             </p>
-                            <div style="margin-top:0.75rem;">
-                                <button type="button" class="btn-cta" style="background:#FFF; color:#15803D !important; border:1px solid #86EFAC; padding:5px 10px; font-size:0.78rem;" onclick="event.stopPropagation(); downloadBroadcastSampleCsv();">
-                                    <i class="fas fa-download"></i> Descargar Planilla Nómina (.csv)
+                            <div style="margin-top:0.9rem; display:flex; justify-content:center; gap:0.5rem; flex-wrap:wrap;">
+                                <button type="button" class="btn-cta sn-btn-ghost" style="padding:5px 12px; font-size:0.78rem;" onclick="event.stopPropagation(); downloadBroadcastSampleCsv();">
+                                    <i class="fas fa-download" style="color:#34D399;"></i> Descargar Planilla Nómina (.csv)
                                 </button>
-                                <button type="button" class="btn-cta" style="background:#FFF; color:#2563EB !important; border:1px solid #BFDBFE; padding:5px 10px; font-size:0.78rem; margin-left:4px;" onclick="event.stopPropagation(); loadBroadcastSampleData();">
-                                    <i class="fas fa-magic"></i> Cargar Muestra (4)
+                                <button type="button" class="btn-cta sn-btn-ghost" style="padding:5px 12px; font-size:0.78rem;" onclick="event.stopPropagation(); loadBroadcastSampleData();">
+                                    <i class="fas fa-magic" style="color:#38BDF8;"></i> Cargar Muestra (4)
                                 </button>
                             </div>
                         </div>
                     </div>
 
                     <!-- Resumen Previo de Convocatoria -->
-                    <div id="broadcastPreviewWrap" style="display:none; margin-top:1.5rem; padding-top:1.25rem; border-top:1px solid #E2E8F0;">
+                    <div id="broadcastPreviewWrap" style="display:none; margin-top:1.5rem; padding-top:1.35rem; border-top:1px solid rgba(186,230,253,0.18);">
                         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
                             <div>
-                                <span style="font-weight:800; color:var(--primary); font-size:1rem;" id="broadcastTotalWorkersHeader">0 Colaboradores Listos</span>
-                                <span style="font-size:0.82rem; color:#64748B; margin-left:8px;" id="broadcastPdfHashPreview">Hash: -</span>
+                                <span style="font-family:var(--font-display); font-weight:800; color:#FFFFFF; font-size:1.05rem;" id="broadcastTotalWorkersHeader">0 Colaboradores Listos</span>
+                                <span style="font-size:0.82rem; color:#94A3B8; margin-left:8px;" id="broadcastPdfHashPreview">Hash: -</span>
                             </div>
                             <div>
-                                <button type="button" class="btn-cta btn-gold" id="btnEmitBroadcast" onclick="submitBroadcastBatch()" style="padding:10px 18px; font-size:0.95rem;">
+                                <button type="button" class="btn-cta btn-gold" id="btnEmitBroadcast" onclick="submitBroadcastBatch()" style="padding:10px 20px; font-size:0.95rem;">
                                     <i class="fas fa-paper-plane"></i> Emitir, Difundir y Notificar por WhatsApp
                                 </button>
                             </div>
                         </div>
-                        <div style="max-height:220px; overflow-y:auto; border:1px solid #E2E8F0; border-radius:8px;">
-                            <table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+                        <div style="max-height:240px; overflow-y:auto; border:1px solid rgba(186,230,253,0.2); border-radius:12px; background:rgba(4,10,24,0.75);">
+                            <table style="width:100%; border-collapse:collapse; font-size:0.86rem;">
                                 <thead>
-                                    <tr style="background:#F1F5F9; color:#475569; position:sticky; top:0;">
-                                        <th style="padding:6px 10px; text-align:left;">#</th>
-                                        <th style="padding:6px 10px; text-align:left;">Nombre</th>
-                                        <th style="padding:6px 10px; text-align:left;">RUT</th>
-                                        <th style="padding:6px 10px; text-align:left;">Email</th>
-                                        <th style="padding:6px 10px; text-align:left;">WhatsApp</th>
-                                        <th style="padding:6px 10px; text-align:left;">Cargo</th>
+                                    <tr style="position:sticky; top:0; z-index:5;">
+                                        <th style="padding:8px 12px; text-align:left;">#</th>
+                                        <th style="padding:8px 12px; text-align:left;">Nombre</th>
+                                        <th style="padding:8px 12px; text-align:left;">RUT</th>
+                                        <th style="padding:8px 12px; text-align:left;">Email</th>
+                                        <th style="padding:8px 12px; text-align:left;">WhatsApp</th>
+                                        <th style="padding:8px 12px; text-align:left;">Cargo</th>
                                     </tr>
                                 </thead>
                                 <tbody id="broadcastWorkersTbody">
@@ -992,37 +1696,37 @@ if ($externalRef || $orderIdParam) {
             <div id="parsedWrap" class="parsed-table-wrap">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 1rem;">
                     <div>
-                        <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--primary); margin:0;">
-                            Lote Procesado: <span id="batchTitleHeader">Nómina de Contratos</span>
+                        <h3 style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; color: #FFFFFF; margin:0;">
+                            Lote Procesado: <span style="color:#7DD3FC;" id="batchTitleHeader">Nómina de Contratos</span>
                         </h3>
-                        <div style="display: flex; gap: 10px; margin-top: 6px;">
+                        <div style="display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap;">
                             <span class="metric-pill metric-valid" id="validCountPill"><i class="fas fa-check-circle"></i> 0 Válidos</span>
                             <span class="metric-pill metric-invalid" id="invalidCountPill"><i class="fas fa-exclamation-triangle"></i> 0 Inválidos</span>
-                            <span style="font-size: 0.85rem; color: #64748B; align-self: center;" id="totalRecordsText">Total: 0 registros</span>
+                            <span style="font-size: 0.86rem; color: #CBD5E1; align-self: center;" id="totalRecordsText">Total: 0 registros</span>
                         </div>
                     </div>
-                    <div style="display: flex; gap: 0.75rem;">
-                        <button class="btn-cta" style="background:#F1F5F9; color:#334155 !important;" id="btnExportDt" onclick="exportCurrentBatchDt()" disabled>
-                            <i class="fas fa-file-export"></i> Exportar Libro DT (Ley 21.327)
+                    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                        <button class="btn-cta sn-btn-ghost" style="padding:9px 16px; font-size:0.86rem;" id="btnExportDt" onclick="exportCurrentBatchDt()" disabled>
+                            <i class="fas fa-file-export" style="color:#7DD3FC;"></i> Exportar Libro DT (Ley 21.327)
                         </button>
-                        <button class="btn-cta btn-gold" id="btnSignBatch" onclick="signBatchConfirm()">
+                        <button class="btn-cta btn-gold" style="padding:9px 18px; font-size:0.9rem;" id="btnSignBatch" onclick="signBatchConfirm()">
                             <i class="fas fa-signature"></i> Firmar Lote con 1 Clic
                         </button>
                     </div>
                 </div>
 
-                <div style="overflow-x: auto; max-height: 400px; border: 1px solid var(--border); border-radius: 8px;">
+                <div style="overflow-x: auto; max-height: 420px; border: 1px solid rgba(186,230,253,0.2); border-radius: 12px; background: rgba(4,10,24,0.75);">
                     <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem;">
                         <thead>
-                            <tr style="background:#F8FAFC; color:#64748B; text-align:left; position: sticky; top:0; z-index: 10;">
-                                <th style="padding:0.75rem;">#</th>
-                                <th style="padding:0.75rem;">Nombre Colaborador</th>
-                                <th style="padding:0.75rem;">RUT</th>
-                                <th style="padding:0.75rem;">Correo</th>
-                                <th style="padding:0.75rem;">Teléfono / WhatsApp</th>
-                                <th style="padding:0.75rem;">Cargo</th>
-                                <th style="padding:0.75rem;">Sueldo</th>
-                                <th style="padding:0.75rem; text-align:center;">Estado / Validación</th>
+                            <tr style="text-align:left; position: sticky; top:0; z-index: 10;">
+                                <th style="padding:0.8rem;">#</th>
+                                <th style="padding:0.8rem;">Nombre Colaborador</th>
+                                <th style="padding:0.8rem;">RUT</th>
+                                <th style="padding:0.8rem;">Correo</th>
+                                <th style="padding:0.8rem;">Teléfono / WhatsApp</th>
+                                <th style="padding:0.8rem;">Cargo</th>
+                                <th style="padding:0.8rem;">Sueldo</th>
+                                <th style="padding:0.8rem; text-align:center;">Estado / Validación</th>
                             </tr>
                         </thead>
                         <tbody id="parsedTableBody">
@@ -1031,33 +1735,33 @@ if ($externalRef || $orderIdParam) {
                     </table>
                 </div>
 
-                <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; color: #64748B;">
+                <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid rgba(186,230,253,0.18); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; font-size: 0.85rem; color: #CBD5E1;">
                     <div>
-                        <i class="fas fa-shield-alt" style="color: var(--primary);"></i> Certificación criptográfica con hash SHA-256 e integración con la Dirección del Trabajo.
+                        <i class="fas fa-shield-alt" style="color: #34D399;"></i> Certificación criptográfica con hash SHA-256 e integración con la Dirección del Trabajo.
                     </div>
-                    <div id="batchStatusFooter">Estado: Listo para emisión</div>
+                    <div id="batchStatusFooter" style="color:#BAE6FD; font-weight:600;">Estado: Listo para emisión</div>
                 </div>
             </div>
 
             <!-- Historial de Lotes Emitidos -->
             <div class="history-card">
-                <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem;">
-                    <i class="fas fa-history"></i> Historial de Lotes y Contratos Masivos
+                <h3 style="font-family: var(--font-display); font-size: 1.2rem; font-weight: 800; color: #FFFFFF; margin: 0 0 1.1rem;">
+                    <i class="fas fa-history" style="color:#38BDF8;"></i> Historial de Lotes y Contratos Masivos
                 </h3>
-                <div style="overflow-x: auto;">
+                <div style="overflow-x: auto; border: 1px solid rgba(186,230,253,0.18); border-radius: 12px; background: rgba(4,10,24,0.7);">
                     <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem;">
                         <thead>
-                            <tr style="background:#F8FAFC; color:#64748B; text-align:left;">
-                                <th style="padding:0.75rem;">ID Lote</th>
-                                <th style="padding:0.75rem;">Título</th>
-                                <th style="padding:0.75rem;">Fecha Creación</th>
-                                <th style="padding:0.75rem;">Registros</th>
-                                <th style="padding:0.75rem;">Estado</th>
-                                <th style="padding:0.75rem; text-align:right;">Acciones</th>
+                            <tr style="text-align:left;">
+                                <th style="padding:0.8rem;">ID Lote</th>
+                                <th style="padding:0.8rem;">Título</th>
+                                <th style="padding:0.8rem;">Fecha Creación</th>
+                                <th style="padding:0.8rem;">Registros</th>
+                                <th style="padding:0.8rem;">Estado</th>
+                                <th style="padding:0.8rem; text-align:right;">Acciones</th>
                             </tr>
                         </thead>
                         <tbody id="batchesHistoryBody">
-                            <tr><td colspan="6" style="padding: 1.5rem; text-align: center; color: #94A3B8;">Cargando historial de lotes...</td></tr>
+                            <tr><td colspan="6" style="padding: 1.75rem; text-align: center; color: #94A3B8;">Cargando historial de lotes...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1066,22 +1770,22 @@ if ($externalRef || $orderIdParam) {
 
         <!-- PESTAÑA 2: PLANTILLAS PROPIAS DE LA EMPRESA -->
         <div id="pane_plantillas" class="b2b-tab-pane">
-            <div style="background:#FFFFFF; border:1px solid var(--border); border-radius:12px; padding:1.5rem; margin-bottom:1.5rem; box-shadow:var(--shadow-sm);">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:1rem;">
+            <div class="sn-vault-card" style="padding:1.75rem; margin-bottom:1.5rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.35rem; flex-wrap:wrap; gap:1rem;">
                     <div>
-                        <h3 style="font-size:1.2rem; font-weight:800; color:var(--primary); margin:0;">
-                            <i class="fas fa-layer-group" style="color:#D4AF37;"></i> Diseña y Carga tus Propios Contratos
+                        <h3 style="font-family:var(--font-display); font-size:1.3rem; font-weight:800; color:#FFFFFF; margin:0;">
+                            <i class="fas fa-layer-group" style="color:#38BDF8;"></i> Diseña y Carga tus Propios Contratos
                         </h3>
-                        <p style="color:#64748B; font-size:0.85rem; margin:4px 0 0;">
+                        <p style="color:#CBD5E1; font-size:0.9rem; margin:5px 0 0;">
                             Pega el texto legal de tu empresa y utiliza variables entre dobles llaves como <code>{{NOMBRE}}</code>, <code>{{RUT}}</code>, <code>{{CARGO}}</code>, <code>{{SUELDO}}</code>.
                         </p>
                     </div>
-                    <button type="button" class="btn-cta btn-gold" onclick="openTemplateEditor()">
+                    <button type="button" class="btn-cta btn-gold" style="padding:10px 18px; font-size:0.9rem;" onclick="openTemplateEditor()">
                         <i class="fas fa-plus"></i> Crear Nueva Plantilla Propia
                     </button>
                 </div>
 
-                <div id="companyTemplatesList" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:1rem;">
+                <div id="companyTemplatesList" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:1.1rem;">
                     <div style="padding:2rem; text-align:center; color:#94A3B8; grid-column:1/-1;">Cargando plantillas de la empresa...</div>
                 </div>
             </div>
@@ -1089,33 +1793,33 @@ if ($externalRef || $orderIdParam) {
 
         <!-- PESTAÑA 3: EXPEDIENTE DIGITAL DEL TRABAJADOR -->
         <div id="pane_expediente" class="b2b-tab-pane">
-            <div style="background:#FFFFFF; border:1px solid var(--border); border-radius:12px; padding:1.5rem; box-shadow:var(--shadow-sm);">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+            <div class="sn-vault-card" style="padding:1.75rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.35rem; flex-wrap:wrap; gap:1rem;">
                     <div>
-                        <h3 style="font-size:1.2rem; font-weight:800; color:var(--primary); margin:0;">
-                            <i class="fas fa-folder-open" style="color:#2563EB;"></i> Carpetas Digitales por Colaborador
+                        <h3 style="font-family:var(--font-display); font-size:1.3rem; font-weight:800; color:#FFFFFF; margin:0;">
+                            <i class="fas fa-folder-open" style="color:#38BDF8;"></i> Carpetas Digitales por Colaborador
                         </h3>
-                        <p style="color:#64748B; font-size:0.85rem; margin:4px 0 0;">
+                        <p style="color:#CBD5E1; font-size:0.9rem; margin:5px 0 0;">
                             Historial centralizado de contratos primitivos, anexos de 40 Horas, comprobantes y finiquitos bajo custodia certificada.
                         </p>
                     </div>
-                    <input type="text" id="workerSearchInput" placeholder="Buscar por nombre o RUT..." style="padding:8px 12px; border:1px solid #CBD5E1; border-radius:6px; font-size:0.85rem; width:250px;" oninput="filterWorkerFolders()">
+                    <input type="text" id="workerSearchInput" placeholder="Buscar por nombre o RUT..." style="padding:10px 14px; font-size:0.88rem; width:270px;" oninput="filterWorkerFolders()">
                 </div>
 
-                <div style="overflow-x: auto;">
+                <div style="overflow-x: auto; border: 1px solid rgba(186,230,253,0.18); border-radius: 12px; background: rgba(4,10,24,0.7);">
                     <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem;">
                         <thead>
-                            <tr style="background:#F8FAFC; color:#64748B; text-align:left;">
-                                <th style="padding:0.75rem;">Colaborador</th>
-                                <th style="padding:0.75rem;">RUT</th>
-                                <th style="padding:0.75rem;">Cargo Actual</th>
-                                <th style="padding:0.75rem;">Documentos</th>
-                                <th style="padding:0.75rem;">Estado</th>
-                                <th style="padding:0.75rem; text-align:right;">Acción</th>
+                            <tr style="text-align:left;">
+                                <th style="padding:0.8rem;">Colaborador</th>
+                                <th style="padding:0.8rem;">RUT</th>
+                                <th style="padding:0.8rem;">Cargo Actual</th>
+                                <th style="padding:0.8rem;">Documentos</th>
+                                <th style="padding:0.8rem;">Estado</th>
+                                <th style="padding:0.8rem; text-align:right;">Acción</th>
                             </tr>
                         </thead>
                         <tbody id="workerFoldersTableBody">
-                            <tr><td colspan="6" style="padding: 1.5rem; text-align: center; color: #94A3B8;">Cargando expedientes de colaboradores...</td></tr>
+                            <tr><td colspan="6" style="padding: 1.75rem; text-align: center; color: #94A3B8;">Cargando expedientes de colaboradores...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1124,47 +1828,47 @@ if ($externalRef || $orderIdParam) {
 
         <!-- PESTAÑA 4: WHATSAPP OFICIAL DEDICADO -->
         <div id="pane_whatsapp" class="b2b-tab-pane">
-            <div style="background:#FFFFFF; border:1px solid var(--border); border-radius:12px; padding:2rem; box-shadow:var(--shadow-sm); max-width:850px; margin:0 auto;">
+            <div class="sn-vault-card" style="padding:2.15rem; max-width:900px; margin:0 auto;">
                 <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem;">
                     <div style="display:flex; align-items:center; gap:1rem;">
-                        <div style="width:54px; height:54px; border-radius:12px; background:#DCFCE7; color:#15803D; display:flex; align-items:center; justify-content:center; font-size:1.8rem;">
+                        <div style="width:56px; height:56px; border-radius:16px; background:rgba(16,185,129,0.18); border:1px solid rgba(52,211,153,0.45); color:#34D399; display:flex; align-items:center; justify-content:center; font-size:1.85rem;">
                             <i class="fab fa-whatsapp"></i>
                         </div>
                         <div>
-                            <h3 style="font-size:1.3rem; font-weight:800; color:var(--primary); margin:0;">WhatsApp Oficial de tu Propia Empresa</h3>
-                            <p style="color:#64748B; font-size:0.88rem; margin:4px 0 0;">
+                            <h3 style="font-family:var(--font-display); font-size:1.35rem; font-weight:800; color:#FFFFFF; margin:0;">WhatsApp Oficial de tu Propia Empresa</h3>
+                            <p style="color:#CBD5E1; font-size:0.9rem; margin:4px 0 0;">
                                 Conecta el número corporativo de tu empresa escaneando el código QR. Modelo $0 costo de plantillas Meta.
                             </p>
                         </div>
                     </div>
                     <div id="waStatusBadgeHeader">
-                        <span style="background:#FEF3C7; color:#B45309; font-weight:800; font-size:0.82rem; padding:6px 14px; border-radius:20px; display:inline-flex; align-items:center; gap:6px;">
+                        <span style="background:rgba(245,158,11,0.18); color:#FDE68A; border:1px solid rgba(251,191,36,0.45); font-weight:800; font-size:0.82rem; padding:6px 14px; border-radius:999px; display:inline-flex; align-items:center; gap:6px;">
                             <i class="fas fa-circle-notch fa-spin"></i> Verificando conexión...
                         </span>
                     </div>
                 </div>
 
-                <!-- Tarjeta Interactiva de Escaneo de QR (Estilo KeyHub) -->
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem; margin-bottom:1.75rem; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:12px; padding:1.5rem;" id="waQrBoxGrid">
-                    <!-- Columna Izquierda: Visualizador QR -->
-                    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; background:#FFF; border:2px dashed #CBD5E1; border-radius:12px; padding:1.5rem; min-height:280px; text-align:center;">
-                        <div id="waQrLoading" style="color:#64748B; font-size:0.88rem;">
-                            <i class="fas fa-spinner fa-spin fa-2x" style="color:var(--primary); margin-bottom:0.75rem;"></i><br>
+                <!-- Tarjeta Interactiva de Escaneo de QR -->
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem; margin-bottom:1.75rem; background:rgba(4,10,24,0.78); border:1px solid rgba(186,230,253,0.2); border-radius:16px; padding:1.5rem;" id="waQrBoxGrid">
+                    <!-- Columna Izquierda: Visualizador QR (Quiet-Zone Blanca sobre IMG QR) -->
+                    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(8,18,40,0.9); border:2px dashed rgba(125,211,252,0.38); border-radius:14px; padding:1.5rem; min-height:280px; text-align:center;">
+                        <div id="waQrLoading" style="color:#CBD5E1; font-size:0.88rem;">
+                            <i class="fas fa-spinner fa-spin fa-2x" style="color:#38BDF8; margin-bottom:0.75rem;"></i><br>
                             Consultando Gateway WhatsApp...
                         </div>
-                        <img id="imgWaQrCode" src="" alt="Código QR WhatsApp" style="display:none; max-width:220px; width:100%; border-radius:8px; box-shadow:0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom:0.75rem;" />
+                        <img id="imgWaQrCode" src="" alt="Código QR WhatsApp" style="display:none; max-width:225px; width:100%; background:#FFFFFF; padding:12px; border-radius:14px; box-shadow:0 12px 32px rgba(0,0,0,0.65); margin-bottom:0.85rem;" />
                         <div id="waConnectedNotice" style="display:none; text-align:center; padding:1rem;">
-                            <div style="width:64px; height:64px; border-radius:50%; background:#DCFCE7; color:#15803D; font-size:2rem; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
+                            <div style="width:64px; height:64px; border-radius:50%; background:rgba(16,185,129,0.2); border:1px solid rgba(52,211,153,0.5); color:#34D399; font-size:2rem; display:flex; align-items:center; justify-content:center; margin:0 auto 1rem;">
                                 <i class="fas fa-check"></i>
                             </div>
-                            <h4 style="font-weight:800; color:#15803D; margin:0 0 4px;">¡WhatsApp Vinculado y Operativo!</h4>
-                            <p style="font-size:0.82rem; color:#64748B; margin:0;" id="waConnectedSubtext">Tu instancia está transmitiendo en vivo.</p>
+                            <h4 style="font-family:var(--font-display); font-weight:800; color:#6EE7B7; margin:0 0 4px;">¡WhatsApp Vinculado y Operativo!</h4>
+                            <p style="font-size:0.84rem; color:#CBD5E1; margin:0;" id="waConnectedSubtext">Tu instancia está transmitiendo en vivo.</p>
                         </div>
                         <div style="margin-top:0.5rem; display:flex; gap:0.5rem;" id="waQrActionButtons">
-                            <button type="button" class="btn-cta" style="background:#F1F5F9; color:#334155 !important; padding:4px 10px; font-size:0.75rem;" onclick="loadCompanyWhatsAppQr()">
-                                <i class="fas fa-sync-alt"></i> Regenerar QR
+                            <button type="button" class="btn-cta sn-btn-ghost" style="padding:5px 12px; font-size:0.78rem;" onclick="loadCompanyWhatsAppQr()">
+                                <i class="fas fa-sync-alt" style="color:#7DD3FC;"></i> Regenerar QR
                             </button>
-                            <button type="button" id="btnDisconnectWa" class="btn-cta" style="background:#FEE2E2; color:#B91C1C !important; padding:4px 10px; font-size:0.75rem; display:none;" onclick="disconnectCompanyWhatsApp()">
+                            <button type="button" id="btnDisconnectWa" class="btn-cta" style="background:rgba(244,63,94,0.2); color:#FECDD3 !important; border:1px solid rgba(251,113,133,0.45); padding:5px 12px; font-size:0.78rem; display:none;" onclick="disconnectCompanyWhatsApp()">
                                 <i class="fas fa-power-off"></i> Desvincular
                             </button>
                         </div>
@@ -1172,41 +1876,41 @@ if ($externalRef || $orderIdParam) {
 
                     <!-- Columna Derecha: Pasos de Vinculación -->
                     <div style="display:flex; flex-direction:column; justify-content:center;">
-                        <h4 style="font-size:0.95rem; font-weight:800; color:var(--primary); margin:0 0 0.75rem;">
-                            <i class="fas fa-qrcode" style="color:var(--gold);"></i> ¿Cómo vincular tu WhatsApp corporativo?
+                        <h4 style="font-family:var(--font-display); font-size:1.05rem; font-weight:800; color:#FFFFFF; margin:0 0 0.85rem;">
+                            <i class="fas fa-qrcode" style="color:#38BDF8;"></i> ¿Cómo vincular tu WhatsApp corporativo?
                         </h4>
-                        <ol style="font-size:0.82rem; color:#475569; padding-left:1.2rem; line-height:1.6; margin:0 0 1rem;">
+                        <ol style="font-size:0.86rem; color:#CBD5E1; padding-left:1.2rem; line-height:1.65; margin:0 0 1.1rem;">
                             <li>Abre <strong>WhatsApp</strong> o <strong>WhatsApp Business</strong> en el teléfono celular de la empresa.</li>
-                            <li>Ve a <strong>Menú (o Configuración)</strong> > <strong>Dispositivos vinculados</strong>.</li>
+                            <li>Ve a <strong>Menú (o Configuración)</strong> &gt; <strong>Dispositivos vinculados</strong>.</li>
                             <li>Toca <strong>Vincular un dispositivo</strong> y apunta tu cámara al código QR de la izquierda.</li>
                             <li>¡Listo! Los contratos y notificaciones saldrán con el <strong>nombre y logotipo</strong> de tu propia empresa.</li>
                         </ol>
-                        <div style="background:#EFF6FF; border-left:4px solid #3B82F6; padding:0.65rem 0.85rem; border-radius:4px; font-size:0.78rem; color:#1E40AF;">
-                            <strong>Ahorro Total:</strong> Sin costos por mensaje ni validaciones engorrosas de Meta. Utiliza la infraestructura de alta disponibilidad Evolution API de Keystone Advisors.
+                        <div style="background:rgba(56,189,248,0.12); border-left:4px solid #38BDF8; padding:0.75rem 0.95rem; border-radius:8px; font-size:0.82rem; color:#E0F2FE;">
+                            <strong>Ahorro Total:</strong> Sin costos por mensaje ni validaciones engorrosas de Meta. Infraestructura dedicada Evolution API de Keystone Advisors.
                         </div>
                     </div>
                 </div>
 
                 <!-- Formulario de Metadatos y Teléfono -->
                 <form onsubmit="saveCompanyWhatsApp(event)">
-                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem; margin-bottom:1.25rem;">
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem; margin-bottom:1.25rem;" class="broadcast-dual-grid">
                         <div>
-                            <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">Número de WhatsApp Corporativo</label>
-                            <input type="text" id="cfgWaPhone" class="form-control" style="width:100%; padding:10px 14px; border:1px solid #CBD5E1; border-radius:8px;" placeholder="+56912345678" value="+56984180479">
-                            <small style="color:#64748B;">Identificador visible para los trabajadores que reciben los contratos.</small>
+                            <label style="display:block; font-size:0.86rem; font-weight:700; color:#E2E8F0; margin-bottom:5px;">Número de WhatsApp Corporativo</label>
+                            <input type="text" id="cfgWaPhone" class="form-control" style="width:100%; padding:10px 14px;" placeholder="+56912345678" value="+56984180479">
+                            <small style="color:#94A3B8; display:block; margin-top:4px;">Identificador visible para los trabajadores que reciben los contratos.</small>
                         </div>
                         <div>
-                            <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">Identificador de Instancia Dedicada (Evolution API)</label>
-                            <input type="text" id="cfgWaInstance" class="form-control" style="width:100%; padding:10px 14px; border:1px solid #CBD5E1; border-radius:8px; font-family:monospace; background:#F8FAFC;" placeholder="sn-empresa-instance" readonly>
-                            <small style="color:#64748B;">Instancia aislada asignada a la empresa.</small>
+                            <label style="display:block; font-size:0.86rem; font-weight:700; color:#E2E8F0; margin-bottom:5px;">Identificador de Instancia Dedicada (Evolution API)</label>
+                            <input type="text" id="cfgWaInstance" class="form-control" style="width:100%; padding:10px 14px; font-family:monospace; opacity:0.85;" placeholder="sn-empresa-instance" readonly>
+                            <small style="color:#94A3B8; display:block; margin-top:4px;">Instancia aislada asignada a la empresa.</small>
                         </div>
                     </div>
 
-                    <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #E2E8F0; padding-top:1.25rem;">
-                        <span id="waStatusBottomLabel" style="font-size:0.85rem; color:#64748B; font-weight:600;">
-                            <i class="fas fa-info-circle"></i> Puedes cambiar el número telefónico visible en cualquier momento.
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.85rem; border-top:1px solid rgba(186,230,253,0.18); padding-top:1.25rem;">
+                        <span id="waStatusBottomLabel" style="font-size:0.85rem; color:#CBD5E1; font-weight:500;">
+                            <i class="fas fa-info-circle" style="color:#38BDF8;"></i> Puedes cambiar el número telefónico visible en cualquier momento.
                         </span>
-                        <button type="submit" class="btn-cta btn-gold">
+                        <button type="submit" class="btn-cta btn-gold" style="padding:10px 20px; font-size:0.9rem;">
                             <i class="fas fa-save"></i> Guardar Número WhatsApp
                         </button>
                     </div>
@@ -1214,66 +1918,69 @@ if ($externalRef || $orderIdParam) {
             </div>
         </div>
 
+        <?php endif; ?>
+
     </main>
 
+    <?php if (!$isGuest): ?>
     <!-- Modal de Configuración de Empresa y Plan -->
-    <div id="companyModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
-        <div style="background:#FFF; max-width:600px; width:90%; border-radius:12px; padding:2rem; box-shadow:var(--shadow-lg);">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
-                <h3 style="font-weight:800; color:var(--primary); margin:0;">Perfil de Empresa & Plan Contratado</h3>
-                <button type="button" style="background:none; border:none; font-size:1.5rem; cursor:pointer;" onclick="closeCompanyModal()">&times;</button>
+    <div id="companyModal" class="sn-modal-backdrop" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; z-index:9999; align-items:center; justify-content:center; padding:1rem;">
+        <div class="sn-modal-vault" style="max-width:600px; width:94%; padding:2rem; max-height:92vh; overflow-y:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.35rem;">
+                <h3 style="font-family:var(--font-display); font-weight:800; color:#FFFFFF; margin:0; font-size:1.3rem;">Perfil de Empresa & Plan Contratado</h3>
+                <button type="button" style="background:none; border:none; font-size:1.6rem; cursor:pointer; color:#CBD5E1;" onclick="closeCompanyModal()">&times;</button>
             </div>
             
             <!-- Resumen de Plan y Costos -->
-            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:1rem; margin-bottom:1.5rem;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                    <span style="font-weight:700; color:#334155; font-size:0.9rem;">Suscripción Corporativa Actual:</span>
-                    <span style="background:#DCFCE7; color:#15803D; font-weight:800; font-size:0.78rem; padding:2px 8px; border-radius:10px;" id="modalPlanBadge">PLAN PYME ACTIVO</span>
+            <div style="background:rgba(4,10,24,0.85); border:1px solid rgba(186,230,253,0.22); border-radius:12px; padding:1rem 1.15rem; margin-bottom:1.5rem;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span style="font-weight:700; color:#E2E8F0; font-size:0.9rem;">Suscripción Corporativa Actual:</span>
+                    <span style="background:rgba(16,185,129,0.18); color:#6EE7B7; border:1px solid rgba(52,211,153,0.4); font-weight:800; font-size:0.76rem; padding:2px 9px; border-radius:999px;" id="modalPlanBadge">PLAN PYME ACTIVO</span>
                 </div>
-                <div style="font-size:0.83rem; color:#64748B; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                    <div>Cupo Base: <strong id="modalPlanCupo">50 firmas / mes</strong></div>
-                    <div>Costo Base: <strong id="modalPlanCosto">2.50 UF + IVA / mes</strong></div>
-                    <div>Consumo Actual: <strong id="modalPlanConsumo">0 firmas</strong></div>
-                    <div>Firma Adicional: <strong id="modalPlanExtra">$2.490 CLP</strong></div>
+                <div style="font-size:0.84rem; color:#CBD5E1; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <div>Cupo Base: <strong style="color:#FFFFFF;" id="modalPlanCupo">50 firmas / mes</strong></div>
+                    <div>Costo Base: <strong style="color:#FFFFFF;" id="modalPlanCosto">2.50 UF + IVA / mes</strong></div>
+                    <div>Consumo Actual: <strong style="color:#7DD3FC;" id="modalPlanConsumo">0 firmas</strong></div>
+                    <div>Firma Adicional: <strong style="color:#FFFFFF;" id="modalPlanExtra">$2.490 CLP</strong></div>
                 </div>
             </div>
 
             <form id="companyForm" onsubmit="saveCompanyData(event)">
                 <div style="margin-bottom:1rem;">
-                    <label style="font-size:0.85rem; font-weight:700; color:#334155; display:block; margin-bottom:4px;">Razón Social Empresa</label>
-                    <input type="text" id="cfgRazonSocial" class="form-control" style="width:100%; padding:8px 12px; border:1px solid #CBD5E1; border-radius:6px;" required value="Keystone Advisors SpA">
+                    <label style="font-size:0.85rem; font-weight:700; color:#E2E8F0; display:block; margin-bottom:5px;">Razón Social Empresa</label>
+                    <input type="text" id="cfgRazonSocial" class="form-control" style="width:100%; padding:9px 12px;" required value="Keystone Advisors SpA">
                 </div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem;">
                     <div>
-                        <label style="font-size:0.85rem; font-weight:700; color:#334155; display:block; margin-bottom:4px;">RUT Empresa</label>
-                        <input type="text" id="cfgRutEmpresa" class="form-control" style="width:100%; padding:8px 12px; border:1px solid #CBD5E1; border-radius:6px;" required value="78.089.686-8">
+                        <label style="font-size:0.85rem; font-weight:700; color:#E2E8F0; display:block; margin-bottom:5px;">RUT Empresa</label>
+                        <input type="text" id="cfgRutEmpresa" class="form-control" style="width:100%; padding:9px 12px;" required value="78.089.686-8">
                     </div>
                     <div>
-                        <label style="font-size:0.85rem; font-weight:700; color:#334155; display:block; margin-bottom:4px;">Giro Comercial</label>
-                        <input type="text" id="cfgGiro" class="form-control" style="width:100%; padding:8px 12px; border:1px solid #CBD5E1; border-radius:6px;" value="Servicios Legales y Tecnológicos">
+                        <label style="font-size:0.85rem; font-weight:700; color:#E2E8F0; display:block; margin-bottom:5px;">Giro Comercial</label>
+                        <input type="text" id="cfgGiro" class="form-control" style="width:100%; padding:9px 12px;" value="Servicios Legales y Tecnológicos">
                     </div>
                 </div>
                 <div style="margin-bottom:1rem;">
-                    <label style="font-size:0.85rem; font-weight:700; color:#334155; display:block; margin-bottom:4px;">Nombre Representante Legal</label>
-                    <input type="text" id="cfgRepNombre" class="form-control" style="width:100%; padding:8px 12px; border:1px solid #CBD5E1; border-radius:6px;" required value="Maritza Vásquez">
+                    <label style="font-size:0.85rem; font-weight:700; color:#E2E8F0; display:block; margin-bottom:5px;">Nombre Representante Legal</label>
+                    <input type="text" id="cfgRepNombre" class="form-control" style="width:100%; padding:9px 12px;" required value="Maritza Vásquez">
                 </div>
                 <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.5rem;">
                     <div>
-                        <label style="font-size:0.85rem; font-weight:700; color:#334155; display:block; margin-bottom:4px;">RUT Rep. Legal</label>
-                        <input type="text" id="cfgRepRut" class="form-control" style="width:100%; padding:8px 12px; border:1px solid #CBD5E1; border-radius:6px;" required value="17.297.004-4">
+                        <label style="font-size:0.85rem; font-weight:700; color:#E2E8F0; display:block; margin-bottom:5px;">RUT Rep. Legal</label>
+                        <input type="text" id="cfgRepRut" class="form-control" style="width:100%; padding:9px 12px;" required value="17.297.004-4">
                     </div>
                     <div>
-                        <label style="font-size:0.85rem; font-weight:700; color:#334155; display:block; margin-bottom:4px;">Email Rep. Legal</label>
-                        <input type="email" id="cfgRepEmail" class="form-control" style="width:100%; padding:8px 12px; border:1px solid #CBD5E1; border-radius:6px;" required value="contacto@sinnotario.cl">
+                        <label style="font-size:0.85rem; font-weight:700; color:#E2E8F0; display:block; margin-bottom:5px;">Email Rep. Legal</label>
+                        <input type="email" id="cfgRepEmail" class="form-control" style="width:100%; padding:9px 12px;" required value="contacto@sinnotario.cl">
                     </div>
                 </div>
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <a href="https://wa.me/56984180479?text=Hola,%20solicito%20ampliar%20el%20cupo%20de%20firmas%20de%20mi%20plan%20empresas%20en%20SinNotario.cl" target="_blank" style="font-size:0.85rem; color:var(--primary); font-weight:700; text-decoration:underline;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+                    <a href="https://wa.me/56984180479?text=Hola,%20solicito%20ampliar%20el%20cupo%20de%20firmas%20de%20mi%20plan%20empresas%20en%20SinNotario.cl" target="_blank" style="font-size:0.85rem; color:#7DD3FC; font-weight:700; text-decoration:underline;">
                         <i class="fas fa-arrow-up"></i> Ampliar Plan o Cupo
                     </a>
                     <div style="display:flex; gap:0.5rem;">
-                        <button type="button" class="btn-cta" style="background:#F1F5F9; color:#334155 !important;" onclick="closeCompanyModal()">Cancelar</button>
-                        <button type="submit" class="btn-cta btn-gold">Guardar Configuración</button>
+                        <button type="button" class="btn-cta sn-btn-ghost" style="padding:8px 16px;" onclick="closeCompanyModal()">Cancelar</button>
+                        <button type="submit" class="btn-cta btn-gold" style="padding:8px 18px;">Guardar Configuración</button>
                     </div>
                 </div>
             </form>
@@ -1281,19 +1988,19 @@ if ($externalRef || $orderIdParam) {
     </div>
 
     <!-- Modal de Creación / Edición de Plantilla Propia con Editor Quill.js -->
-    <div id="templateModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center; backdrop-filter:blur(2px);">
-        <div style="background:#FFF; max-width:880px; width:94%; border-radius:12px; padding:2rem; box-shadow:var(--shadow-lg); max-height:92vh; display:flex; flex-direction:column;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid #E2E8F0; padding-bottom:0.75rem;">
-                <div style="display:flex; align-items:center; gap:0.75rem;">
-                    <div style="width:40px; height:40px; border-radius:8px; background:#FEF3C7; color:#D4AF37; display:flex; align-items:center; justify-content:center; font-size:1.2rem;">
+    <div id="templateModal" class="sn-modal-backdrop" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; z-index:9999; align-items:center; justify-content:center; padding:1rem;">
+        <div class="sn-modal-vault" style="max-width:900px; width:95%; padding:2rem; max-height:92vh; display:flex; flex-direction:column;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; border-bottom:1px solid rgba(186,230,253,0.18); padding-bottom:0.85rem;">
+                <div style="display:flex; align-items:center; gap:0.85rem;">
+                    <div style="width:44px; height:44px; border-radius:12px; background:rgba(56,189,248,0.18); border:1px solid rgba(125,211,252,0.4); color:#7DD3FC; display:flex; align-items:center; justify-content:center; font-size:1.25rem;">
                         <i class="fas fa-file-contract"></i>
                     </div>
                     <div>
-                        <h3 style="font-weight:800; color:var(--primary); margin:0; font-size:1.25rem;">Editor Enriquecido de Plantillas Corporativas</h3>
-                        <p style="margin:2px 0 0; font-size:0.8rem; color:#64748B;">Personaliza el formato legal y añade variables dinámicas en 1 clic para emisión masiva.</p>
+                        <h3 style="font-family:var(--font-display); font-weight:800; color:#FFFFFF; margin:0; font-size:1.25rem;">Editor Enriquecido de Plantillas Corporativas</h3>
+                        <p style="margin:2px 0 0; font-size:0.82rem; color:#CBD5E1;">Personaliza el formato legal sobre hoja contractual y añade variables dinámicas en 1 clic.</p>
                     </div>
                 </div>
-                <button type="button" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#64748B;" onclick="closeTemplateModal()">&times;</button>
+                <button type="button" style="background:none; border:none; font-size:1.6rem; cursor:pointer; color:#CBD5E1;" onclick="closeTemplateModal()">&times;</button>
             </div>
 
             <form onsubmit="saveCustomTemplate(event)" style="display:flex; flex-direction:column; overflow-y:auto; padding-right:4px;">
@@ -1301,12 +2008,12 @@ if ($externalRef || $orderIdParam) {
                 
                 <div style="display:grid; grid-template-columns: 2fr 1fr; gap:1rem; margin-bottom:1rem;">
                     <div>
-                        <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">Título de la Plantilla</label>
-                        <input type="text" id="tplTitleInput" class="form-control" style="width:100%; padding:8px 12px; border:1px solid #CBD5E1; border-radius:6px; font-size:0.9rem;" placeholder="Ej. Contrato Faena Minera Antofagasta" required>
+                        <label style="display:block; font-size:0.85rem; font-weight:700; color:#E2E8F0; margin-bottom:5px;">Título de la Plantilla</label>
+                        <input type="text" id="tplTitleInput" class="form-control" style="width:100%; padding:9px 12px; font-size:0.92rem;" placeholder="Ej. Contrato Faena Minera Antofagasta" required>
                     </div>
                     <div>
-                        <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">Categoría</label>
-                        <select id="tplCategorySelect" class="form-control" style="width:100%; padding:8px 12px; border:1px solid #CBD5E1; border-radius:6px; font-size:0.9rem;">
+                        <label style="display:block; font-size:0.85rem; font-weight:700; color:#E2E8F0; margin-bottom:5px;">Categoría</label>
+                        <select id="tplCategorySelect" class="form-control" style="width:100%; padding:9px 12px; font-size:0.92rem;">
                             <option value="laboral">Laboral & RRHH (Contratos y Anexos)</option>
                             <option value="comercial">Comercial & Servicios</option>
                             <option value="arriendo">Inmobiliario & Arriendos</option>
@@ -1315,12 +2022,12 @@ if ($externalRef || $orderIdParam) {
                 </div>
 
                 <!-- Barra de Variables en 1 Clic -->
-                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:0.75rem 1rem; margin-bottom:0.75rem;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <span style="font-size:0.78rem; font-weight:800; color:#0F2A4A; text-transform:uppercase; letter-spacing:0.5px;">
-                            <i class="fas fa-magic" style="color:#D4AF37;"></i> Variables en 1 Clic (haz clic para insertar en el cursor):
+                <div style="background:rgba(4,10,24,0.85); border:1px solid rgba(186,230,253,0.22); border-radius:12px; padding:0.85rem 1rem; margin-bottom:0.85rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+                        <span style="font-size:0.78rem; font-weight:800; color:#BAE6FD; text-transform:uppercase; letter-spacing:0.06em;">
+                            <i class="fas fa-magic" style="color:#38BDF8;"></i> Variables en 1 Clic (haz clic para insertar en el cursor):
                         </span>
-                        <span style="font-size:0.72rem; color:#64748B;">Se auto-mapean en la planilla Excel</span>
+                        <span style="font-size:0.74rem; color:#94A3B8;">Se auto-mapean en la planilla Excel</span>
                     </div>
                     <div style="display:flex; flex-wrap:wrap; gap:6px;">
                         <button type="button" class="var-chip" onclick="insertTemplateVariable('NOMBRE')"><i class="fas fa-user"></i> {{NOMBRE}}</button>
@@ -1334,24 +2041,24 @@ if ($externalRef || $orderIdParam) {
                         <button type="button" class="var-chip" onclick="insertTemplateVariable('COMUNA')"><i class="fas fa-city"></i> {{COMUNA}}</button>
                         <button type="button" class="var-chip" onclick="insertTemplateVariable('EMPRESA_RAZON_SOCIAL')"><i class="fas fa-building"></i> {{EMPRESA_RAZON_SOCIAL}}</button>
                         <button type="button" class="var-chip" onclick="insertTemplateVariable('EMPRESA_RUT')"><i class="fas fa-fingerprint"></i> {{EMPRESA_RUT}}</button>
-                        <button type="button" class="var-chip" onclick="promptCustomVariable()" style="background:#FEF3C7; color:#B45309; border-color:#FDE68A;"><i class="fas fa-plus-circle"></i> Otra variable...</button>
+                        <button type="button" class="var-chip" onclick="promptCustomVariable()" style="background:rgba(16,185,129,0.18); color:#6EE7B7; border-color:rgba(52,211,153,0.45);"><i class="fas fa-plus-circle"></i> Otra variable...</button>
                     </div>
                 </div>
 
-                <!-- Contenedor Editor Quill Enriquecido -->
+                <!-- Contenedor Editor Quill Enriquecido (Hoja Blanca Legal) -->
                 <div style="margin-bottom:1rem;">
-                    <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">Cuerpo del Contrato y Cláusulas</label>
+                    <label style="display:block; font-size:0.85rem; font-weight:700; color:#E2E8F0; margin-bottom:6px;">Cuerpo del Contrato y Cláusulas</label>
                     <div id="quillTemplateEditor"></div>
-                    <textarea id="tplBodyInput" style="display:none;"></textarea>
+                    <textarea id="tplBodyInput" style="display:none; background:#FFFFFF; color:#0F172A;"></textarea>
                 </div>
 
-                <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #E2E8F0; padding-top:1rem; margin-top:auto;">
-                    <div style="font-size:0.8rem; color:#64748B;">
-                        <i class="fas fa-shield-alt" style="color:#10B981;"></i> Compatible con exportación PDF en Cloudflare R2 y firma con ClaveÚnica.
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; border-top:1px solid rgba(186,230,253,0.18); padding-top:1rem; margin-top:auto;">
+                    <div style="font-size:0.82rem; color:#CBD5E1;">
+                        <i class="fas fa-shield-alt" style="color:#34D399;"></i> Compatible con exportación PDF en Cloudflare R2 y firma con ClaveÚnica.
                     </div>
                     <div style="display:flex; gap:0.5rem;">
-                        <button type="button" class="btn-cta" style="background:#F1F5F9; color:#334155 !important;" onclick="closeTemplateModal()">Cancelar</button>
-                        <button type="submit" class="btn-cta btn-gold" id="btnSaveTemplateModal">
+                        <button type="button" class="btn-cta sn-btn-ghost" style="padding:8px 16px;" onclick="closeTemplateModal()">Cancelar</button>
+                        <button type="submit" class="btn-cta btn-gold" style="padding:8px 18px;" id="btnSaveTemplateModal">
                             <i class="fas fa-save"></i> Guardar Plantilla y Mapear Variables
                         </button>
                     </div>
@@ -1361,58 +2068,51 @@ if ($externalRef || $orderIdParam) {
     </div>
 
     <!-- Modal Detalle Expediente del Trabajador -->
-    <div id="workerDetailModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
-        <div style="background:#FFF; max-width:700px; width:90%; border-radius:12px; padding:2rem; box-shadow:var(--shadow-lg); max-height:85vh; overflow-y:auto;">
+    <div id="workerDetailModal" class="sn-modal-backdrop" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; z-index:9999; align-items:center; justify-content:center; padding:1rem;">
+        <div class="sn-modal-vault" style="max-width:720px; width:94%; padding:2rem; max-height:86vh; overflow-y:auto;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
                 <div>
-                    <h3 style="font-weight:800; color:var(--primary); margin:0;" id="workerModalName">Patricio Alarcón Soto</h3>
-                    <p style="color:#64748B; font-size:0.85rem; margin:2px 0 0;" id="workerModalRut">RUT: 14.234.567-6 | Cargo: Operador Técnico</p>
+                    <h3 style="font-family:var(--font-display); font-weight:800; color:#FFFFFF; margin:0; font-size:1.3rem;" id="workerModalName">Patricio Alarcón Soto</h3>
+                    <p style="color:#BAE6FD; font-size:0.86rem; margin:4px 0 0;" id="workerModalRut">RUT: 14.234.567-6 | Cargo: Operador Técnico</p>
                 </div>
-                <button type="button" style="background:none; border:none; font-size:1.5rem; cursor:pointer;" onclick="closeWorkerDetailModal()">&times;</button>
+                <button type="button" style="background:none; border:none; font-size:1.6rem; cursor:pointer; color:#CBD5E1;" onclick="closeWorkerDetailModal()">&times;</button>
             </div>
 
-            <div style="border-top:1px solid #E2E8F0; padding-top:1rem;">
-                <h4 style="font-size:0.95rem; font-weight:800; color:#334155; margin-bottom:0.75rem;">Documentos en Custodia del Trabajador</h4>
+            <div style="border-top:1px solid rgba(186,230,253,0.18); padding-top:1rem;">
+                <h4 style="font-family:var(--font-display); font-size:0.98rem; font-weight:800; color:#E2E8F0; margin-bottom:0.85rem;">Documentos en Custodia del Trabajador</h4>
                 <div id="workerDocsContainer">
-                    <p style="color:#94A3B8; font-size:0.85rem;">Cargando documentos del expediente...</p>
+                    <p style="color:#94A3B8; font-size:0.86rem;">Cargando documentos del expediente...</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <footer class="site-footer">
-        <div class="footer-bottom">
-            <div>SinNotario.cl — Suite Corporativa B2B de Recursos Humanos y Contratos Keystone Advisors.</div>
-            <div>WhatsApp White-Label vía Evolution API v2 | Conector Dirección del Trabajo Ley N° 21.327</div>
-        </div>
-    </footer>
-
     <!-- Modal de Checkout / Compra de Bolsas Prepagadas con Pasarelas de Pago -->
-    <div id="rechargeModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:9999; align-items:center; justify-content:center; backdrop-filter:blur(3px);">
-        <div style="background:#FFF; max-width:650px; width:92%; border-radius:16px; padding:2rem; box-shadow:0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04); max-height:90vh; overflow-y:auto;">
+    <div id="rechargeModal" class="sn-modal-backdrop" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; z-index:9999; align-items:center; justify-content:center; padding:1rem;">
+        <div class="sn-modal-vault" style="max-width:660px; width:94%; padding:2rem; max-height:90vh; overflow-y:auto;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
                 <div>
-                    <h3 style="font-weight:800; color:var(--primary); margin:0; font-size:1.3rem;">
-                        <i class="fas fa-shopping-cart" style="color:var(--gold);"></i> Comprar Bolsa Prepagada de Firmas
+                    <h3 style="font-family:var(--font-display); font-weight:800; color:#FFFFFF; margin:0; font-size:1.35rem;">
+                        <i class="fas fa-shopping-cart" style="color:#38BDF8;"></i> Comprar Bolsa Prepagada de Firmas
                     </h3>
-                    <p style="font-size:0.85rem; color:#64748B; margin:4px 0 0;">
+                    <p style="font-size:0.86rem; color:#CBD5E1; margin:4px 0 0;">
                         Selecciona el volumen de firmas y el medio de pago electrónico preferido.
                     </p>
                 </div>
-                <button type="button" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#64748B;" onclick="closeRechargeModal()">&times;</button>
+                <button type="button" style="background:none; border:none; font-size:1.6rem; cursor:pointer; color:#CBD5E1;" onclick="closeRechargeModal()">&times;</button>
             </div>
 
             <!-- Paso 1: Elegir Línea y Pack de Firmas -->
             <div style="margin-bottom:1.5rem;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                    <label style="font-size:0.85rem; font-weight:800; color:#1E293B; margin:0;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+                    <label style="font-size:0.88rem; font-weight:800; color:#FFFFFF; margin:0;">
                         1. Selecciona el Tipo y Pack de Firmas:
                     </label>
-                    <div style="display:inline-flex; background:#E2E8F0; padding:2px; border-radius:8px; gap:2px;">
-                        <button type="button" id="modalLineFesBtn" onclick="switchModalPackLine('FES')" style="padding:4px 10px; border-radius:6px; font-size:0.75rem; font-weight:800; border:none; cursor:pointer; background:#16A34A; color:#FFFFFF;">
+                    <div style="display:inline-flex; background:#040B1A; border:1px solid rgba(148,163,184,0.3); padding:3px; border-radius:999px; gap:3px;">
+                        <button type="button" id="modalLineFesBtn" onclick="switchModalPackLine('FES')" style="padding:5px 12px; border-radius:999px; font-size:0.76rem; font-weight:800; border:none; cursor:pointer; background:#059669; color:#FFFFFF;">
                             FES (Simple)
                         </button>
-                        <button type="button" id="modalLineFeaBtn" onclick="switchModalPackLine('FEA')" style="padding:4px 10px; border-radius:6px; font-size:0.75rem; font-weight:800; border:none; cursor:pointer; background:transparent; color:#475569;">
+                        <button type="button" id="modalLineFeaBtn" onclick="switchModalPackLine('FEA')" style="padding:5px 12px; border-radius:999px; font-size:0.76rem; font-weight:800; border:none; cursor:pointer; background:transparent; color:#CBD5E1;">
                             FEA (ClaveÚnica)
                         </button>
                     </div>
@@ -1420,134 +2120,126 @@ if ($externalRef || $orderIdParam) {
 
                 <!-- PACKS FES EN MODAL -->
                 <div id="modalPacksFES" style="display:grid; grid-template-columns:1fr; gap:0.75rem;">
-                    <!-- FES 10 -->
-                    <label style="display:flex; justify-content:space-between; align-items:center; padding:1rem; border:2px solid #BBF7D0; background:#F0FDF4; border-radius:10px; cursor:pointer; transition:all 0.2s;" id="labelPackFes10" onclick="selectCheckoutPack('PACK_FES_10')">
+                    <label style="display:flex; justify-content:space-between; align-items:center; padding:1rem; border:2px solid #34D399; background:rgba(16,185,129,0.16); border-radius:12px; cursor:pointer; transition:all 0.2s;" id="labelPackFes10" onclick="selectCheckoutPack('PACK_FES_10')">
                         <div style="display:flex; align-items:center; gap:12px;">
-                            <input type="radio" name="checkout_pack" value="PACK_FES_10" checked style="accent-color:#16A34A; transform:scale(1.2);">
+                            <input type="radio" name="checkout_pack" value="PACK_FES_10" checked style="accent-color:#34D399; transform:scale(1.2);">
                             <div>
-                                <span style="background:#DCFCE7; color:#15803D; font-size:0.68rem; font-weight:800; padding:2px 6px; border-radius:4px;"><?= htmlspecialchars($fes10['badge']) ?></span>
-                                <div style="font-weight:800; color:#0F2A4A; font-size:0.95rem; margin-top:2px;"><?= htmlspecialchars($fes10['nombre']) ?></div>
-                                <div style="font-size:0.78rem; color:#64748B;"><?= htmlspecialchars($fes10['ahorro_desc']) ?> ($<?= number_format($fes10['precio_unit'], 0, '', '.') ?> + IVA c/u)</div>
+                                <span style="background:rgba(16,185,129,0.22); color:#6EE7B7; font-size:0.68rem; font-weight:800; padding:2px 7px; border-radius:4px;"><?= htmlspecialchars($fes10['badge']) ?></span>
+                                <div style="font-weight:800; color:#FFFFFF; font-size:0.96rem; margin-top:3px;"><?= htmlspecialchars($fes10['nombre']) ?></div>
+                                <div style="font-size:0.78rem; color:#CBD5E1;"><?= htmlspecialchars($fes10['ahorro_desc']) ?> ($<?= number_format($fes10['precio_unit'], 0, '', '.') ?> + IVA c/u)</div>
                             </div>
                         </div>
                         <div style="text-align:right;">
-                            <div style="font-weight:800; color:#166534; font-size:1.1rem;">$<?= number_format($fes10['total'], 0, '', '.') ?> CLP</div>
-                            <div style="font-size:0.72rem; color:#64748B;">+ IVA ($<?= number_format(round($fes10['total'] * 1.19), 0, '', '.') ?> total)</div>
+                            <div style="font-family:var(--font-display); font-weight:800; color:#6EE7B7; font-size:1.1rem;">$<?= number_format($fes10['total'], 0, '', '.') ?> CLP</div>
+                            <div style="font-size:0.74rem; color:#94A3B8;">+ IVA ($<?= number_format(round($fes10['total'] * 1.19), 0, '', '.') ?> total)</div>
                         </div>
                     </label>
 
-                    <!-- FES 50 -->
-                    <label style="display:flex; justify-content:space-between; align-items:center; padding:1rem; border:2px solid #E2E8F0; border-radius:10px; cursor:pointer; transition:all 0.2s;" id="labelPackFes50" onclick="selectCheckoutPack('PACK_FES_50')">
+                    <label style="display:flex; justify-content:space-between; align-items:center; padding:1rem; border:2px solid rgba(148,163,184,0.25); background:rgba(6,14,32,0.85); border-radius:12px; cursor:pointer; transition:all 0.2s;" id="labelPackFes50" onclick="selectCheckoutPack('PACK_FES_50')">
                         <div style="display:flex; align-items:center; gap:12px;">
-                            <input type="radio" name="checkout_pack" value="PACK_FES_50" style="accent-color:#16A34A; transform:scale(1.2);">
+                            <input type="radio" name="checkout_pack" value="PACK_FES_50" style="accent-color:#34D399; transform:scale(1.2);">
                             <div>
-                                <span style="background:#DCFCE7; color:#15803D; font-size:0.68rem; font-weight:800; padding:2px 6px; border-radius:4px;"><?= htmlspecialchars($fes50['badge']) ?></span>
-                                <div style="font-weight:800; color:#0F2A4A; font-size:0.95rem; margin-top:2px;"><?= htmlspecialchars($fes50['nombre']) ?></div>
-                                <div style="font-size:0.78rem; color:#64748B;"><?= htmlspecialchars($fes50['ahorro_desc']) ?> ($<?= number_format($fes50['precio_unit'], 0, '', '.') ?> + IVA c/u)</div>
+                                <span style="background:rgba(16,185,129,0.22); color:#6EE7B7; font-size:0.68rem; font-weight:800; padding:2px 7px; border-radius:4px;"><?= htmlspecialchars($fes50['badge']) ?></span>
+                                <div style="font-weight:800; color:#FFFFFF; font-size:0.96rem; margin-top:3px;"><?= htmlspecialchars($fes50['nombre']) ?></div>
+                                <div style="font-size:0.78rem; color:#CBD5E1;"><?= htmlspecialchars($fes50['ahorro_desc']) ?> ($<?= number_format($fes50['precio_unit'], 0, '', '.') ?> + IVA c/u)</div>
                             </div>
                         </div>
                         <div style="text-align:right;">
-                            <div style="font-weight:800; color:#0F2A4A; font-size:1.1rem;">$<?= number_format($fes50['total'], 0, '', '.') ?> CLP</div>
-                            <div style="font-size:0.72rem; color:#64748B;">+ IVA ($<?= number_format(round($fes50['total'] * 1.19), 0, '', '.') ?> total)</div>
+                            <div style="font-family:var(--font-display); font-weight:800; color:#FFFFFF; font-size:1.1rem;">$<?= number_format($fes50['total'], 0, '', '.') ?> CLP</div>
+                            <div style="font-size:0.74rem; color:#94A3B8;">+ IVA ($<?= number_format(round($fes50['total'] * 1.19), 0, '', '.') ?> total)</div>
                         </div>
                     </label>
 
-                    <!-- FES 200 -->
-                    <label style="display:flex; justify-content:space-between; align-items:center; padding:1rem; border:2px solid #16A34A; background:#F0FDF4; border-radius:10px; cursor:pointer; transition:all 0.2s;" id="labelPackFes200" onclick="selectCheckoutPack('PACK_FES_200')">
+                    <label style="display:flex; justify-content:space-between; align-items:center; padding:1rem; border:2px solid #34D399; background:rgba(16,185,129,0.16); border-radius:12px; cursor:pointer; transition:all 0.2s;" id="labelPackFes200" onclick="selectCheckoutPack('PACK_FES_200')">
                         <div style="display:flex; align-items:center; gap:12px;">
-                            <input type="radio" name="checkout_pack" value="PACK_FES_200" style="accent-color:#16A34A; transform:scale(1.2);">
+                            <input type="radio" name="checkout_pack" value="PACK_FES_200" style="accent-color:#34D399; transform:scale(1.2);">
                             <div>
-                                <span style="background:#DCFCE7; color:#15803D; font-size:0.68rem; font-weight:800; padding:2px 6px; border-radius:4px;"><?= htmlspecialchars($fes200['badge']) ?></span>
-                                <div style="font-weight:800; color:#0F2A4A; font-size:0.95rem; margin-top:2px;"><?= htmlspecialchars($fes200['nombre']) ?></div>
-                                <div style="font-size:0.78rem; color:#64748B;"><?= htmlspecialchars($fes200['ahorro_desc']) ?> ($<?= number_format($fes200['precio_unit'], 0, '', '.') ?> + IVA c/u)</div>
+                                <span style="background:rgba(16,185,129,0.22); color:#6EE7B7; font-size:0.68rem; font-weight:800; padding:2px 7px; border-radius:4px;"><?= htmlspecialchars($fes200['badge']) ?></span>
+                                <div style="font-weight:800; color:#FFFFFF; font-size:0.96rem; margin-top:3px;"><?= htmlspecialchars($fes200['nombre']) ?></div>
+                                <div style="font-size:0.78rem; color:#CBD5E1;"><?= htmlspecialchars($fes200['ahorro_desc']) ?> ($<?= number_format($fes200['precio_unit'], 0, '', '.') ?> + IVA c/u)</div>
                             </div>
                         </div>
                         <div style="text-align:right;">
-                            <div style="font-weight:800; color:#0F2A4A; font-size:1.1rem;">$<?= number_format($fes200['total'], 0, '', '.') ?> CLP</div>
-                            <div style="font-size:0.72rem; color:#64748B;">+ IVA ($<?= number_format(round($fes200['total'] * 1.19), 0, '', '.') ?> total)</div>
+                            <div style="font-family:var(--font-display); font-weight:800; color:#FFFFFF; font-size:1.1rem;">$<?= number_format($fes200['total'], 0, '', '.') ?> CLP</div>
+                            <div style="font-size:0.74rem; color:#94A3B8;">+ IVA ($<?= number_format(round($fes200['total'] * 1.19), 0, '', '.') ?> total)</div>
                         </div>
                     </label>
 
-                    <!-- FES 500 -->
-                    <label style="display:flex; justify-content:space-between; align-items:center; padding:1rem; border:2px solid #E2E8F0; border-radius:10px; cursor:pointer; transition:all 0.2s;" id="labelPackFes500" onclick="selectCheckoutPack('PACK_FES_500')">
+                    <label style="display:flex; justify-content:space-between; align-items:center; padding:1rem; border:2px solid rgba(148,163,184,0.25); background:rgba(6,14,32,0.85); border-radius:12px; cursor:pointer; transition:all 0.2s;" id="labelPackFes500" onclick="selectCheckoutPack('PACK_FES_500')">
                         <div style="display:flex; align-items:center; gap:12px;">
-                            <input type="radio" name="checkout_pack" value="PACK_FES_500" style="accent-color:#16A34A; transform:scale(1.2);">
+                            <input type="radio" name="checkout_pack" value="PACK_FES_500" style="accent-color:#34D399; transform:scale(1.2);">
                             <div>
-                                <span style="background:#DCFCE7; color:#15803D; font-size:0.68rem; font-weight:800; padding:2px 6px; border-radius:4px;"><?= htmlspecialchars($fes500['badge']) ?></span>
-                                <div style="font-weight:800; color:#0F2A4A; font-size:0.95rem; margin-top:2px;"><?= htmlspecialchars($fes500['nombre']) ?></div>
-                                <div style="font-size:0.78rem; color:#64748B;"><?= htmlspecialchars($fes500['ahorro_desc']) ?> ($<?= number_format($fes500['precio_unit'], 0, '', '.') ?> + IVA c/u)</div>
+                                <span style="background:rgba(16,185,129,0.22); color:#6EE7B7; font-size:0.68rem; font-weight:800; padding:2px 7px; border-radius:4px;"><?= htmlspecialchars($fes500['badge']) ?></span>
+                                <div style="font-weight:800; color:#FFFFFF; font-size:0.96rem; margin-top:3px;"><?= htmlspecialchars($fes500['nombre']) ?></div>
+                                <div style="font-size:0.78rem; color:#CBD5E1;"><?= htmlspecialchars($fes500['ahorro_desc']) ?> ($<?= number_format($fes500['precio_unit'], 0, '', '.') ?> + IVA c/u)</div>
                             </div>
                         </div>
                         <div style="text-align:right;">
-                            <div style="font-weight:800; color:#0F2A4A; font-size:1.1rem;">$<?= number_format($fes500['total'], 0, '', '.') ?> CLP</div>
-                            <div style="font-size:0.72rem; color:#64748B;">+ IVA ($<?= number_format(round($fes500['total'] * 1.19), 0, '', '.') ?> total)</div>
+                            <div style="font-family:var(--font-display); font-weight:800; color:#FFFFFF; font-size:1.1rem;">$<?= number_format($fes500['total'], 0, '', '.') ?> CLP</div>
+                            <div style="font-size:0.74rem; color:#94A3B8;">+ IVA ($<?= number_format(round($fes500['total'] * 1.19), 0, '', '.') ?> total)</div>
                         </div>
                     </label>
                 </div>
 
                 <!-- PACKS FEA EN MODAL -->
                 <div id="modalPacksFEA" style="display:none; grid-template-columns:1fr; gap:0.75rem;">
-                    <!-- FEA 10 -->
-                    <label style="display:flex; justify-content:space-between; align-items:center; padding:1rem; border:2px solid #BFDBFE; background:#F8FAFC; border-radius:10px; cursor:pointer; transition:all 0.2s;" id="labelPackFea10" onclick="selectCheckoutPack('PACK_FEA_10')">
+                    <label style="display:flex; justify-content:space-between; align-items:center; padding:1rem; border:2px solid rgba(148,163,184,0.25); background:rgba(6,14,32,0.85); border-radius:12px; cursor:pointer; transition:all 0.2s;" id="labelPackFea10" onclick="selectCheckoutPack('PACK_FEA_10')">
                         <div style="display:flex; align-items:center; gap:12px;">
-                            <input type="radio" name="checkout_pack" value="PACK_FEA_10" style="accent-color:#2563EB; transform:scale(1.2);">
+                            <input type="radio" name="checkout_pack" value="PACK_FEA_10" style="accent-color:#38BDF8; transform:scale(1.2);">
                             <div>
-                                <span style="background:#DBEAFE; color:#1D4ED8; font-size:0.68rem; font-weight:800; padding:2px 6px; border-radius:4px;"><?= htmlspecialchars($fea10['badge']) ?></span>
-                                <div style="font-weight:800; color:#0F2A4A; font-size:0.95rem; margin-top:2px;"><?= htmlspecialchars($fea10['nombre']) ?></div>
-                                <div style="font-size:0.78rem; color:#64748B;"><?= htmlspecialchars($fea10['ahorro_desc']) ?> ($<?= number_format($fea10['precio_unit'], 0, '', '.') ?> + IVA c/u)</div>
+                                <span style="background:rgba(56,189,248,0.22); color:#BAE6FD; font-size:0.68rem; font-weight:800; padding:2px 7px; border-radius:4px;"><?= htmlspecialchars($fea10['badge']) ?></span>
+                                <div style="font-weight:800; color:#FFFFFF; font-size:0.96rem; margin-top:3px;"><?= htmlspecialchars($fea10['nombre']) ?></div>
+                                <div style="font-size:0.78rem; color:#CBD5E1;"><?= htmlspecialchars($fea10['ahorro_desc']) ?> ($<?= number_format($fea10['precio_unit'], 0, '', '.') ?> + IVA c/u)</div>
                             </div>
                         </div>
                         <div style="text-align:right;">
-                            <div style="font-weight:800; color:#1D4ED8; font-size:1.1rem;">$<?= number_format($fea10['total'], 0, '', '.') ?> CLP</div>
-                            <div style="font-size:0.72rem; color:#64748B;">+ IVA ($<?= number_format(round($fea10['total'] * 1.19), 0, '', '.') ?> total)</div>
+                            <div style="font-family:var(--font-display); font-weight:800; color:#7DD3FC; font-size:1.1rem;">$<?= number_format($fea10['total'], 0, '', '.') ?> CLP</div>
+                            <div style="font-size:0.74rem; color:#94A3B8;">+ IVA ($<?= number_format(round($fea10['total'] * 1.19), 0, '', '.') ?> total)</div>
                         </div>
                     </label>
 
-                    <!-- FEA 50 -->
-                    <label style="display:flex; justify-content:space-between; align-items:center; padding:1rem; border:2px solid #E2E8F0; border-radius:10px; cursor:pointer; transition:all 0.2s;" id="labelPackFea50" onclick="selectCheckoutPack('PACK_FEA_50')">
+                    <label style="display:flex; justify-content:space-between; align-items:center; padding:1rem; border:2px solid rgba(148,163,184,0.25); background:rgba(6,14,32,0.85); border-radius:12px; cursor:pointer; transition:all 0.2s;" id="labelPackFea50" onclick="selectCheckoutPack('PACK_FEA_50')">
                         <div style="display:flex; align-items:center; gap:12px;">
-                            <input type="radio" name="checkout_pack" value="PACK_FEA_50" style="accent-color:#2563EB; transform:scale(1.2);">
+                            <input type="radio" name="checkout_pack" value="PACK_FEA_50" style="accent-color:#38BDF8; transform:scale(1.2);">
                             <div>
-                                <span style="background:#DBEAFE; color:#1D4ED8; font-size:0.68rem; font-weight:800; padding:2px 6px; border-radius:4px;"><?= htmlspecialchars($fea50['badge']) ?></span>
-                                <div style="font-weight:800; color:#0F2A4A; font-size:0.95rem; margin-top:2px;"><?= htmlspecialchars($fea50['nombre']) ?></div>
-                                <div style="font-size:0.78rem; color:#64748B;"><?= htmlspecialchars($fea50['ahorro_desc']) ?> ($<?= number_format($fea50['precio_unit'], 0, '', '.') ?> + IVA c/u)</div>
+                                <span style="background:rgba(56,189,248,0.22); color:#BAE6FD; font-size:0.68rem; font-weight:800; padding:2px 7px; border-radius:4px;"><?= htmlspecialchars($fea50['badge']) ?></span>
+                                <div style="font-weight:800; color:#FFFFFF; font-size:0.96rem; margin-top:3px;"><?= htmlspecialchars($fea50['nombre']) ?></div>
+                                <div style="font-size:0.78rem; color:#CBD5E1;"><?= htmlspecialchars($fea50['ahorro_desc']) ?> ($<?= number_format($fea50['precio_unit'], 0, '', '.') ?> + IVA c/u)</div>
                             </div>
                         </div>
                         <div style="text-align:right;">
-                            <div style="font-weight:800; color:#0F2A4A; font-size:1.1rem;">$<?= number_format($fea50['total'], 0, '', '.') ?> CLP</div>
-                            <div style="font-size:0.72rem; color:#64748B;">+ IVA ($<?= number_format(round($fea50['total'] * 1.19), 0, '', '.') ?> total)</div>
+                            <div style="font-family:var(--font-display); font-weight:800; color:#FFFFFF; font-size:1.1rem;">$<?= number_format($fea50['total'], 0, '', '.') ?> CLP</div>
+                            <div style="font-size:0.74rem; color:#94A3B8;">+ IVA ($<?= number_format(round($fea50['total'] * 1.19), 0, '', '.') ?> total)</div>
                         </div>
                     </label>
 
-                    <!-- FEA 200 -->
-                    <label style="display:flex; justify-content:space-between; align-items:center; padding:1rem; border:2px solid #D4AF37; background:#FFFDF5; border-radius:10px; cursor:pointer; transition:all 0.2s;" id="labelPackFea200" onclick="selectCheckoutPack('PACK_FEA_200')">
+                    <label style="display:flex; justify-content:space-between; align-items:center; padding:1rem; border:2px solid #38BDF8; background:rgba(56,189,248,0.16); border-radius:12px; cursor:pointer; transition:all 0.2s;" id="labelPackFea200" onclick="selectCheckoutPack('PACK_FEA_200')">
                         <div style="display:flex; align-items:center; gap:12px;">
-                            <input type="radio" name="checkout_pack" value="PACK_FEA_200" style="accent-color:#D4AF37; transform:scale(1.2);">
+                            <input type="radio" name="checkout_pack" value="PACK_FEA_200" style="accent-color:#38BDF8; transform:scale(1.2);">
                             <div>
-                                <span style="background:#FEF3C7; color:#B45309; font-size:0.68rem; font-weight:800; padding:2px 6px; border-radius:4px;"><?= htmlspecialchars($fea200['badge']) ?></span>
-                                <div style="font-weight:800; color:#0F2A4A; font-size:0.95rem; margin-top:2px;"><?= htmlspecialchars($fea200['nombre']) ?></div>
-                                <div style="font-size:0.78rem; color:#64748B;"><?= htmlspecialchars($fea200['ahorro_desc']) ?> ($<?= number_format($fea200['precio_unit'], 0, '', '.') ?> + IVA c/u)</div>
+                                <span style="background:rgba(56,189,248,0.25); color:#BAE6FD; font-size:0.68rem; font-weight:800; padding:2px 7px; border-radius:4px;"><?= htmlspecialchars($fea200['badge']) ?></span>
+                                <div style="font-weight:800; color:#FFFFFF; font-size:0.96rem; margin-top:3px;"><?= htmlspecialchars($fea200['nombre']) ?></div>
+                                <div style="font-size:0.78rem; color:#CBD5E1;"><?= htmlspecialchars($fea200['ahorro_desc']) ?> ($<?= number_format($fea200['precio_unit'], 0, '', '.') ?> + IVA c/u)</div>
                             </div>
                         </div>
                         <div style="text-align:right;">
-                            <div style="font-weight:800; color:#0F2A4A; font-size:1.1rem;">$<?= number_format($fea200['total'], 0, '', '.') ?> CLP</div>
-                            <div style="font-size:0.72rem; color:#64748B;">+ IVA ($<?= number_format(round($fea200['total'] * 1.19), 0, '', '.') ?> total)</div>
+                            <div style="font-family:var(--font-display); font-weight:800; color:#FFFFFF; font-size:1.1rem;">$<?= number_format($fea200['total'], 0, '', '.') ?> CLP</div>
+                            <div style="font-size:0.74rem; color:#94A3B8;">+ IVA ($<?= number_format(round($fea200['total'] * 1.19), 0, '', '.') ?> total)</div>
                         </div>
                     </label>
 
-                    <!-- FEA 500 -->
-                    <label style="display:flex; justify-content:space-between; align-items:center; padding:1rem; border:2px solid #E2E8F0; border-radius:10px; cursor:pointer; transition:all 0.2s;" id="labelPackFea500" onclick="selectCheckoutPack('PACK_FEA_500')">
+                    <label style="display:flex; justify-content:space-between; align-items:center; padding:1rem; border:2px solid rgba(148,163,184,0.25); background:rgba(6,14,32,0.85); border-radius:12px; cursor:pointer; transition:all 0.2s;" id="labelPackFea500" onclick="selectCheckoutPack('PACK_FEA_500')">
                         <div style="display:flex; align-items:center; gap:12px;">
-                            <input type="radio" name="checkout_pack" value="PACK_FEA_500" style="accent-color:#2563EB; transform:scale(1.2);">
+                            <input type="radio" name="checkout_pack" value="PACK_FEA_500" style="accent-color:#38BDF8; transform:scale(1.2);">
                             <div>
-                                <span style="background:#DCFCE7; color:#15803D; font-size:0.68rem; font-weight:800; padding:2px 6px; border-radius:4px;"><?= htmlspecialchars($fea500['badge']) ?></span>
-                                <div style="font-weight:800; color:#0F2A4A; font-size:0.95rem; margin-top:2px;"><?= htmlspecialchars($fea500['nombre']) ?></div>
-                                <div style="font-size:0.78rem; color:#64748B;"><?= htmlspecialchars($fea500['ahorro_desc']) ?> ($<?= number_format($fea500['precio_unit'], 0, '', '.') ?> + IVA c/u)</div>
+                                <span style="background:rgba(56,189,248,0.22); color:#BAE6FD; font-size:0.68rem; font-weight:800; padding:2px 7px; border-radius:4px;"><?= htmlspecialchars($fea500['badge']) ?></span>
+                                <div style="font-weight:800; color:#FFFFFF; font-size:0.96rem; margin-top:3px;"><?= htmlspecialchars($fea500['nombre']) ?></div>
+                                <div style="font-size:0.78rem; color:#CBD5E1;"><?= htmlspecialchars($fea500['ahorro_desc']) ?> ($<?= number_format($fea500['precio_unit'], 0, '', '.') ?> + IVA c/u)</div>
                             </div>
                         </div>
                         <div style="text-align:right;">
-                            <div style="font-weight:800; color:#0F2A4A; font-size:1.1rem;">$<?= number_format($fea500['total'], 0, '', '.') ?> CLP</div>
-                            <div style="font-size:0.72rem; color:#64748B;">+ IVA ($<?= number_format(round($fea500['total'] * 1.19), 0, '', '.') ?> total)</div>
+                            <div style="font-family:var(--font-display); font-weight:800; color:#FFFFFF; font-size:1.1rem;">$<?= number_format($fea500['total'], 0, '', '.') ?> CLP</div>
+                            <div style="font-size:0.74rem; color:#94A3B8;">+ IVA ($<?= number_format(round($fea500['total'] * 1.19), 0, '', '.') ?> total)</div>
                         </div>
                     </label>
                 </div>
@@ -1555,40 +2247,40 @@ if ($externalRef || $orderIdParam) {
 
             <!-- Paso 2: Elegir Medio de Pago -->
             <?php if (!$mpB2bActive && !$khipuB2bActive): ?>
-                <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:10px; padding:1.25rem; margin-bottom:1.5rem; text-align:center;">
-                    <div style="color:#B45309; font-weight:700; margin-bottom:4px;">
+                <div style="background:rgba(245,158,11,0.14); border:1px solid rgba(251,191,36,0.45); border-radius:12px; padding:1.25rem; margin-bottom:1.5rem; text-align:center;">
+                    <div style="color:#FDE68A; font-weight:800; margin-bottom:4px;">
                         <i class="fas fa-exclamation-triangle"></i> Pasarelas de Pago en Mantención
                     </div>
-                    <p style="color:#92400E; font-size:0.85rem; margin:0;">
-                        Los pagos electrónicos están temporalmente deshabilitados por mantención programada. Por favor contáctanos a soporte@sinnotario.cl.
+                    <p style="color:#FEF3C7; font-size:0.85rem; margin:0;">
+                        Los pagos electrónicos están temporalmente deshabilitados por mantención programada. Contáctanos a soporte@sinnotario.cl.
                     </p>
                 </div>
             <?php else: ?>
             <div style="margin-bottom:1.5rem;">
-                <label style="display:block; font-size:0.85rem; font-weight:800; color:#1E293B; margin-bottom:8px;">
+                <label style="display:block; font-size:0.88rem; font-weight:800; color:#FFFFFF; margin-bottom:8px;">
                     2. Selecciona la Pasarela de Pago:
                 </label>
                 <div style="display:grid; grid-template-columns:<?php echo ($mpB2bActive && $khipuB2bActive) ? '1fr 1fr' : '1fr'; ?>; gap:0.75rem;">
                     <?php if ($mpB2bActive): ?>
-                    <label style="border:2px solid <?php echo ($defaultB2bGateway === 'MERCADO_PAGO') ? '#009EE3' : '#CBD5E1'; ?>; background:<?php echo ($defaultB2bGateway === 'MERCADO_PAGO') ? '#F0F9FF' : '#FFFFFF'; ?>; border-radius:10px; padding:1rem; cursor:pointer; display:flex; align-items:center; gap:10px;" id="labelGatewayMP" onclick="selectCheckoutGateway('MERCADO_PAGO')">
-                        <input type="radio" name="checkout_gateway" value="MERCADO_PAGO" <?php echo ($defaultB2bGateway === 'MERCADO_PAGO') ? 'checked' : ''; ?> style="accent-color:#009EE3;">
+                    <label style="border:2px solid <?php echo ($defaultB2bGateway === 'MERCADO_PAGO') ? '#38BDF8' : 'rgba(148,163,184,0.25)'; ?>; background:<?php echo ($defaultB2bGateway === 'MERCADO_PAGO') ? 'rgba(56,189,248,0.16)' : 'rgba(6,14,32,0.85)'; ?>; border-radius:12px; padding:1rem; cursor:pointer; display:flex; align-items:center; gap:10px;" id="labelGatewayMP" onclick="selectCheckoutGateway('MERCADO_PAGO')">
+                        <input type="radio" name="checkout_gateway" value="MERCADO_PAGO" <?php echo ($defaultB2bGateway === 'MERCADO_PAGO') ? 'checked' : ''; ?> style="accent-color:#38BDF8;">
                         <div>
-                            <div style="font-weight:800; color:#0369A1; font-size:0.92rem;">
+                            <div style="font-weight:800; color:#7DD3FC; font-size:0.94rem;">
                                 <i class="fas fa-credit-card"></i> Mercado Pago
                             </div>
-                            <div style="font-size:0.75rem; color:#64748B;">Tarjetas de Crédito, Débito / Webpay</div>
+                            <div style="font-size:0.76rem; color:#CBD5E1;">Tarjetas de Crédito, Débito / Webpay</div>
                         </div>
                     </label>
                     <?php endif; ?>
 
                     <?php if ($khipuB2bActive): ?>
-                    <label style="border:2px solid <?php echo ($defaultB2bGateway === 'KHIPU') ? '#6366F1' : '#CBD5E1'; ?>; background:<?php echo ($defaultB2bGateway === 'KHIPU') ? '#EEF2FF' : '#FFFFFF'; ?>; border-radius:10px; padding:1rem; cursor:pointer; display:flex; align-items:center; gap:10px;" id="labelGatewayKhipu" onclick="selectCheckoutGateway('KHIPU')">
-                        <input type="radio" name="checkout_gateway" value="KHIPU" <?php echo ($defaultB2bGateway === 'KHIPU') ? 'checked' : ''; ?> style="accent-color:#6366F1;">
+                    <label style="border:2px solid <?php echo ($defaultB2bGateway === 'KHIPU') ? '#818CF8' : 'rgba(148,163,184,0.25)'; ?>; background:<?php echo ($defaultB2bGateway === 'KHIPU') ? 'rgba(129,140,248,0.16)' : 'rgba(6,14,32,0.85)'; ?>; border-radius:12px; padding:1rem; cursor:pointer; display:flex; align-items:center; gap:10px;" id="labelGatewayKhipu" onclick="selectCheckoutGateway('KHIPU')">
+                        <input type="radio" name="checkout_gateway" value="KHIPU" <?php echo ($defaultB2bGateway === 'KHIPU') ? 'checked' : ''; ?> style="accent-color:#818CF8;">
                         <div>
-                            <div style="font-weight:800; color:#4338CA; font-size:0.92rem;">
+                            <div style="font-weight:800; color:#A5B4FC; font-size:0.94rem;">
                                 <i class="fas fa-university"></i> Khipu
                             </div>
-                            <div style="font-size:0.75rem; color:#64748B;">Transferencia Bancaria Directa</div>
+                            <div style="font-size:0.76rem; color:#CBD5E1;">Transferencia Bancaria Directa</div>
                         </div>
                     </label>
                     <?php endif; ?>
@@ -1596,14 +2288,14 @@ if ($externalRef || $orderIdParam) {
             </div>
             <?php endif; ?>
 
-            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:0.85rem; display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; font-size:0.85rem;">
-                <span style="color:#64748B;"><i class="fas fa-file-invoice-dollar" style="color:#059669;"></i> Emisión automática de Factura Electrónica afecta a IVA (DTE 33).</span>
-                <span style="font-weight:800; color:#0F2A4A;" id="checkoutTotalDisplay">$207.655 CLP (IVA incl.)</span>
+            <div style="background:rgba(4,10,24,0.85); border:1px solid rgba(186,230,253,0.22); border-radius:12px; padding:0.95rem 1.1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.5rem; font-size:0.86rem;">
+                <span style="color:#CBD5E1;"><i class="fas fa-file-invoice-dollar" style="color:#34D399;"></i> Comprobante electrónico inmediato (Op. Mercado Pago) + Factura Electrónica afecta a IVA (DTE 33 SII).</span>
+                <span style="font-family:var(--font-display); font-weight:800; color:#FFFFFF; font-size:1rem;" id="checkoutTotalDisplay">$207.655 CLP (IVA incl.)</span>
             </div>
 
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <button type="button" class="btn-cta" style="background:#F1F5F9; color:#334155 !important;" onclick="closeRechargeModal()">Cancelar</button>
-                <button type="button" id="btnConfirmCheckout" class="btn-cta btn-gold" style="padding:10px 22px; font-size:1rem;" onclick="executePackCheckout()">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
+                <button type="button" class="btn-cta sn-btn-ghost" style="padding:10px 18px;" onclick="closeRechargeModal()">Cancelar</button>
+                <button type="button" id="btnConfirmCheckout" class="btn-cta btn-gold" style="padding:10px 24px; font-size:0.98rem;" onclick="executePackCheckout()">
                     <i class="fas fa-lock"></i> Continuar al Pago Seguro
                 </button>
             </div>
@@ -1611,75 +2303,82 @@ if ($externalRef || $orderIdParam) {
     </div>
 
     <!-- MODAL DE SIMULACIÓN Y PRUEBA PILOTO B2B (SOL-0121) -->
-    <div id="simulationModal" style="display:none; position:fixed; inset:0; background:rgba(10,28,51,0.7); z-index:9999; align-items:center; justify-content:center; padding:1.5rem; backdrop-filter:blur(4px);">
-        <div style="background:#FFFFFF; border-radius:16px; max-width:580px; width:100%; padding:2rem; box-shadow:0 25px 50px -12px rgba(0,0,0,0.25); border:1px solid #E2E8F0; max-height:92vh; overflow-y:auto;">
+    <div id="simulationModal" class="sn-modal-backdrop" style="display:none; position:fixed; inset:0; z-index:9999; align-items:center; justify-content:center; padding:1.5rem;">
+        <div class="sn-modal-vault" style="max-width:590px; width:100%; padding:2rem; max-height:92vh; overflow-y:auto;">
             <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1.25rem;">
                 <div>
-                    <span style="background:#FEF3C7; color:#B45309; font-weight:800; font-size:0.75rem; padding:3px 10px; border-radius:20px; text-transform:uppercase; letter-spacing:0.5px;">
+                    <span class="sn-pill-emerald">
                         <i class="fas fa-flask"></i> Entorno de Ensayo Corporativo
                     </span>
-                    <h3 style="font-size:1.35rem; font-weight:800; color:var(--primary); margin:6px 0 0;">
+                    <h3 style="font-family:var(--font-display); font-size:1.4rem; font-weight:800; color:#FFFFFF; margin:8px 0 0;">
                         Simulación de Emisión Piloto
                     </h3>
                 </div>
-                <button type="button" onclick="closeSimulationModal()" style="background:none; border:none; font-size:1.4rem; color:#94A3B8; cursor:pointer;">&times;</button>
+                <button type="button" onclick="closeSimulationModal()" style="background:none; border:none; font-size:1.6rem; color:#CBD5E1; cursor:pointer;">&times;</button>
             </div>
 
-            <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:10px; padding:1rem; margin-bottom:1.5rem;">
-                <p style="font-size:0.85rem; color:#1E40AF; margin:0; line-height:1.5;">
+            <div style="background:rgba(56,189,248,0.12); border:1px solid rgba(125,211,252,0.35); border-radius:12px; padding:1rem 1.15rem; margin-bottom:1.5rem;">
+                <p style="font-size:0.86rem; color:#E0F2FE; margin:0; line-height:1.55;">
                     <strong>¿Cómo funciona el Piloto?</strong><br>
-                    Generamos 1 documento contractual de muestra para que puedas <strong>recibirlo en tu correo institucional y probar el enlace de firma en vivo</strong> antes de emitirlo formalmente a toda la nómina de trabajadores.<br>
-                    <span style="color:#059669; font-weight:700;"><i class="fas fa-check-circle"></i> No consume firmas de tu bolsa ni afecta tus estadísticas laborales.</span>
+                    Generamos 1 documento contractual de muestra para que puedas <strong>recibirlo en tu correo institucional y probar el enlace de firma en vivo</strong> antes de emitirlo formalmente a toda la nómina.<br>
+                    <span style="color:#6EE7B7; font-weight:700;"><i class="fas fa-check-circle"></i> No consume firmas de tu bolsa ni afecta tus estadísticas laborales.</span>
                 </p>
             </div>
 
             <div style="margin-bottom:1.25rem;">
-                <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">
+                <label style="display:block; font-size:0.85rem; font-weight:700; color:#E2E8F0; margin-bottom:5px;">
                     Correo donde recibirás el documento piloto:
                 </label>
-                <input type="email" id="simEmail" class="form-control" style="width:100%; padding:10px 12px; font-size:0.95rem; border:1px solid #CBD5E1; border-radius:8px;" placeholder="ejemplo: rrhh@tuempresa.cl">
-                <span style="font-size:0.75rem; color:#64748B;">Te enviaremos el contrato con marca de agua y el botón de prueba de firma digital.</span>
+                <input type="email" id="simEmail" class="form-control" style="width:100%; padding:10px 12px; font-size:0.95rem;" placeholder="ejemplo: rrhh@tuempresa.cl">
+                <span style="font-size:0.76rem; color:#94A3B8; display:block; margin-top:4px;">Te enviaremos el contrato con marca de agua y el botón de prueba de firma digital.</span>
             </div>
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.25rem;">
                 <div>
-                    <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">
+                    <label style="display:block; font-size:0.85rem; font-weight:700; color:#E2E8F0; margin-bottom:5px;">
                         Nombre del Colaborador (Piloto):
                     </label>
-                    <input type="text" id="simWorkerName" class="form-control" style="width:100%; padding:8px 12px; font-size:0.9rem;" value="Patricio Alarcón Soto">
+                    <input type="text" id="simWorkerName" class="form-control" style="width:100%; padding:9px 12px; font-size:0.9rem;" value="Patricio Alarcón Soto">
                 </div>
                 <div>
-                    <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">
+                    <label style="display:block; font-size:0.85rem; font-weight:700; color:#E2E8F0; margin-bottom:5px;">
                         RUT Colaborador (Piloto):
                     </label>
-                    <input type="text" id="simWorkerRut" class="form-control" style="width:100%; padding:8px 12px; font-size:0.9rem;" value="14.234.567-6">
+                    <input type="text" id="simWorkerRut" class="form-control" style="width:100%; padding:9px 12px; font-size:0.9rem;" value="14.234.567-6">
                 </div>
             </div>
 
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1.5rem;">
                 <div>
-                    <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">
+                    <label style="display:block; font-size:0.85rem; font-weight:700; color:#E2E8F0; margin-bottom:5px;">
                         Cargo de Prueba:
                     </label>
-                    <input type="text" id="simWorkerCargo" class="form-control" style="width:100%; padding:8px 12px; font-size:0.9rem;" value="Operador Técnico">
+                    <input type="text" id="simWorkerCargo" class="form-control" style="width:100%; padding:9px 12px; font-size:0.9rem;" value="Operador Técnico">
                 </div>
                 <div>
-                    <label style="display:block; font-size:0.85rem; font-weight:700; color:#334155; margin-bottom:4px;">
+                    <label style="display:block; font-size:0.85rem; font-weight:700; color:#E2E8F0; margin-bottom:5px;">
                         Sueldo Base de Prueba:
                     </label>
-                    <input type="text" id="simWorkerSueldo" class="form-control" style="width:100%; padding:8px 12px; font-size:0.9rem;" value="750.000">
+                    <input type="text" id="simWorkerSueldo" class="form-control" style="width:100%; padding:9px 12px; font-size:0.9rem;" value="750.000">
                 </div>
             </div>
 
-            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid #E2E8F0; padding-top:1.25rem;">
-                <button type="button" class="btn-cta" style="background:#F1F5F9; color:#334155 !important;" onclick="closeSimulationModal()">Cancelar</button>
-                <button type="button" id="btnExecuteSimulation" class="btn-cta btn-gold" style="padding:10px 22px; font-size:0.95rem;" onclick="executeSimulationBatch()">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; border-top:1px solid rgba(186,230,253,0.18); padding-top:1.25rem;">
+                <button type="button" class="btn-cta sn-btn-ghost" style="padding:10px 18px;" onclick="closeSimulationModal()">Cancelar</button>
+                <button type="button" id="btnExecuteSimulation" class="btn-cta btn-gold" style="padding:10px 22px; font-size:0.94rem;" onclick="executeSimulationBatch()">
                     <i class="fas fa-paper-plane"></i> Generar y Enviar Piloto a Mi Correo
                 </button>
             </div>
         </div>
     </div>
     <?php endif; ?>
+
+    <footer class="sn-vault-footer">
+        <div class="sn-vault-footer-inner">
+            <div><strong style="color:#FFFFFF;">SinNotario</strong> — Bóveda Legal Digital &amp; Suite Corporativa B2B · Keystone Advisors.</div>
+            <div>WhatsApp Oficial vía Evolution API v2 · Conector Dirección del Trabajo Ley N° 21.327</div>
+        </div>
+    </footer>
 
     <script src="assets/js/app.js"></script>
     <script>
@@ -1743,7 +2442,7 @@ if ($externalRef || $orderIdParam) {
                 document.getElementById('lblSaldoModalidad').textContent = 'CRÉDITO POSTPAGO MENSUAL';
                 const gasto = Number(currentCompany.gasto_acumulado_periodo || 0).toLocaleString('es-CL');
                 const umbral = currentCompany.umbral_max_postpago || 200;
-                document.getElementById('valSaldoModalidad').innerHTML = `<span style="color:#1D4ED8;">$${gasto} CLP</span> <span style="font-size:0.8rem; font-weight:400; color:#64748B;">a facturar</span>`;
+                document.getElementById('valSaldoModalidad').innerHTML = `<span style="color:#7DD3FC; font-weight:800;">$${gasto} CLP</span> <span style="font-size:0.8rem; font-weight:400; color:#CBD5E1;">a facturar</span>`;
                 document.getElementById('subSaldoModalidad').innerHTML = `Consumo: <strong>${currentCompany.firmas_utilizadas || 0}</strong> / Umbral máx: <strong>${umbral}</strong>`;
             }
             
@@ -1776,15 +2475,15 @@ if ($externalRef || $orderIdParam) {
             const btnFes = document.getElementById('btnBatchCertFes');
             const btnFea = document.getElementById('btnBatchCertFea');
             if (selectedBatchCertType === 'FES') {
-                btnFes.style.background = '#16A34A';
+                btnFes.style.background = '#059669';
                 btnFes.style.color = '#FFF';
                 btnFea.style.background = 'transparent';
-                btnFea.style.color = '#475569';
+                btnFea.style.color = '#CBD5E1';
             } else {
-                btnFea.style.background = '#2563EB';
+                btnFea.style.background = '#0284C7';
                 btnFea.style.color = '#FFF';
                 btnFes.style.background = 'transparent';
-                btnFes.style.color = '#475569';
+                btnFes.style.color = '#CBD5E1';
             }
             updateCertHints();
         }
@@ -1794,15 +2493,15 @@ if ($externalRef || $orderIdParam) {
             const btnFes = document.getElementById('btnBroadcastCertFes');
             const btnFea = document.getElementById('btnBroadcastCertFea');
             if (selectedBroadcastCertType === 'FES') {
-                btnFes.style.background = '#16A34A';
+                btnFes.style.background = '#059669';
                 btnFes.style.color = '#FFF';
                 btnFea.style.background = 'transparent';
-                btnFea.style.color = '#475569';
+                btnFea.style.color = '#CBD5E1';
             } else {
-                btnFea.style.background = '#2563EB';
+                btnFea.style.background = '#0284C7';
                 btnFea.style.color = '#FFF';
                 btnFes.style.background = 'transparent';
-                btnFes.style.color = '#475569';
+                btnFes.style.color = '#CBD5E1';
             }
             updateCertHints();
         }
@@ -1816,10 +2515,10 @@ if ($externalRef || $orderIdParam) {
             if (hintBatch) {
                 if (selectedBatchCertType === 'FES') {
                     hintBatch.innerHTML = `🟢 Bolsa FES: <strong>${saldoFes}</strong> disponibles`;
-                    hintBatch.style.color = saldoFes > 0 ? '#15803D' : '#DC2626';
+                    hintBatch.style.color = saldoFes > 0 ? '#6EE7B7' : '#FDA4AF';
                 } else {
                     hintBatch.innerHTML = `🔵 Bolsa FEA (ClaveÚnica): <strong>${saldoFea}</strong> disponibles`;
-                    hintBatch.style.color = saldoFea > 0 ? '#1D4ED8' : '#DC2626';
+                    hintBatch.style.color = saldoFea > 0 ? '#7DD3FC' : '#FDA4AF';
                 }
             }
 
@@ -1828,10 +2527,10 @@ if ($externalRef || $orderIdParam) {
             if (hintBroad) {
                 if (selectedBroadcastCertType === 'FES') {
                     hintBroad.innerHTML = `🟢 Bolsa FES: <strong>${saldoFes}</strong> disponibles`;
-                    hintBroad.style.color = saldoFes > 0 ? '#15803D' : '#DC2626';
+                    hintBroad.style.color = saldoFes > 0 ? '#6EE7B7' : '#FDA4AF';
                 } else {
                     hintBroad.innerHTML = `🔵 Bolsa FEA (ClaveÚnica): <strong>${saldoFea}</strong> disponibles`;
-                    hintBroad.style.color = saldoFea > 0 ? '#1D4ED8' : '#DC2626';
+                    hintBroad.style.color = saldoFea > 0 ? '#7DD3FC' : '#FDA4AF';
                 }
             }
         }
@@ -1846,17 +2545,17 @@ if ($externalRef || $orderIdParam) {
             if (line === 'FES') {
                 gridFes.style.display = 'grid';
                 gridFea.style.display = 'none';
-                btnFes.style.background = '#16A34A';
+                btnFes.style.background = '#059669';
                 btnFes.style.color = '#FFFFFF';
                 btnFea.style.background = 'transparent';
-                btnFea.style.color = '#475569';
+                btnFea.style.color = '#CBD5E1';
             } else {
                 gridFes.style.display = 'none';
                 gridFea.style.display = 'grid';
-                btnFea.style.background = '#2563EB';
+                btnFea.style.background = '#0284C7';
                 btnFea.style.color = '#FFFFFF';
                 btnFes.style.background = 'transparent';
-                btnFes.style.color = '#475569';
+                btnFes.style.color = '#CBD5E1';
             }
         }
 
@@ -1872,21 +2571,21 @@ if ($externalRef || $orderIdParam) {
             if (line === 'FES') {
                 boxFes.style.display = 'grid';
                 boxFea.style.display = 'none';
-                btnFes.style.background = '#16A34A';
+                btnFes.style.background = '#059669';
                 btnFes.style.color = '#FFFFFF';
-                btnFes.style.border = 'none';
-                btnFea.style.background = '#F1F5F9';
-                btnFea.style.color = '#475569';
-                btnFea.style.border = '1px solid #CBD5E1';
+                btnFes.style.border = '1px solid rgba(52,211,153,0.6)';
+                btnFea.style.background = 'rgba(255,255,255,0.06)';
+                btnFea.style.color = '#CBD5E1';
+                btnFea.style.border = '1px solid rgba(255,255,255,0.18)';
             } else {
                 boxFes.style.display = 'none';
                 boxFea.style.display = 'grid';
-                btnFea.style.background = '#2563EB';
+                btnFea.style.background = '#0284C7';
                 btnFea.style.color = '#FFFFFF';
-                btnFea.style.border = 'none';
-                btnFes.style.background = '#F1F5F9';
-                btnFes.style.color = '#475569';
-                btnFes.style.border = '1px solid #CBD5E1';
+                btnFea.style.border = '1px solid rgba(56,189,248,0.6)';
+                btnFes.style.background = 'rgba(255,255,255,0.06)';
+                btnFes.style.color = '#CBD5E1';
+                btnFes.style.border = '1px solid rgba(255,255,255,0.18)';
             }
         }
 
@@ -1900,18 +2599,18 @@ if ($externalRef || $orderIdParam) {
             if (line === 'FES') {
                 boxFes.style.display = 'grid';
                 boxFea.style.display = 'none';
-                btnFes.style.background = '#16A34A';
+                btnFes.style.background = '#059669';
                 btnFes.style.color = '#FFFFFF';
                 btnFea.style.background = 'transparent';
-                btnFea.style.color = '#475569';
+                btnFea.style.color = '#CBD5E1';
                 selectCheckoutPack('PACK_FES_200');
             } else {
                 boxFes.style.display = 'none';
                 boxFea.style.display = 'grid';
-                btnFea.style.background = '#2563EB';
+                btnFea.style.background = '#0284C7';
                 btnFea.style.color = '#FFFFFF';
                 btnFes.style.background = 'transparent';
-                btnFes.style.color = '#475569';
+                btnFes.style.color = '#CBD5E1';
                 selectCheckoutPack('PACK_FEA_200');
             }
         }
@@ -1970,12 +2669,12 @@ if ($externalRef || $orderIdParam) {
                 const radio = label ? label.querySelector('input[type="radio"]') : null;
                 if (label) {
                     if (k === packKey) {
-                        label.style.borderColor = k.indexOf('FEA') !== -1 ? '#2563EB' : '#16A34A';
-                        label.style.background = k.indexOf('FEA') !== -1 ? '#EFF6FF' : '#F0FDF4';
+                        label.style.borderColor = k.indexOf('FEA') !== -1 ? '#38BDF8' : '#34D399';
+                        label.style.background = k.indexOf('FEA') !== -1 ? 'rgba(56, 189, 248, 0.16)' : 'rgba(16, 185, 129, 0.16)';
                         if (radio) radio.checked = true;
                     } else {
-                        label.style.borderColor = '#E2E8F0';
-                        label.style.background = '#FFFFFF';
+                        label.style.borderColor = 'rgba(148, 163, 184, 0.25)';
+                        label.style.background = 'rgba(6, 14, 32, 0.85)';
                         if (radio) radio.checked = false;
                     }
                 }
@@ -1994,20 +2693,20 @@ if ($externalRef || $orderIdParam) {
             const radioKhipu = labelKhipu ? labelKhipu.querySelector('input[type="radio"]') : null;
 
             if (gw === 'MERCADO_PAGO' && labelMP) {
-                labelMP.style.borderColor = '#009EE3';
-                labelMP.style.background = '#F0F9FF';
+                labelMP.style.borderColor = '#38BDF8';
+                labelMP.style.background = 'rgba(56, 189, 248, 0.16)';
                 if (labelKhipu) {
-                    labelKhipu.style.borderColor = '#CBD5E1';
-                    labelKhipu.style.background = '#FFFFFF';
+                    labelKhipu.style.borderColor = 'rgba(148, 163, 184, 0.25)';
+                    labelKhipu.style.background = 'rgba(6, 14, 32, 0.85)';
                 }
                 if (radioMP) radioMP.checked = true;
                 if (radioKhipu) radioKhipu.checked = false;
             } else if (labelKhipu) {
-                labelKhipu.style.borderColor = '#6366F1';
-                labelKhipu.style.background = '#EEF2FF';
+                labelKhipu.style.borderColor = '#818CF8';
+                labelKhipu.style.background = 'rgba(129, 140, 248, 0.16)';
                 if (labelMP) {
-                    labelMP.style.borderColor = '#CBD5E1';
-                    labelMP.style.background = '#FFFFFF';
+                    labelMP.style.borderColor = 'rgba(148, 163, 184, 0.25)';
+                    labelMP.style.background = 'rgba(6, 14, 32, 0.85)';
                 }
                 if (radioKhipu) radioKhipu.checked = true;
                 if (radioMP) radioMP.checked = false;
@@ -2414,20 +3113,20 @@ if ($externalRef || $orderIdParam) {
 
             const tbody = document.getElementById('parsedTableBody');
             tbody.innerHTML = batch.items.map(r => `
-                <tr style="border-bottom: 1px solid #E2E8F0; background: ${r.is_valid ? '#FFFFFF' : '#FEF2F2'};">
-                    <td style="padding:0.75rem;">#${r.fila_num}</td>
-                    <td style="padding:0.75rem; font-weight:600;">${r.colaborador_nombre}</td>
-                    <td style="padding:0.75rem; font-family:monospace;">${r.colaborador_rut}</td>
-                    <td style="padding:0.75rem; color:#64748B;">${r.colaborador_email || '-'}</td>
-                    <td style="padding:0.75rem; color:#64748B;">${r.colaborador_telefono || '-'}</td>
-                    <td style="padding:0.75rem;">${r.cargo || '-'}</td>
-                    <td style="padding:0.75rem;">$${r.sueldo || '-'}</td>
+                <tr style="border-bottom: 1px solid rgba(148,163,184,0.16); background: ${r.is_valid ? 'rgba(8,18,40,0.65)' : 'rgba(244,63,94,0.14)'};">
+                    <td style="padding:0.75rem; color:#94A3B8;">#${r.fila_num}</td>
+                    <td style="padding:0.75rem; font-weight:700; color:#FFFFFF;">${r.colaborador_nombre}</td>
+                    <td style="padding:0.75rem; font-family:monospace; color:#BAE6FD;">${r.colaborador_rut}</td>
+                    <td style="padding:0.75rem; color:#CBD5E1;">${r.colaborador_email || '-'}</td>
+                    <td style="padding:0.75rem; color:#CBD5E1;">${r.colaborador_telefono || '-'}</td>
+                    <td style="padding:0.75rem; color:#E2E8F0;">${r.cargo || '-'}</td>
+                    <td style="padding:0.75rem; color:#FFFFFF; font-weight:600;">$${r.sueldo || '-'}</td>
                     <td style="padding:0.75rem; text-align:center;">
                         ${r.is_valid ? 
-                            `<span style="background:#DCFCE7; color:#15803D; font-weight:700; font-size:0.75rem; padding:3px 8px; border-radius:4px;">
+                            `<span style="background:rgba(16,185,129,0.2); color:#6EE7B7; border:1px solid rgba(52,211,153,0.45); font-weight:800; font-size:0.75rem; padding:3px 9px; border-radius:6px;">
                                 <i class="fas fa-check"></i> ${r.status === 'FIRMADO' ? 'FIRMADO' : 'RUT Válido'}
                             </span>` : 
-                            `<span style="background:#FEE2E2; color:#B91C1C; font-weight:700; font-size:0.75rem; padding:3px 8px; border-radius:4px;" title="${r.error_detalle}">
+                            `<span style="background:rgba(244,63,94,0.2); color:#FDA4AF; border:1px solid rgba(251,113,133,0.45); font-weight:800; font-size:0.75rem; padding:3px 9px; border-radius:6px;" title="${r.error_detalle}">
                                 <i class="fas fa-times"></i> ${r.error_detalle || 'Error'}
                             </span>`
                         }
@@ -2647,13 +3346,13 @@ if ($externalRef || $orderIdParam) {
         function renderBroadcastWorkersPreview() {
             const tbody = document.getElementById('broadcastWorkersTbody');
             tbody.innerHTML = broadcastWorkers.map((w, idx) => `
-                <tr style="border-bottom:1px solid #E2E8F0;">
-                    <td style="padding:6px 10px;">${idx + 1}</td>
-                    <td style="padding:6px 10px; font-weight:700;">${w.nombre}</td>
-                    <td style="padding:6px 10px; font-family:monospace;">${w.rut}</td>
-                    <td style="padding:6px 10px; color:#64748B;">${w.email || '-'}</td>
-                    <td style="padding:6px 10px; color:#64748B;">${w.telefono || '-'}</td>
-                    <td style="padding:6px 10px;">${w.cargo || '-'}</td>
+                <tr style="border-bottom:1px solid rgba(148,163,184,0.16);">
+                    <td style="padding:8px 12px; color:#94A3B8;">${idx + 1}</td>
+                    <td style="padding:8px 12px; font-weight:700; color:#FFFFFF;">${w.nombre}</td>
+                    <td style="padding:8px 12px; font-family:monospace; color:#BAE6FD;">${w.rut}</td>
+                    <td style="padding:8px 12px; color:#CBD5E1;">${w.email || '-'}</td>
+                    <td style="padding:8px 12px; color:#CBD5E1;">${w.telefono || '-'}</td>
+                    <td style="padding:8px 12px; color:#E2E8F0;">${w.cargo || '-'}</td>
                 </tr>
             `).join('');
 
@@ -2754,7 +3453,7 @@ if ($externalRef || $orderIdParam) {
         let allWorkerFolders = [];
 
         function switchB2BTab(tabId, btn) {
-            document.querySelectorAll('.tab-btn-b2b').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.sn-b2b-tabs-bar .tab-btn-b2b').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.b2b-tab-pane').forEach(p => p.classList.remove('active'));
 
             if (btn) btn.classList.add('active');
@@ -2799,21 +3498,21 @@ if ($externalRef || $orderIdParam) {
                     if (container) {
                         if (cachedCompanyTemplates.length > 0) {
                             container.innerHTML = cachedCompanyTemplates.map(t => `
-                                <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:1.25rem;">
-                                    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
-                                        <h4 style="font-weight:800; color:var(--primary); margin:0 0 6px;">${t.titulo}</h4>
-                                        <span style="font-size:0.72rem; font-weight:700; background:#E2E8F0; color:#334155; padding:2px 8px; border-radius:4px;">${t.categoria}</span>
+                                <div style="background:rgba(6,14,32,0.85); border:1px solid rgba(186,230,253,0.22); border-radius:14px; padding:1.35rem;">
+                                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                                        <h4 style="font-family:var(--font-display); font-weight:800; color:#FFFFFF; margin:0 0 8px; font-size:1.05rem;">${t.titulo}</h4>
+                                        <span style="font-size:0.72rem; font-weight:800; background:rgba(56,189,248,0.18); color:#BAE6FD; border:1px solid rgba(125,211,252,0.35); padding:2px 8px; border-radius:6px; text-transform:uppercase;">${t.categoria}</span>
                                     </div>
-                                    <div style="font-size:0.8rem; color:#64748B; margin-bottom:10px;">
+                                    <div style="font-size:0.82rem; color:#CBD5E1; margin-bottom:12px;">
                                         Variables detectadas (${t.variables.length}):<br>
-                                        ${t.variables.map(v => `<code style="background:#FFF; border:1px solid #CBD5E1; padding:1px 5px; border-radius:3px; margin:2px; display:inline-block;">{{${v}}}</code>`).join('')}
+                                        ${t.variables.map(v => `<code style="margin:3px 2px; display:inline-block;">{{${v}}}</code>`).join('')}
                                     </div>
-                                    <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
-                                        <button type="button" class="btn-cta" style="background:#FFF; color:#2563EB !important; border:1px solid #BFDBFE; padding:4px 10px; font-size:0.75rem;" onclick="openTemplateEditorById('${t.id}')">
-                                            <i class="fas fa-edit"></i> Editar Plantilla
+                                    <div style="display:flex; gap:0.5rem; justify-content:flex-end; flex-wrap:wrap;">
+                                        <button type="button" class="btn-cta sn-btn-ghost" style="padding:5px 12px; font-size:0.78rem;" onclick="openTemplateEditorById('${t.id}')">
+                                            <i class="fas fa-edit" style="color:#38BDF8;"></i> Editar Plantilla
                                         </button>
-                                        <button type="button" class="btn-cta" style="background:#FFF; color:#334155 !important; border:1px solid #CBD5E1; padding:4px 10px; font-size:0.75rem;" onclick="downloadCustomTemplateCsv(${t.id}, '${t.titulo}', ${JSON.stringify(t.variables).replace(/"/g, '&quot;')})">
-                                            <i class="fas fa-file-csv"></i> Descargar Excel Modelo
+                                        <button type="button" class="btn-cta sn-btn-ghost" style="padding:5px 12px; font-size:0.78rem;" onclick="downloadCustomTemplateCsv(${t.id}, '${t.titulo}', ${JSON.stringify(t.variables).replace(/"/g, '&quot;')})">
+                                            <i class="fas fa-file-csv" style="color:#34D399;"></i> Descargar Excel Modelo
                                         </button>
                                     </div>
                                 </div>
@@ -3062,22 +3761,22 @@ if ($externalRef || $orderIdParam) {
             }
 
             tbody.innerHTML = folders.map(f => `
-                <tr style="border-bottom: 1px solid #E2E8F0;">
-                    <td style="padding:0.75rem; font-weight:700; color:var(--primary);">${f.colaborador_nombre}</td>
-                    <td style="padding:0.75rem; font-family:monospace;">${f.colaborador_rut}</td>
-                    <td style="padding:0.75rem;">${f.cargo_actual || 'Operador'}</td>
-                    <td style="padding:0.75rem;">
-                        <span style="background:#EFF6FF; color:#1D4ED8; font-weight:800; font-size:0.78rem; padding:2px 8px; border-radius:10px;">
+                <tr style="border-bottom: 1px solid rgba(148,163,184,0.16);">
+                    <td style="padding:0.8rem; font-weight:700; color:#FFFFFF;">${f.colaborador_nombre}</td>
+                    <td style="padding:0.8rem; font-family:monospace; color:#BAE6FD;">${f.colaborador_rut}</td>
+                    <td style="padding:0.8rem; color:#CBD5E1;">${f.cargo_actual || 'Operador'}</td>
+                    <td style="padding:0.8rem;">
+                        <span style="background:rgba(56,189,248,0.18); color:#BAE6FD; border:1px solid rgba(125,211,252,0.4); font-weight:800; font-size:0.78rem; padding:3px 9px; border-radius:999px;">
                             ${f.total_documentos || 1} doc(s)
                         </span>
                     </td>
-                    <td style="padding:0.75rem;">
-                        <span style="background:#DCFCE7; color:#15803D; font-weight:700; font-size:0.75rem; padding:2px 8px; border-radius:4px;">
+                    <td style="padding:0.8rem;">
+                        <span style="background:rgba(16,185,129,0.18); color:#6EE7B7; border:1px solid rgba(52,211,153,0.4); font-weight:800; font-size:0.75rem; padding:3px 9px; border-radius:6px;">
                             ${f.estado_laboral || 'ACTIVO'}
                         </span>
                     </td>
-                    <td style="padding:0.75rem; text-align:right;">
-                        <button type="button" class="btn-cta btn-gold" style="padding:4px 10px; font-size:0.75rem;" onclick="viewWorkerFolderDetail(${f.id})">
+                    <td style="padding:0.8rem; text-align:right;">
+                        <button type="button" class="btn-cta btn-gold" style="padding:5px 12px; font-size:0.78rem;" onclick="viewWorkerFolderDetail(${f.id})">
                             <i class="fas fa-folder-open"></i> Ver Expediente
                         </button>
                     </td>
@@ -3110,18 +3809,18 @@ if ($externalRef || $orderIdParam) {
                         container.innerHTML = `<p style="color:#94A3B8; font-size:0.85rem;">No hay documentos registrados aún.</p>`;
                     } else {
                         container.innerHTML = docs.map(d => `
-                            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:0.85rem; margin-bottom:0.5rem; display:flex; justify-content:space-between; align-items:center;">
+                            <div style="background:rgba(4,10,24,0.85); border:1px solid rgba(186,230,253,0.2); border-radius:12px; padding:0.95rem 1.1rem; margin-bottom:0.65rem; display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
                                 <div>
-                                    <div style="font-weight:700; color:var(--primary); font-size:0.9rem;">${d.titulo}</div>
-                                    <div style="font-size:0.78rem; color:#64748B;">
-                                        Tipo: <strong>${d.tipo_documento}</strong> | Fecha: ${d.fecha_emision || d.created_at} | Estado: <span style="color:#15803D; font-weight:700;">${d.estado_firma}</span>
+                                    <div style="font-weight:800; color:#FFFFFF; font-size:0.94rem;">${d.titulo}</div>
+                                    <div style="font-size:0.8rem; color:#CBD5E1; margin-top:2px;">
+                                        Tipo: <strong style="color:#BAE6FD;">${d.tipo_documento}</strong> · Fecha: ${d.fecha_emision || d.created_at} · Estado: <span style="color:#6EE7B7; font-weight:800;">${d.estado_firma}</span>
                                     </div>
-                                    ${d.pdf_sha256 ? `<div style="font-size:0.7rem; font-family:monospace; color:#94A3B8;">Hash: ${d.pdf_sha256.substring(0,24)}...</div>` : ''}
+                                    ${d.pdf_sha256 ? `<div style="font-size:0.72rem; font-family:monospace; color:#94A3B8; margin-top:2px;">Hash: ${d.pdf_sha256.substring(0,24)}...</div>` : ''}
                                 </div>
                                 <div>
                                     ${d.codigo_verificacion ? `
-                                        <a href="verificar.php?code=${d.codigo_verificacion}" target="_blank" class="btn-cta" style="background:#FFF; color:#334155 !important; border:1px solid #CBD5E1; padding:4px 8px; font-size:0.75rem;">
-                                            <i class="fas fa-qrcode"></i> Verificar
+                                        <a href="verificar.php?code=${d.codigo_verificacion}" target="_blank" class="btn-cta sn-btn-ghost" style="padding:5px 11px; font-size:0.76rem; text-decoration:none;">
+                                            <i class="fas fa-qrcode" style="color:#34D399;"></i> Verificar
                                         </a>
                                     ` : ''}
                                 </div>
@@ -3154,7 +3853,7 @@ if ($externalRef || $orderIdParam) {
 
             if (qrLoading) {
                 qrLoading.style.display = 'block';
-                qrLoading.innerHTML = '<i class="fas fa-spinner fa-spin fa-2x" style="color:var(--primary); margin-bottom:0.75rem;"></i><br>Generando enlace dinámico con WhatsApp...';
+                qrLoading.innerHTML = '<i class="fas fa-spinner fa-spin fa-2x" style="color:#38BDF8; margin-bottom:0.75rem;"></i><br>Generando enlace dinámico con WhatsApp...';
             }
             if (imgQr) imgQr.style.display = 'none';
             if (connectedNotice) connectedNotice.style.display = 'none';
@@ -3179,7 +3878,7 @@ if ($externalRef || $orderIdParam) {
                         }
                         if (qrLoading) qrLoading.style.display = 'none';
                         if (statusBadge) {
-                            statusBadge.innerHTML = `<span style="background:#FEF3C7; color:#B45309; font-weight:800; font-size:0.82rem; padding:6px 14px; border-radius:20px; display:inline-flex; align-items:center; gap:6px;">
+                            statusBadge.innerHTML = `<span style="background:rgba(245,158,11,0.18); color:#FDE68A; border:1px solid rgba(251,191,36,0.45); font-weight:800; font-size:0.82rem; padding:6px 14px; border-radius:999px; display:inline-flex; align-items:center; gap:6px;">
                                 <i class="fas fa-qrcode"></i> Esperando escaneo QR
                             </span>`;
                         }
@@ -3219,7 +3918,7 @@ if ($externalRef || $orderIdParam) {
             if (btnDisconnect) btnDisconnect.style.display = 'inline-block';
 
             if (statusBadge) {
-                statusBadge.innerHTML = `<span style="background:#DCFCE7; color:#15803D; font-weight:800; font-size:0.82rem; padding:6px 14px; border-radius:20px; display:inline-flex; align-items:center; gap:6px;">
+                statusBadge.innerHTML = `<span style="background:rgba(16,185,129,0.2); color:#6EE7B7; border:1px solid rgba(52,211,153,0.45); font-weight:800; font-size:0.82rem; padding:6px 14px; border-radius:999px; display:inline-flex; align-items:center; gap:6px;">
                     <i class="fas fa-check-circle"></i> Conectado en Vivo (Baileys)
                 </span>`;
             }
@@ -3311,27 +4010,27 @@ if ($externalRef || $orderIdParam) {
             tbody.innerHTML = batches.map(b => {
                 const isSim = parseInt(b.is_simulation || 0) === 1;
                 return `
-                <tr style="border-bottom: 1px solid #E2E8F0; background: ${isSim ? '#FFFBEB' : '#FFFFFF'};">
-                    <td style="padding:0.75rem; font-weight:700;">#${b.id}</td>
-                    <td style="padding:0.75rem; font-weight:600;">
+                <tr style="border-bottom: 1px solid rgba(148,163,184,0.16); background: ${isSim ? 'rgba(245,158,11,0.10)' : 'rgba(8,18,40,0.55)'};">
+                    <td style="padding:0.8rem; font-weight:700; color:#BAE6FD;">#${b.id}</td>
+                    <td style="padding:0.8rem; font-weight:700; color:#FFFFFF;">
                         ${b.titulo}
-                        ${isSim ? `<span style="background:#FEF3C7; color:#B45309; font-size:0.7rem; font-weight:800; padding:2px 6px; border-radius:4px; margin-left:6px;"><i class="fas fa-flask"></i> PILOTO / NO OFICIAL</span>` : ''}
+                        ${isSim ? `<span style="background:rgba(245,158,11,0.2); color:#FDE68A; border:1px solid rgba(251,191,36,0.45); font-size:0.7rem; font-weight:800; padding:2px 7px; border-radius:5px; margin-left:6px;"><i class="fas fa-flask"></i> PILOTO / NO OFICIAL</span>` : ''}
                     </td>
-                    <td style="padding:0.75rem; color:#64748B;">${b.created_at}</td>
-                    <td style="padding:0.75rem;">
-                        <span style="font-weight:700; color:var(--primary);">${b.valid_records}</span> / ${b.total_records}
+                    <td style="padding:0.8rem; color:#CBD5E1;">${b.created_at}</td>
+                    <td style="padding:0.8rem; color:#CBD5E1;">
+                        <span style="font-weight:800; color:#6EE7B7;">${b.valid_records}</span> / ${b.total_records}
                     </td>
-                    <td style="padding:0.75rem;">
-                        <span style="background:${b.status === 'EN_FIRMA' ? '#DCFCE7' : '#F1F5F9'}; color:${b.status === 'EN_FIRMA' ? '#15803D' : '#475569'}; font-size:0.75rem; font-weight:700; padding:2px 8px; border-radius:4px;">
+                    <td style="padding:0.8rem;">
+                        <span style="background:${b.status === 'EN_FIRMA' ? 'rgba(16,185,129,0.2)' : 'rgba(148,163,184,0.18)'}; color:${b.status === 'EN_FIRMA' ? '#6EE7B7' : '#E2E8F0'}; border:1px solid ${b.status === 'EN_FIRMA' ? 'rgba(52,211,153,0.45)' : 'rgba(148,163,184,0.3)'}; font-size:0.75rem; font-weight:800; padding:3px 9px; border-radius:6px;">
                             ${b.status}
                         </span>
                     </td>
-                    <td style="padding:0.75rem; text-align:right; white-space:nowrap;">
+                    <td style="padding:0.8rem; text-align:right; white-space:nowrap;">
                         ${!isSim ? `
-                        <a href="api/index.php?action=b2b_export_dt&batch_id=${b.id}" class="btn-cta" style="background:#F1F5F9; color:#334155 !important; padding:4px 10px; font-size:0.75rem; margin-right:4px;">
-                            <i class="fas fa-file-csv"></i> Descargar DT
+                        <a href="api/index.php?action=b2b_export_dt&batch_id=${b.id}" class="btn-cta sn-btn-ghost" style="padding:5px 11px; font-size:0.76rem; margin-right:5px; text-decoration:none;">
+                            <i class="fas fa-file-csv" style="color:#7DD3FC;"></i> Descargar DT
                         </a>` : ''}
-                        <button type="button" class="btn-cta" style="background:#FEE2E2; color:#B91C1C !important; padding:4px 10px; font-size:0.75rem; border:none;" onclick="deleteBatchConfirm(${b.id}, ${isSim})" title="Eliminar registro">
+                        <button type="button" class="btn-cta" style="background:rgba(244,63,94,0.2); color:#FECDD3 !important; border:1px solid rgba(251,113,133,0.4); padding:5px 11px; font-size:0.76rem;" onclick="deleteBatchConfirm(${b.id}, ${isSim})" title="Eliminar registro">
                             <i class="fas fa-trash-alt"></i> ${isSim ? 'Limpiar Prueba' : 'Eliminar'}
                         </button>
                     </td>

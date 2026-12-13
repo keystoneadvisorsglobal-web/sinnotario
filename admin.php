@@ -406,6 +406,26 @@ if (isset($_POST['action_sync_mercadopago'])) {
     }
 }
 
+// Acción administrativa: Registrar Folio SII manual emitido por Contador para Facturas DTE 33 (SOL-0494)
+if (isset($_POST['action_mark_sii_invoice_emitted'])) {
+    $orderIdSii = (int)($_POST['order_id'] ?? 0);
+    $folioSii = trim((string)($_POST['sii_folio'] ?? ''));
+    if ($orderIdSii > 0 && $folioSii !== '') {
+        $stmtUpdSii = $pdo->prepare("
+            UPDATE payment_orders
+            SET dte_provider = 'manual_sii',
+                dte_tipo = 33,
+                dte_folio = ?,
+                dte_status = 'EMITTED',
+                dte_emitted_at = datetime('now'),
+                updated_at = datetime('now')
+            WHERE id = ?
+        ");
+        $stmtUpdSii->execute([$folioSii, $orderIdSii]);
+        $msgPaymentAction = "Factura Electrónica SII Folio N° {$folioSii} registrada exitosamente en la orden #{$orderIdSii}. Recuerda rebajar este monto del Código 48 del RCV antes de declarar el F29.";
+    }
+}
+
 // Acción administrativa: Despachar rescate de carrito / intento de pago pendiente (SOL-0108)
 if (isset($_POST['action_send_rescue'])) {
     $orderIdRescue = (int)($_POST['order_id'] ?? 0);
@@ -1684,6 +1704,22 @@ function resolvePaymentMethodDetail(array $ord): array {
                 $conciliadas = array_filter($allPaymentOrders, function($o) { return $o['estado'] === 'CONCILIADO'; });
                 $pendientes = array_filter($allPaymentOrders, function($o) { return $o['estado'] === 'PENDIENTE'; });
                 $totalRecaudado = array_sum(array_column($pagadas, 'monto_total'));
+
+                // SOL-0494: Bandeja Contable SII — Facturas DTE 33 pagadas electrónicamente y cálculo de rebaja Código 48 RCV del mes actual
+                $currentYearMonth = date('Y-m');
+                $facturasPagadas = array_filter($pagadas, function($o) {
+                    return strtolower((string)($o['billing_doc_type'] ?? 'boleta')) === 'factura';
+                });
+                $facturasPendientesSii = array_filter($facturasPagadas, function($o) {
+                    return ($o['dte_status'] ?? '') !== 'EMITTED' || empty($o['dte_folio']);
+                });
+                $rebajaCod48MesActual = 0;
+                foreach ($facturasPagadas as $fo) {
+                    $fechaOrd = substr((string)($fo['updated_at'] ?? $fo['created_at'] ?? ''), 0, 7);
+                    if ($fechaOrd === $currentYearMonth && strtoupper((string)($fo['gateway'] ?? 'MERCADO_PAGO')) !== 'KHIPU') {
+                        $rebajaCod48MesActual += (int)($fo['monto_total'] ?? 0);
+                    }
+                }
                 ?>
                 <div class="kpi-grid">
                     <div class="kpi-card">
@@ -1706,6 +1742,104 @@ function resolvePaymentMethodDetail(array $ord): array {
                         <div class="kpi-val" style="color:#D97706;"><?= count($pendientes) ?></div>
                         <span style="font-size:0.75rem; color:#D97706;"><i class="fas fa-clock"></i> Esperando abono o checkout</span>
                     </div>
+                </div>
+
+                <!-- SOL-0494: Bandeja Contable SII (Facturas DTE 33 & Rebaja Mensual Código 48 RCV) -->
+                <div class="table-wrap" style="margin-bottom:1.5rem; border:1px solid #BAE6FD; background:#F8FAFC;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+                        <div>
+                            <h3 style="font-size:1.08rem; font-weight:800; color:#0F2A4A; margin:0; display:flex; align-items:center; gap:8px;">
+                                <i class="fas fa-file-invoice-dollar" style="color:#0284C7;"></i>
+                                Bandeja Contable SII: Facturas Electrónicas (DTE 33) &amp; Rebaja Código 48 (Res. Ex. SII N° 176/2020)
+                            </h3>
+                            <p style="font-size:0.81rem; color:#475569; margin:4px 0 0;">
+                                Las ventas con <strong>Boleta</strong> pagadas vía Mercado Pago quedan cubiertas automáticamente por el Voucher electrónico (Código 48 RCV). Para clientes que pidieron <strong>Factura (DTE 33)</strong>, emítela en el portal SII, registra aquí su Folio y rebaja el total facturado del Código 48 antes del F29.
+                            </p>
+                        </div>
+                        <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+                            <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:6px 12px; text-align:right;">
+                                <div style="font-size:0.68rem; font-weight:700; color:#64748B; text-transform:uppercase;">Facturas Pendientes SII</div>
+                                <div style="font-size:1rem; font-weight:800; color:<?= count($facturasPendientesSii) > 0 ? '#D97706' : '#059669' ?>;"><?= count($facturasPendientesSii) ?></div>
+                            </div>
+                            <div style="background:#FFFFFF; border:1px solid #BAE6FD; border-radius:8px; padding:6px 12px; text-align:right;">
+                                <div style="font-size:0.68rem; font-weight:700; color:#0369A1; text-transform:uppercase;">Rebaja Cód. 48 RCV (<?= htmlspecialchars($currentYearMonth) ?>)</div>
+                                <div style="font-size:1rem; font-weight:800; color:#0284C7;">$<?= number_format($rebajaCod48MesActual, 0, ',', '.') ?> CLP</div>
+                            </div>
+                            <a href="https://homer.sii.cl/" target="_blank" class="btn-cta" style="background:#0F2A4A; color:#FFF !important; padding:8px 12px; font-size:0.8rem;">
+                                <i class="fas fa-external-link-alt"></i> Portal SII (Emitir DTE 33)
+                            </a>
+                        </div>
+                    </div>
+
+                    <?php if (empty($facturasPagadas)): ?>
+                        <div style="background:#FFFFFF; border:1px dashed #CBD5E1; border-radius:8px; padding:1rem; text-align:center; font-size:0.84rem; color:#64748B;">
+                            <i class="fas fa-check-circle" style="color:#10B981;"></i> No hay ventas pagadas con solicitud de Factura Electrónica (DTE 33). El 100% de los pagos electrónicos opera automáticamente con Voucher Mercado Pago (Código 48 SII).
+                        </div>
+                    <?php else: ?>
+                        <div style="overflow-x:auto; background:#FFFFFF; border-radius:8px; border:1px solid #E2E8F0;">
+                            <table style="width:100%; border-collapse:collapse; font-size:0.82rem;">
+                                <thead>
+                                    <tr style="background:#F1F5F9; color:#475569; text-align:left;">
+                                        <th style="padding:0.6rem 0.75rem;">Orden / Op. MP</th>
+                                        <th style="padding:0.6rem 0.75rem;">Datos Receptor Factura SII</th>
+                                        <th style="padding:0.6rem 0.75rem;">Neto / IVA / Total</th>
+                                        <th style="padding:0.6rem 0.75rem; text-align:center;">Estado SII / Folio DTE 33</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($facturasPagadas as $fOrd):
+                                        $fRut = $fOrd['billing_rut'] ?: ($fOrd['empresa_rut'] ?? '-');
+                                        $fRazon = $fOrd['billing_razon_social'] ?: ($fOrd['empresa_razon'] ?? '-');
+                                        $fGiro = $fOrd['billing_giro'] ?: 'Servicios';
+                                        $fDir = trim(($fOrd['billing_direccion'] ?? '') . ', ' . ($fOrd['billing_comuna'] ?? ''), ', ');
+                                        $fMail = $fOrd['billing_email'] ?: ($fOrd['usuario_email'] ?? '-');
+                                        $fTotal = (int)$fOrd['monto_total'];
+                                        $fNeto = (int)($fOrd['monto_neto'] ?: round($fTotal / 1.19));
+                                        $fIva = max(0, $fTotal - $fNeto);
+                                        $copyText = "RUT: {$fRut} | Razón Social: {$fRazon} | Giro: {$fGiro} | Dirección: {$fDir} | Email: {$fMail} | Neto: $" . number_format($fNeto, 0, ',', '.') . " | IVA: $" . number_format($fIva, 0, ',', '.') . " | Total: $" . number_format($fTotal, 0, ',', '.') . " | Op. MP: " . ($fOrd['mp_payment_id'] ?: $fOrd['external_reference']);
+                                    ?>
+                                        <tr style="border-bottom:1px solid #E2E8F0;">
+                                            <td style="padding:0.65rem 0.75rem;">
+                                                <strong>#<?= (int)$fOrd['id'] ?></strong>
+                                                <div style="font-family:monospace; font-size:0.75rem; color:#0369A1;">MP: <?= htmlspecialchars($fOrd['mp_payment_id'] ?: 'S/N') ?></div>
+                                                <div style="font-size:0.72rem; color:#64748B;"><?= htmlspecialchars($fOrd['created_at']) ?></div>
+                                            </td>
+                                            <td style="padding:0.65rem 0.75rem;">
+                                                <div style="font-weight:700; color:#0F2A4A;"><?= htmlspecialchars($fRazon) ?> (RUT: <?= htmlspecialchars($fRut) ?>)</div>
+                                                <div style="font-size:0.75rem; color:#475569;">Giro: <?= htmlspecialchars($fGiro) ?> <?= $fDir !== '' ? '• ' . htmlspecialchars($fDir) : '' ?></div>
+                                                <div style="font-size:0.74rem; color:#64748B;">Email: <?= htmlspecialchars($fMail) ?>
+                                                    <button type="button" onclick="navigator.clipboard.writeText(this.getAttribute('data-copy')).then(()=>alert('Datos tributarios copiados para pegar en el SII'));" data-copy="<?= htmlspecialchars($copyText, ENT_QUOTES) ?>" style="margin-left:6px; background:#E0F2FE; color:#0369A1; border:1px solid #BAE6FD; border-radius:4px; padding:1px 6px; font-size:0.7rem; font-weight:700; cursor:pointer;">
+                                                        <i class="fas fa-copy"></i> Copiar Datos
+                                                    </button>
+                                                </div>
+                                            </td>
+                                            <td style="padding:0.65rem 0.75rem; font-family:monospace; font-size:0.78rem;">
+                                                Neto: $<?= number_format($fNeto, 0, ',', '.') ?><br>
+                                                IVA: $<?= number_format($fIva, 0, ',', '.') ?><br>
+                                                <strong style="color:#059669;">Total: $<?= number_format($fTotal, 0, ',', '.') ?></strong>
+                                            </td>
+                                            <td style="padding:0.65rem 0.75rem; text-align:center;">
+                                                <?php if (($fOrd['dte_status'] ?? '') === 'EMITTED' && !empty($fOrd['dte_folio'])): ?>
+                                                    <span style="background:#DCFCE7; color:#166534; font-weight:800; font-size:0.74rem; padding:3px 8px; border-radius:4px; display:inline-block; margin-bottom:4px;">
+                                                        <i class="fas fa-check-circle"></i> DTE 33 Folio N° <?= htmlspecialchars($fOrd['dte_folio']) ?>
+                                                    </span>
+                                                <?php else: ?>
+                                                    <form method="POST" style="display:inline-flex; gap:4px; align-items:center;">
+                                                        <input type="hidden" name="action_mark_sii_invoice_emitted" value="1">
+                                                        <input type="hidden" name="order_id" value="<?= (int)$fOrd['id'] ?>">
+                                                        <input type="text" name="sii_folio" required placeholder="Folio SII" style="width:86px; padding:4px 6px; border:1px solid #CBD5E1; border-radius:4px; font-size:0.76rem;">
+                                                        <button type="submit" style="background:#0284C7; color:#FFF; border:none; padding:4px 8px; border-radius:4px; font-size:0.74rem; font-weight:700; cursor:pointer;">
+                                                            Guardar
+                                                        </button>
+                                                    </form>
+                                                <?php endif; ?>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php endif; ?>
                 </div>
 
                 <!-- Tabla Detallada de Transacciones -->
@@ -1758,6 +1892,13 @@ function resolvePaymentMethodDetail(array $ord): array {
                                                     <?= $ord['gateway'] === 'KHIPU' ? 'KHIPU' : 'MERCADO PAGO' ?>
                                                     <?= !empty($ord['mp_payment_id']) ? " (ID: {$ord['mp_payment_id']})" : '' ?>
                                                 </span>
+                                                <?php if (in_array($ord['estado'], ['PAGADO', 'APROBADO', 'CONCILIADO'])): ?>
+                                                    <div style="margin-top:4px;">
+                                                        <a href="comprobante.php?ref=<?= urlencode($ord['external_reference']) ?>" target="_blank" style="font-size:0.72rem; font-weight:700; color:#059669; text-decoration:none;">
+                                                            <i class="fas fa-receipt"></i> Ver Comprobante <?= strtolower((string)($ord['billing_doc_type'] ?? 'boleta')) === 'factura' ? '(DTE 33)' : '(Voucher SII)' ?>
+                                                        </a>
+                                                    </div>
+                                                <?php endif; ?>
                                             </td>
                                             <td style="padding:0.75rem;">
                                                 <div style="display:inline-flex; align-items:center; gap:5px; background:<?= $pmInfo['bg'] ?>; color:<?= $pmInfo['color'] ?>; padding:3px 8px; border-radius:6px; font-weight:700; font-size:0.78rem;">
@@ -2498,19 +2639,20 @@ function resolvePaymentMethodDetail(array $ord): array {
 
                             <!-- Selector Switch Maestro de Proveedor DTE -->
                             <?php 
-                                $activeDteProv = $sysSettings['dte_active_provider'] ?? 'mock';
+                                $rawDteProv = trim((string)($sysSettings['dte_active_provider'] ?? 'voucher_mp'));
+                                $activeDteProv = ($rawDteProv === '' || $rawDteProv === 'mock') ? 'voucher_mp' : $rawDteProv;
                             ?>
                             <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:0.85rem 1rem; margin-bottom:1rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
                                 <div style="display:flex; align-items:center; gap:10px;">
-                                    <span style="font-size:0.85rem; font-weight:800; color:#0F2A4A;"><i class="fas fa-toggle-on" style="color:#10B981;"></i> Proveedor DTE Activo:</span>
+                                    <span style="font-size:0.85rem; font-weight:800; color:#0F2A4A;"><i class="fas fa-toggle-on" style="color:#10B981;"></i> Modelo Tributario SII Activo:</span>
                                     <select name="dte_active_provider" class="form-control" style="display:inline-block; width:auto; font-weight:700; padding:5px 12px; font-size:0.88rem; border-color:#10B981; color:#065F46; background:#F0FDF4;">
-                                        <option value="libredte" <?= $activeDteProv === 'libredte' ? 'selected' : '' ?>>🇨🇱 LibreDTE (Open Source / Cloud)</option>
+                                        <option value="voucher_mp" <?= $activeDteProv === 'voucher_mp' ? 'selected' : '' ?>>🧾 Voucher Mercado Pago (Res. Ex. SII 176/2020) + Facturas Manuales SII (Recomendado)</option>
+                                        <option value="libredte" <?= $activeDteProv === 'libredte' ? 'selected' : '' ?>>🇨🇱 LibreDTE (Open Source / Cloud API)</option>
                                         <option value="openfactura" <?= $activeDteProv === 'openfactura' ? 'selected' : '' ?>>⚡ OpenFactura (Haulmer REST API)</option>
-                                        <option value="mock" <?= $activeDteProv === 'mock' ? 'selected' : '' ?>>🧪 Modo Simulación / Mock (Sandbox Seguro)</option>
                                     </select>
                                 </div>
                                 <div style="font-size:0.75rem; color:#64748B;">
-                                    Razón Social Emisora: <strong><?= htmlspecialchars($sysSettings['dte_emisor_razon_social'] ?? 'Keystone Advisors SpA') ?></strong> (<?= htmlspecialchars($sysSettings['dte_emisor_rut'] ?? '77.892.450-K') ?>)
+                                    Razón Social Emisora: <strong><?= htmlspecialchars($sysSettings['dte_emisor_razon_social'] ?? 'Keystone Advisors SpA') ?></strong> (<?= htmlspecialchars($sysSettings['dte_emisor_rut'] ?? '78.089.686-8') ?>)
                                 </div>
                             </div>
 
@@ -2518,7 +2660,7 @@ function resolvePaymentMethodDetail(array $ord): array {
                             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:1rem; margin-bottom:1rem;">
                                 <div class="form-group">
                                     <label style="font-size:0.8rem; font-weight:600; color:#334155;">RUT Emisor Keystone</label>
-                                    <input type="text" name="dte_emisor_rut" class="form-control" placeholder="77892450-K" value="<?= htmlspecialchars($sysSettings['dte_emisor_rut'] ?? '77892450-K') ?>">
+                                    <input type="text" name="dte_emisor_rut" class="form-control" placeholder="78.089.686-8" value="<?= htmlspecialchars($sysSettings['dte_emisor_rut'] ?? '78.089.686-8') ?>">
                                 </div>
                                 <div class="form-group">
                                     <label style="font-size:0.8rem; font-weight:600; color:#334155;">Razón Social Emisora</label>

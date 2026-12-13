@@ -169,43 +169,462 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
     }
     </script>
 
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/logos/cropped-sinnotario-logo2-32x32.png">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="alternate icon" type="image/png" sizes="32x32" href="assets/logos/cropped-sinnotario-logo2-32x32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/style.css?v=20261110_3">
     <style>
+        :root {
+            --vault-bg: #030816;
+            --vault-panel: rgba(11, 22, 46, 0.95);
+            --vault-panel-deep: #050D1F;
+            --vault-border: rgba(186, 230, 253, 0.24);
+            --vault-border-strong: rgba(125, 211, 252, 0.78);
+            --vault-sky: #38BDF8;
+            --vault-ice: #BAE6FD;
+            --vault-emerald: #34D399;
+            --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        html, body {
+            background-color: #030816 !important;
+            color: #FFFFFF !important;
+            font-family: var(--font-sans) !important;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Architectural Vault Background Atmosphere */
+        .sn-vault-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 75% 50% at 50% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 65%),
+                radial-gradient(ellipse 55% 55% at 0% 35%, rgba(226, 232, 240, 0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 55% 55% at 100% 60%, rgba(14, 165, 233, 0.10) 0%, transparent 60%),
+                linear-gradient(180deg, #030816 0%, #050E24 50%, #020611 100%);
+        }
+
+        .sn-vault-backdrop::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-size: 72px 72px;
+            background-image:
+                linear-gradient(to right, rgba(186, 230, 253, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(186, 230, 253, 0.035) 1px, transparent 1px);
+            mask-image: radial-gradient(ellipse 90% 75% at 50% 30%, black 20%, transparent 85%);
+            -webkit-mask-image: radial-gradient(ellipse 90% 75% at 50% 30%, black 20%, transparent 85%);
+        }
+
+        /* Chrome Liquid Wordmark Sweep (Safari-Safe, NO inherited text-shadow) */
+        @keyframes snChromeSweep {
+            0%, 15% { background-position: 0% 50%; }
+            55%, 100% { background-position: 200% 50%; }
+        }
+
+        .sn-chrome-wordmark {
+            font-family: var(--font-display);
+            font-weight: 900;
+            letter-spacing: -0.035em;
+            line-height: 1;
+            text-shadow: none !important;
+            background-image: linear-gradient(
+                112deg,
+                #ffffff 0%,
+                #e2e8f0 18%,
+                #94a3b8 34%,
+                #ffffff 47%,
+                #f8fafc 53%,
+                #64748b 66%,
+                #f1f5f9 82%,
+                #ffffff 100%
+            );
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 0 rgba(4, 7, 15, 0.98)) drop-shadow(0 6px 16px rgba(0, 0, 0, 0.92));
+            animation: snChromeSweep 8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        .sn-luminous-ice {
+            text-shadow: none !important;
+            background-image: linear-gradient(115deg, #ffffff 0%, #e0f2fe 30%, #7dd3fc 60%, #ffffff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* =====================================================================
+           1. TOP EXECUTIVE NAVBAR (1:1 WITH HOME PAGE)
+           ===================================================================== */
+        .sn-vault-header {
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(4, 9, 24, 0.92);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+
+        .sn-vault-header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            width: 100%;
+            padding: 0.75rem 1.5rem;
+            box-sizing: border-box;
+        }
+
+        .sn-brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 1.15rem;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .sn-brand-emblem {
+            width: 72px;
+            height: 72px;
+            flex-shrink: 0;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.92));
+        }
+
+        .sn-brand-link:hover .sn-brand-emblem {
+            transform: scale(1.05);
+        }
+
+        .sn-brand-title {
+            font-size: 34px;
+        }
+
+        .sn-brand-sub {
+            margin-top: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.22em;
+            color: #E2E8F0;
+        }
+
+        .sn-brand-sub-line {
+            width: 18px;
+            height: 1.5px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.85), transparent);
+        }
+
+        /* Center Smoked-Glass Capsule Menu */
+        .sn-capsule-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.38rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.20);
+            background: rgba(10, 21, 46, 0.90);
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+
+        .sn-nav-item {
+            white-space: nowrap;
+            border-radius: 9999px;
+            padding: 0.52rem 1.15rem;
+            font-size: 15.5px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: #FFFFFF;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .sn-nav-item:hover {
+            background: rgba(255, 255, 255, 0.10);
+            color: #FFFFFF;
+        }
+
+        .sn-nav-item.active {
+            background: #FFFFFF;
+            color: #030816 !important;
+            font-weight: 800;
+            box-shadow: 0 2px 10px rgba(255, 255, 255, 0.25);
+        }
+
+        .sn-nav-item-pdf {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            border: 1px solid rgba(125, 211, 252, 0.50);
+            background: rgba(56, 189, 248, 0.18);
+            color: #E0F2FE;
+            font-weight: 700;
+        }
+
+        .sn-nav-item-pdf:hover {
+            background: #38BDF8;
+            color: #030816 !important;
+        }
+
+        .sn-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            flex-shrink: 0;
+        }
+
+        .sn-btn-glass {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            background: rgba(255, 255, 255, 0.08);
+            padding: 0.6rem 1.2rem;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #FFFFFF !important;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sn-btn-glass:hover {
+            border-color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .sn-btn-white-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+            border-radius: 9999px;
+            border: none;
+            background: #FFFFFF;
+            padding: 0.62rem 1.35rem;
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #030816 !important;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 0 26px rgba(255, 255, 255, 0.35);
+            transition: all 0.2s ease;
+        }
+
+        .sn-btn-white-pill:hover {
+            transform: scale(1.03);
+            background: #F0F9FF;
+        }
+
+        /* =====================================================================
+           2. DOCUMENT STUDIO HERO BANNER + TEMPLATE SWITCHER
+           ===================================================================== */
+        .sn-studio-banner {
+            position: relative;
+            z-index: 10;
+            max-width: 1480px;
+            margin: 1.75rem auto 0.5rem;
+            padding: 0 1.5rem;
+        }
+
+        .sn-studio-banner-card {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            padding: 1.65rem 2rem;
+            border-radius: 20px;
+            background: linear-gradient(165deg, rgba(14, 28, 58, 0.92) 0%, rgba(6, 13, 30, 0.96) 100%);
+            border: 1px solid var(--vault-border);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sn-studio-banner-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 2rem;
+            right: 2rem;
+            height: 3px;
+            border-radius: 0 0 999px 999px;
+            background: linear-gradient(90deg, transparent, #38BDF8 25%, #FFFFFF 50%, #34D399 75%, transparent);
+        }
+
+        .sn-studio-badges {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .sn-pill-emerald {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(52, 211, 153, 0.55);
+            background: rgba(16, 185, 129, 0.16);
+            padding: 0.28rem 0.85rem;
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: #A7F3D0;
+        }
+
+        .sn-pill-sky {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(125, 211, 252, 0.45);
+            background: rgba(56, 189, 248, 0.16);
+            padding: 0.28rem 0.85rem;
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: #BAE6FD;
+        }
+
+        .sn-studio-main-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.75rem, 2.6vw, 2.55rem);
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -0.025em;
+            color: #FFFFFF;
+            margin: 0;
+        }
+
+        .sn-studio-subtitle {
+            margin: 0.5rem 0 0;
+            font-size: 0.98rem;
+            font-weight: 500;
+            color: #CBD5E1;
+            max-width: 780px;
+        }
+
+        .sn-switcher-box {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            min-width: 310px;
+            max-width: 400px;
+        }
+
+        .sn-switcher-label {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: #7DD3FC;
+        }
+
+        .sn-switcher-select-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        #headerTemplateSwitcher {
+            width: 100%;
+            font-family: var(--font-sans);
+            font-size: 0.92rem !important;
+            font-weight: 700 !important;
+            color: #FFFFFF !important;
+            background: #040B1A !important;
+            border: 1.5px solid rgba(125, 211, 252, 0.45) !important;
+            border-radius: 12px !important;
+            padding: 0.72rem 2.4rem 0.72rem 0.95rem !important;
+            cursor: pointer;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
+            transition: border-color 0.2s ease;
+        }
+
+        #headerTemplateSwitcher:hover,
+        #headerTemplateSwitcher:focus {
+            border-color: #FFFFFF !important;
+        }
+
+        #headerTemplateSwitcher option {
+            background: #071126;
+            color: #FFFFFF;
+        }
+
+        /* =====================================================================
+           3. SPLIT VIEW 56 / 44 — ARCHITECTURAL CONSOLE + LIVE PAPER VIEWER
+           ===================================================================== */
         .wizard-container {
+            position: relative;
+            z-index: 10;
             display: grid;
-            grid-template-columns: 58% 42%;
-            gap: 2rem;
-            max-width: 1400px;
-            margin: 1.5rem auto 3.5rem;
+            grid-template-columns: 56% 44%;
+            gap: 1.75rem;
+            max-width: 1480px;
+            margin: 1.25rem auto 4rem;
             padding: 0 1.5rem;
             align-items: start;
         }
 
+        /* Left Console (Form Pane) */
         .form-pane {
-            background: #FFFFFF;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow-sm);
-            padding: 2rem;
+            position: relative;
+            background: linear-gradient(165deg, rgba(13, 26, 54, 0.95) 0%, rgba(6, 13, 30, 0.98) 100%) !important;
+            border-radius: 22px !important;
+            border: 1px solid var(--vault-border) !important;
+            box-shadow: 0 28px 65px -12px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+            padding: 2.25rem !important;
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
         }
 
+        /* 4-Step Progress Bar */
         .step-progress-bar {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 2rem;
+            margin-bottom: 2.25rem;
+            padding: 1rem 1.15rem;
+            border-radius: 16px;
+            background: rgba(4, 10, 24, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             position: relative;
         }
 
         .step-progress-bar::before {
             content: '';
             position: absolute;
-            top: 14px;
-            left: 20px;
-            right: 20px;
+            top: 29px;
+            left: 44px;
+            right: 44px;
             height: 2px;
-            background: #E2E8F0;
+            background: rgba(148, 163, 184, 0.25);
             z-index: 1;
         }
 
@@ -213,154 +632,394 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
             position: relative;
             z-index: 2;
             text-align: center;
-            background: #FFFFFF;
+            background: transparent !important;
             padding: 0 0.5rem;
+            cursor: pointer;
         }
 
         .step-bubble {
-            width: 30px;
-            height: 30px;
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
-            background: #F1F5F9;
-            color: #64748B;
-            border: 2px solid #CBD5E1;
+            background: #0B162E;
+            color: #94A3B8;
+            border: 2px solid rgba(148, 163, 184, 0.38);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.85rem;
-            font-weight: 700;
-            margin: 0 auto 0.35rem;
-            transition: all 0.2s;
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 800;
+            margin: 0 auto 0.45rem;
+            transition: all 0.25s ease;
         }
 
         .step-item.active .step-bubble {
-            background: var(--accent);
-            color: #0A1C33;
-            border-color: var(--accent);
+            background: #FFFFFF !important;
+            color: #030816 !important;
+            border-color: #FFFFFF !important;
+            box-shadow: 0 0 22px rgba(255, 255, 255, 0.55);
+            transform: scale(1.06);
         }
 
         .step-item.completed .step-bubble {
-            background: var(--success);
-            color: #FFFFFF;
-            border-color: var(--success);
+            background: #34D399 !important;
+            color: #022C22 !important;
+            border-color: #34D399 !important;
+            box-shadow: 0 0 18px rgba(52, 211, 153, 0.45);
         }
 
         .step-label {
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: #64748B;
+            font-size: 0.84rem !important;
+            font-weight: 600 !important;
+            color: #94A3B8 !important;
         }
 
         .step-item.active .step-label {
-            color: var(--primary);
-            font-weight: 700;
+            color: #FFFFFF !important;
+            font-weight: 800 !important;
         }
 
+        .step-item.completed .step-label {
+            color: #A7F3D0 !important;
+        }
+
+        /* Step Headings — LARGER, BOLD, HIGH CONTRAST */
         .wizard-step {
             display: none;
             animation: fadeIn 0.25s ease;
         }
-
         .wizard-step.active {
             display: block;
         }
 
+        .form-pane h2,
+        #step1Title,
+        #step2Title {
+            font-family: var(--font-display) !important;
+            font-size: 1.75rem !important;
+            font-weight: 800 !important;
+            line-height: 1.2 !important;
+            letter-spacing: -0.02em !important;
+            color: #FFFFFF !important;
+            margin: 0 0 0.45rem 0 !important;
+        }
+
+        .form-pane h3,
+        .form-pane h4 {
+            font-family: var(--font-display) !important;
+            color: #FFFFFF !important;
+            font-size: 1.12rem !important;
+            font-weight: 800 !important;
+        }
+
+        #step1Desc,
+        #step2Desc,
+        .wizard-step > p {
+            font-size: 0.96rem !important;
+            color: #CBD5E1 !important;
+            margin-bottom: 1.65rem !important;
+            line-height: 1.5 !important;
+        }
+
+        /* Form Rows, Labels & High-Contrast Inputs */
         .form-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 1rem;
-            margin-bottom: 1rem;
+            gap: 1.1rem;
+            margin-bottom: 1.1rem;
         }
 
         .form-group {
-            margin-bottom: 1rem;
+            margin-bottom: 1.1rem;
         }
 
-        .form-group label {
+        .form-pane label {
             display: block;
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: #334155;
-            margin-bottom: 0.35rem;
+            font-size: 0.9rem !important;
+            font-weight: 700 !important;
+            color: #F1F5F9 !important;
+            margin-bottom: 0.42rem;
+            letter-spacing: -0.005em;
         }
 
-        .form-control {
+        .form-pane .form-control,
+        .form-pane input[type="text"],
+        .form-pane input[type="email"],
+        .form-pane input[type="tel"],
+        .form-pane input[type="number"],
+        .form-pane input[type="date"],
+        .form-pane select,
+        .form-pane textarea {
             width: 100%;
-            border: 1px solid #CBD5E1;
-            border-radius: 6px;
-            padding: 0.55rem 0.75rem;
-            font-size: 0.9rem;
-            color: var(--text-main);
+            box-sizing: border-box;
+            background: #040B1A !important;
+            border: 1.5px solid rgba(148, 163, 184, 0.36) !important;
+            border-radius: 12px !important;
+            padding: 0.78rem 0.95rem !important;
+            font-family: var(--font-sans) !important;
+            font-size: 0.96rem !important;
+            font-weight: 500 !important;
+            color: #FFFFFF !important;
             outline: none;
-            transition: border-color 0.15s;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
         }
 
-        .form-control:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 2px rgba(15, 42, 74, 0.1);
+        .form-pane .form-control::placeholder,
+        .form-pane input::placeholder,
+        .form-pane textarea::placeholder {
+            color: #94A3B8 !important;
         }
 
+        .form-pane .form-control:focus,
+        .form-pane input:focus,
+        .form-pane select:focus,
+        .form-pane textarea:focus {
+            border-color: #38BDF8 !important;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22) !important;
+            background: #061026 !important;
+        }
+
+        .form-pane select option {
+            background: #071126;
+            color: #FFFFFF;
+        }
+
+        .form-pane .rut-valid {
+            border-color: #34D399 !important;
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18) !important;
+        }
+
+        .form-pane .rut-invalid {
+            border-color: #FB7185 !important;
+            box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.2) !important;
+        }
+
+        .rut-error-text {
+            color: #FECDD3 !important;
+            background: rgba(159, 18, 57, 0.45) !important;
+            border-left: 3px solid #FB7185 !important;
+            padding: 0.35rem 0.65rem !important;
+            border-radius: 6px !important;
+            font-size: 0.8rem !important;
+            font-weight: 600 !important;
+            margin-top: 0.35rem;
+            display: none;
+        }
+
+        /* Harmonize ALL Inline Light Sub-Cards Injected by Step 1 / Step 3 / Step 4 JS */
+        .form-pane [style*="background:#F8FAFC"],
+        .form-pane [style*="background: #F8FAFC"],
+        .form-pane [style*="background:#FFFFFF"],
+        .form-pane [style*="background: #FFFFFF"],
+        .form-pane [style*="background:#F1F5F9"],
+        .form-pane [style*="background:#EFF6FF"],
+        .form-pane [style*="background:#F0FDF4"],
+        .form-pane [style*="background:#FEFCE8"],
+        .form-pane [style*="background:#FAF5FF"],
+        .form-pane [style*="background:#FFFBEB"],
+        .form-pane [style*="background:#F0F9FF"],
+        .form-pane [style*="background:#EEF2FF"] {
+            background: rgba(7, 17, 38, 0.88) !important;
+            border-color: rgba(148, 163, 184, 0.28) !important;
+            color: #E2E8F0 !important;
+            border-radius: 14px !important;
+        }
+
+        .form-pane [style*="color:#0F2A4A"],
+        .form-pane [style*="color: #0F2A4A"],
+        .form-pane [style*="color:#334155"],
+        .form-pane [style*="color:#1E3A8A"],
+        .form-pane [style*="color:#1E40AF"],
+        .form-pane [style*="color:#0369A1"],
+        .form-pane [style*="color:#4338CA"],
+        .form-pane [style*="color:#6B21A8"],
+        .form-pane [style*="color:var(--primary)"] {
+            color: #FFFFFF !important;
+        }
+
+        .form-pane [style*="color:#475569"],
+        .form-pane [style*="color:#64748B"],
+        .form-pane small,
+        .form-pane .text-muted {
+            color: #CBD5E1 !important;
+        }
+
+        .form-pane [style*="color:#065F46"],
+        .form-pane [style*="color:#166534"],
+        .form-pane [style*="color:#059669"] {
+            color: #6EE7B7 !important;
+        }
+
+        .form-pane [style*="color:#92400E"],
+        .form-pane [style*="color:#B45309"],
+        .form-pane [style*="color:#854D0E"],
+        .form-pane [style*="color:#D97706"] {
+            color: #FDE68A !important;
+        }
+
+        .form-pane [style*="background:#DCFCE7"] {
+            background: rgba(16, 185, 129, 0.22) !important;
+            color: #A7F3D0 !important;
+        }
+
+        .form-pane [style*="background:#FEF3C7"] {
+            background: rgba(245, 158, 11, 0.22) !important;
+            color: #FDE68A !important;
+            border-color: rgba(251, 191, 36, 0.45) !important;
+        }
+
+        /* Wizard Action Footer & Buttons */
         .wizard-actions {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-top: 2rem;
+            gap: 1rem;
+            margin-top: 2.25rem;
             padding-top: 1.5rem;
-            border-top: 1px solid var(--border);
+            border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
         }
 
-        /* Previsualizador Derecha (40%) */
+        .form-pane .btn-cta {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            border-radius: 9999px !important;
+            padding: 0.85rem 1.75rem !important;
+            font-family: var(--font-display) !important;
+            font-size: 0.95rem !important;
+            font-weight: 800 !important;
+            background: #FFFFFF !important;
+            color: #030816 !important;
+            border: none !important;
+            cursor: pointer;
+            box-shadow: 0 0 28px rgba(255, 255, 255, 0.30);
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .form-pane .btn-cta:hover {
+            transform: translateY(-1px) scale(1.02);
+            background: #E0F2FE !important;
+        }
+
+        .form-pane .btn-secondary-vault {
+            background: rgba(255, 255, 255, 0.08) !important;
+            color: #FFFFFF !important;
+            border: 1px solid rgba(255, 255, 255, 0.30) !important;
+            box-shadow: none !important;
+        }
+
+        .form-pane .btn-secondary-vault:hover {
+            background: rgba(255, 255, 255, 0.16) !important;
+            border-color: #FFFFFF !important;
+        }
+
+        #btnEmitirUniversal {
+            background: linear-gradient(135deg, #7DD3FC 0%, #38BDF8 45%, #FFFFFF 100%) !important;
+            color: #030816 !important;
+            padding: 0.95rem 2.1rem !important;
+            font-size: 1rem !important;
+            box-shadow: 0 0 34px rgba(56, 189, 248, 0.50) !important;
+        }
+
+        /* =====================================================================
+           4. RIGHT PANE — LIVE LEGAL DOCUMENT SHOWCASE (44%)
+           ===================================================================== */
         .preview-pane {
             position: sticky;
-            top: 5rem;
-            background: #FFFFFF;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow-sm);
+            top: 6.4rem;
+            background: linear-gradient(165deg, rgba(13, 26, 54, 0.96) 0%, rgba(5, 11, 25, 0.98) 100%) !important;
+            border-radius: 22px !important;
+            border: 1px solid var(--vault-border) !important;
+            box-shadow: 0 28px 65px -12px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
             display: flex;
             flex-direction: column;
-            max-height: calc(100vh - 6.5rem);
+            max-height: calc(100vh - 7.6rem);
+            overflow: hidden;
         }
 
         .preview-header {
-            padding: 1rem 1.25rem;
-            border-bottom: 1px solid var(--border);
+            padding: 1.05rem 1.4rem !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: #F8FAFC;
-            border-top-left-radius: 12px;
-            border-top-right-radius: 12px;
+            background: rgba(4, 10, 24, 0.92) !important;
         }
 
         .preview-header h3 {
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: var(--primary);
+            margin: 0;
+            font-family: var(--font-display) !important;
+            font-size: 1.05rem !important;
+            font-weight: 800 !important;
+            color: #FFFFFF !important;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.6rem;
         }
 
-        .preview-body {
-            padding: 1.75rem;
+        .sn-live-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #34D399;
+            box-shadow: 0 0 10px #34D399;
+            display: inline-block;
+        }
+
+        .sn-preview-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .sn-zoom-btn {
+            background: rgba(255, 255, 255, 0.10);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #FFFFFF;
+            border-radius: 8px;
+            padding: 0.25rem 0.55rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .sn-zoom-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .sn-paper-stage {
+            padding: 1.15rem;
+            background: #060E20;
             overflow-y: auto;
             flex: 1;
-            background: #FFFFFF;
-            font-size: 0.85rem;
-            line-height: 1.6;
-            color: #334155;
+        }
+
+        /* Crisp White Notarial Legal Paper Inside the Dark Vault Frame */
+        .preview-body {
+            padding: 2.1rem 2rem !important;
+            background: #FFFFFF !important;
+            border-radius: 12px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(226, 232, 240, 0.9);
+            font-size: 0.88rem;
+            line-height: 1.68;
+            color: #1E293B !important;
             position: relative;
+            min-height: 480px;
         }
 
         .watermark {
             position: absolute;
             top: 50%;
             left: 50%;
-            transform: translate(-50%, -50%) rotate(-35deg);
-            font-size: 3.5rem;
+            transform: translate(-50%, -50%) rotate(-32deg);
+            font-family: var(--font-display);
+            font-size: 3.4rem;
             font-weight: 900;
-            color: rgba(15, 42, 74, 0.05);
+            letter-spacing: 0.12em;
+            color: rgba(15, 23, 42, 0.045);
             pointer-events: none;
             white-space: nowrap;
             text-transform: uppercase;
@@ -368,114 +1027,262 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
 
         .preview-doc-title {
             text-align: center;
+            font-family: var(--font-display);
             font-weight: 800;
-            font-size: 1.05rem;
-            color: var(--primary);
-            margin-bottom: 0.35rem;
+            font-size: 1.18rem !important;
+            color: #0F172A !important;
+            margin-bottom: 0.4rem;
             text-transform: uppercase;
+            letter-spacing: -0.01em;
         }
 
         .preview-doc-subtitle {
             text-align: center;
-            font-size: 0.8rem;
-            color: #64748B;
+            font-size: 0.82rem;
+            color: #475569 !important;
             margin-bottom: 1.5rem;
+            padding-bottom: 0.9rem;
+            border-bottom: 2px solid #E2E8F0;
             font-weight: 600;
         }
 
         .preview-clause-title {
-            font-weight: 700;
-            color: var(--primary);
-            margin-top: 1rem;
+            font-family: var(--font-display);
+            font-weight: 800;
+            color: #0F172A !important;
+            margin-top: 1.15rem;
             margin-bottom: 0.35rem;
         }
 
         .highlight-var {
-            background: #FEF3C7;
-            padding: 0 3px;
-            border-radius: 3px;
-            font-weight: 600;
-            color: #92400E;
+            background: #E0F2FE !important;
+            padding: 1px 5px !important;
+            border-radius: 4px !important;
+            font-weight: 700 !important;
+            color: #0369A1 !important;
+            border-bottom: 1.5px solid #38BDF8;
         }
 
-        @media (max-width: 1024px) {
+        @media (max-width: 1120px) {
+            .sn-capsule-nav {
+                display: none;
+            }
             .wizard-container {
                 grid-template-columns: 1fr;
             }
             .preview-pane {
                 position: static;
-                max-height: 500px;
+                max-height: 640px;
+            }
+            .sn-brand-emblem {
+                width: 58px;
+                height: 58px;
+            }
+            .sn-brand-title {
+                font-size: 27px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .form-pane {
+                padding: 1.35rem !important;
+            }
+            .sn-studio-banner-card {
+                padding: 1.25rem;
+            }
+            .sn-switcher-box {
+                min-width: 100%;
             }
         }
     </style>
 </head>
 <body>
 
-    <!-- Header Limpio -->
-    <header class="site-header">
-        <div class="nav-container">
-            <a href="index.php" class="brand-logo">
-                <img src="assets/logos/sinnotario-logo.png" alt="SinNotario.cl Logo">
+    <!-- Architectural Vault Background -->
+    <div class="sn-vault-backdrop" aria-hidden="true"></div>
+
+    <!-- 1. EXECUTIVE NAVBAR (1:1 WITH SINNOTARIO VAULT HOME) -->
+    <header class="sn-vault-header">
+        <div class="sn-vault-header-inner">
+            <!-- 3D Sculpted Chrome & Deep-Black Brand Mark (No .cl, Flush-Left) -->
+            <a href="/" class="sn-brand-link">
+                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="sn-brand-emblem" aria-label="SinNotario">
+                    <defs>
+                        <linearGradient id="snOuterChrome" x1="10" y1="6" x2="110" y2="114" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FFFFFF" />
+                            <stop offset="22%" stop-color="#CBD5E1" />
+                            <stop offset="46%" stop-color="#334155" />
+                            <stop offset="53%" stop-color="#F8FAFC" />
+                            <stop offset="78%" stop-color="#64748B" />
+                            <stop offset="100%" stop-color="#E2E8F0" />
+                        </linearGradient>
+                        <linearGradient id="snInnerBevel" x1="18" y1="110" x2="102" y2="12" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#020409" />
+                            <stop offset="48%" stop-color="#334155" />
+                            <stop offset="100%" stop-color="#F1F5F9" />
+                        </linearGradient>
+                        <radialGradient id="snObsidianCore" cx="50%" cy="34%" r="72%">
+                            <stop offset="0%" stop-color="#141B29" />
+                            <stop offset="52%" stop-color="#070A11" />
+                            <stop offset="100%" stop-color="#020306" />
+                        </radialGradient>
+                        <linearGradient id="sn3dSidewall" x1="30" y1="30" x2="90" y2="95" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#475569" />
+                            <stop offset="50%" stop-color="#1E293B" />
+                            <stop offset="100%" stop-color="#090D16" />
+                        </linearGradient>
+                        <linearGradient id="snLetterChromeBright" x1="25" y1="30" x2="65" y2="88" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FFFFFF" />
+                            <stop offset="32%" stop-color="#F1F5F9" />
+                            <stop offset="50%" stop-color="#64748B" />
+                            <stop offset="56%" stop-color="#FFFFFF" />
+                            <stop offset="84%" stop-color="#CBD5E1" />
+                            <stop offset="100%" stop-color="#F8FAFC" />
+                        </linearGradient>
+                        <linearGradient id="snLetterPlatinum" x1="56" y1="28" x2="96" y2="90" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#F8FAFC" />
+                            <stop offset="36%" stop-color="#CBD5E1" />
+                            <stop offset="51%" stop-color="#475569" />
+                            <stop offset="58%" stop-color="#E2E8F0" />
+                            <stop offset="100%" stop-color="#94A3B8" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M32 8 H88 L112 32 V88 L88 112 H32 L8 88 V32 Z" fill="#020307" transform="translate(0, 3.5)" />
+                    <path d="M32 6 H88 L114 32 V88 L88 114 H32 L6 88 V32 Z" fill="url(#snOuterChrome)" />
+                    <path d="M34.5 10.5 H85.5 L109.5 34.5 V85.5 L85.5 109.5 H34.5 L10.5 85.5 V34.5 Z" fill="url(#snInnerBevel)" />
+                    <path d="M36.5 13.5 H83.5 L106.5 36.5 V83.5 L83.5 106.5 H36.5 L13.5 83.5 V36.5 Z" fill="url(#snObsidianCore)" />
+                    <circle cx="60" cy="60" r="41.5" stroke="url(#snOuterChrome)" stroke-opacity="0.32" stroke-width="1.2" />
+                    <circle cx="60" cy="60" r="37.5" stroke="#94A3B8" stroke-opacity="0.18" stroke-width="0.75" stroke-dasharray="3 4" />
+                    <rect x="58.5" y="15.5" width="3" height="5.5" rx="1" fill="#E2E8F0" fill-opacity="0.75" />
+                    <rect x="58.5" y="99" width="3" height="5.5" rx="1" fill="#94A3B8" fill-opacity="0.6" />
+                    <rect x="15.5" y="58.5" width="5.5" height="3" rx="1" fill="#E2E8F0" fill-opacity="0.7" />
+                    <rect x="99" y="58.5" width="5.5" height="3" rx="1" fill="#94A3B8" fill-opacity="0.6" />
+                    <g transform="translate(2.2, 3.2)" fill="url(#sn3dSidewall)">
+                        <path d="M53.5 36.5 H33.5 L26.5 43.5 V53.5 L33.5 59.5 H46.5 L48.5 61.5 V68.5 L46.5 70.5 H26.5 V80.5 H48.5 L56.5 72.5 V60.5 L49.5 54.5 H36.5 L35 53 V47.5 L37 45.5 H53.5 V36.5 Z" />
+                        <path d="M61.5 80.5 V36.5 H71.5 L85.5 61.5 V36.5 H94.5 V80.5 H84.5 L70.5 55.5 V80.5 H61.5 Z" />
+                    </g>
+                    <g transform="translate(1.0, 1.5)" fill="#334155">
+                        <path d="M53.5 36.5 H33.5 L26.5 43.5 V53.5 L33.5 59.5 H46.5 L48.5 61.5 V68.5 L46.5 70.5 H26.5 V80.5 H48.5 L56.5 72.5 V60.5 L49.5 54.5 H36.5 L35 53 V47.5 L37 45.5 H53.5 V36.5 Z" />
+                        <path d="M61.5 80.5 V36.5 H71.5 L85.5 61.5 V36.5 H94.5 V80.5 H84.5 L70.5 55.5 V80.5 H61.5 Z" />
+                    </g>
+                    <path d="M53.5 36.5 H33.5 L26.5 43.5 V53.5 L33.5 59.5 H46.5 L48.5 61.5 V68.5 L46.5 70.5 H26.5 V80.5 H48.5 L56.5 72.5 V60.5 L49.5 54.5 H36.5 L35 53 V47.5 L37 45.5 H53.5 V36.5 Z" fill="url(#snLetterChromeBright)" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="0.75" />
+                    <path d="M61.5 80.5 V36.5 H71.5 L85.5 61.5 V36.5 H94.5 V80.5 H84.5 L70.5 55.5 V80.5 H61.5 Z" fill="url(#snLetterPlatinum)" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="0.75" />
+                    <polygon points="59,54 61.5,58.5 59,63 56.5,58.5" fill="#FFFFFF" fill-opacity="0.95" />
+                </svg>
+                <div>
+                    <div class="sn-chrome-wordmark sn-brand-title">SinNotario</div>
+                    <div class="sn-brand-sub">
+                        <span class="sn-brand-sub-line"></span>
+                        <span>Bóveda Legal Digital</span>
+                    </div>
+                </div>
             </a>
-            <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
-                <span class="card-category <?= htmlspecialchars($tpl['categoria']) ?>"><?= ucfirst(htmlspecialchars($tpl['categoria'])) ?></span>
-                <div style="position:relative; display:inline-flex; align-items:center;">
-                    <select id="headerTemplateSwitcher" onchange="if(this.value) window.location.href='redactar.php?slug='+this.value" 
-                            style="font-size: 0.92rem; font-weight: 700; color: #0F2A4A; background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 0.4rem 2rem 0.4rem 0.75rem; cursor: pointer; outline: none; appearance: none; -webkit-appearance: none; -moz-appearance: none; box-shadow: 0 1px 2px rgba(0,0,0,0.05); max-width: 380px;">
+
+            <!-- Center Smoked-Glass Capsule Menu -->
+            <nav class="sn-capsule-nav" aria-label="Navegación principal">
+                <a href="/" class="sn-nav-item">Inicio</a>
+                <a href="/#catalogo" class="sn-nav-item active">Contratos</a>
+                <a href="/subir-documento.php" class="sn-nav-item sn-nav-item-pdf">
+                    <i class="fas fa-file-upload"></i> Subir mi PDF
+                </a>
+                <a href="/#verificar" class="sn-nav-item">Verificar Firma</a>
+                <a href="/#empresas" class="sn-nav-item">Empresas</a>
+            </nav>
+
+            <!-- Right Executive Actions -->
+            <div class="sn-header-actions">
+                <?php if ($isWizardSandbox): ?>
+                    <button type="button" onclick="fillDemoData()" class="sn-btn-glass" title="Autocompletar con datos de prueba">
+                        <i class="fas fa-bolt" style="color:#38BDF8;"></i> Rellenar Demo
+                    </button>
+                <?php endif; ?>
+
+                <?php if ($currentUser): ?>
+                    <?php if ($isB2bUser): ?>
+                        <a href="empresas.php" class="sn-btn-white-pill">
+                            <i class="fas fa-building" style="color:#0284C7;"></i> Panel Empresa
+                        </a>
+                    <?php else: ?>
+                        <a href="mi-cuenta.php" class="sn-btn-white-pill">
+                            <i class="fas fa-folder-open" style="color:#0284C7;"></i> Mi Bóveda
+                        </a>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <a href="login.php" class="sn-btn-glass">
+                        <i class="fas fa-lock" style="color:#7DD3FC;"></i> Mi Cuenta
+                    </a>
+                <?php endif; ?>
+
+                <a href="/#catalogo" class="sn-btn-glass" title="Volver al catálogo">
+                    <i class="fas fa-arrow-left"></i> Catálogo
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. DOCUMENT STUDIO HERO BANNER + LIVE TEMPLATE SWITCHER -->
+    <section class="sn-studio-banner">
+        <div class="sn-studio-banner-card">
+            <div>
+                <div class="sn-studio-badges">
+                    <span class="sn-pill-emerald">
+                        <i class="fas fa-check-circle"></i> Validez Legal Ley N° 19.799
+                    </span>
+                    <span class="sn-pill-sky">
+                        <i class="fas fa-bolt"></i> <?= ucfirst(htmlspecialchars($tpl['categoria'])) ?> · ~<?= (int)($tpl['tiempo_estimado_min'] ?? 5) ?> min
+                    </span>
+                    <span class="sn-pill-sky">
+                        <?= $precioFormatted ?> CLP · Firma Incluida
+                    </span>
+                </div>
+                <h1 class="sn-studio-main-title">
+                    <?= htmlspecialchars($tpl['nombre']) ?>
+                </h1>
+                <p class="sn-studio-subtitle">
+                    Completa los datos a la izquierda y observa cómo se redacta tu documento legal en vivo a la derecha.
+                </p>
+            </div>
+
+            <div class="sn-switcher-box">
+                <span class="sn-switcher-label">Cambiar instrumento legal</span>
+                <div class="sn-switcher-select-wrap">
+                    <select id="headerTemplateSwitcher" onchange="if(this.value) window.location.href='redactar.php?slug='+this.value">
                         <?php foreach ($allTemplatesList as $at): ?>
                             <option value="<?= htmlspecialchars($at['slug']) ?>" <?= $at['slug'] === $tpl['slug'] ? 'selected' : '' ?>>
                                 [<?= ucfirst(htmlspecialchars($at['categoria'])) ?>] <?= htmlspecialchars($at['nombre']) ?>
                             </option>
                         <?php endforeach; ?>
                     </select>
-                    <i class="fas fa-chevron-down" style="position:absolute; right:10px; pointer-events:none; font-size:0.75rem; color:#64748B;"></i>
+                    <i class="fas fa-chevron-down" style="position:absolute; right:14px; pointer-events:none; font-size:0.8rem; color:#7DD3FC;"></i>
                 </div>
             </div>
-            <div style="display:flex; align-items:center; gap:10px;">
-                <?php if ($isWizardSandbox): ?>
-                    <button type="button" onclick="fillDemoData()" class="btn-cta" style="background:#FEF3C7; border:1px solid #F59E0B; color:#92400E !important; font-size:0.8rem; padding:0.4rem 0.8rem; font-weight:700;" title="Rellenar campos automáticamente con datos de prueba">
-                        <i class="fas fa-flask"></i> Rellenar Demo
-                    </button>
-                <?php endif; ?>
-                <?php if ($currentUser): ?>
-                    <?php if ($isB2bUser): ?>
-                        <a href="empresas.php" class="btn-cta btn-gold" style="font-size:0.85rem; padding:0.4rem 0.8rem; font-weight:800; color:#0A1C33;">
-                            <i class="fas fa-building"></i> Panel Empresa
-                        </a>
-                    <?php else: ?>
-                        <a href="mi-cuenta.php" class="btn-cta" style="background:#0F2A4A; color:#FFFFFF !important; font-size:0.85rem; padding:0.4rem 0.8rem;">
-                            <i class="fas fa-folder-open"></i> Mi Bóveda (<?= htmlspecialchars($currentUser['nombre']) ?>)
-                        </a>
-                    <?php endif; ?>
-                <?php endif; ?>
-                <a href="index.php" class="btn-cta" style="background:#F1F5F9; color:#334155 !important;">
-                    <i class="fas fa-times"></i> Salir
-                </a>
-            </div>
         </div>
-    </header>
+    </section>
 
-    <!-- Wizard Universal Split View 60/40 -->
+    <!-- 3. WIZARD UNIVERSAL SPLIT VIEW (CONSOLE + LIVE DOCUMENT VIEWER) -->
     <main class="wizard-container">
         
-        <!-- Formulario Izquierda (60%) -->
+        <!-- Formulario Izquierda -->
         <div class="form-pane">
             <div class="step-progress-bar">
-                <div id="pStep1" class="step-item active">
+                <div id="pStep1" class="step-item active" onclick="goToUniversalStep(1)">
                     <div class="step-bubble">1</div>
                     <div class="step-label" id="lblStep1">Titular / Parte A</div>
                 </div>
-                <div id="pStep2" class="step-item">
+                <div id="pStep2" class="step-item" onclick="goToUniversalStep(2)">
                     <div class="step-bubble">2</div>
                     <div class="step-label" id="lblStep2">Contraparte B</div>
                 </div>
-                <div id="pStep3" class="step-item">
+                <div id="pStep3" class="step-item" onclick="goToUniversalStep(3)">
                     <div class="step-bubble">3</div>
-                    <div class="step-label" id="lblStep3">Detalles</div>
+                    <div class="step-label" id="lblStep3">Condiciones</div>
                 </div>
-                <div id="pStep4" class="step-item">
+                <div id="pStep4" class="step-item" onclick="goToUniversalStep(4)">
                     <div class="step-bubble">4</div>
-                    <div class="step-label" id="lblStep4">Revisión & Pago</div>
+                    <div class="step-label" id="lblStep4">Revisión y Firma</div>
                 </div>
             </div>
 
@@ -483,23 +1290,22 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                 
                 <!-- PASO 1: PARTE A / TITULAR -->
                 <div id="step1" class="wizard-step active">
-                    <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;" id="step1Title">
+                    <h2 id="step1Title">
                         Paso 1: Datos del Titular / Primer Compareciente
                     </h2>
-                    <p style="font-size: 0.85rem; color: #64748B; margin-bottom: 1.5rem;" id="step1Desc">
-                        Ingresa los datos de identificación oficial. Se validará con RUT para la firma electrónica.
+                    <p id="step1Desc">
+                        Ingresa los datos oficiales. Se validarán matemáticamente con RUT para la firma electrónica.
                     </p>
 
-                    <!-- CONTENEDOR DINÁMICO DEL SELECTOR DE MODALIDAD / VARIANTE DE PLANTILLA (PASO 1) -->
                     <div id="step1ModalidadSelectorWrap" style="display:none; margin-bottom:1.5rem;"></div>
 
                     <!-- Representación Legal de Empresa (Opcional) -->
-                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:0.75rem 1rem; margin-bottom:1.25rem;">
-                        <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.85rem; font-weight:700; color:#0F2A4A; cursor:pointer; margin:0;">
-                            <input type="checkbox" id="f_parte_a_es_rep" onchange="toggleParteARepresentante()">
-                            <span><i class="fas fa-building"></i> Esta parte comparece y firma como Representante Legal de una Empresa</span>
+                    <div style="background:rgba(7,17,38,0.88); border:1px solid rgba(148,163,184,0.28); border-radius:14px; padding:0.95rem 1.15rem; margin-bottom:1.35rem;">
+                        <label style="display:flex; align-items:center; gap:0.65rem; font-size:0.9rem; font-weight:700; color:#FFFFFF; cursor:pointer; margin:0;">
+                            <input type="checkbox" id="f_parte_a_es_rep" onchange="toggleParteARepresentante()" style="width:18px; height:18px; accent-color:#38BDF8;">
+                            <span><i class="fas fa-building" style="color:#38BDF8; margin-right:4px;"></i> Comparece y firma como Representante Legal de una Empresa</span>
                         </label>
-                        <div id="parteARepFields" style="display:none; margin-top:0.75rem; border-top:1px dashed #CBD5E1; padding-top:0.75rem;">
+                        <div id="parteARepFields" style="display:none; margin-top:0.9rem; border-top:1px dashed rgba(148,163,184,0.3); padding-top:0.9rem;">
                             <div class="form-row">
                                 <div class="form-group">
                                     <label>Razón Social de la Empresa Representada *</label>
@@ -553,7 +1359,7 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Correo Electrónico (Para recibir enlace de firma) *</label>
+                            <label>Correo Electrónico (Recibirá enlace de firma) *</label>
                             <input type="email" id="f_parte_a_email" class="form-control" placeholder="juan.perez@ejemplo.cl" value="<?= $isWizardSandbox ? 'juan.perez@ejemplo.cl' : '' ?>">
                         </div>
                         <div class="form-group">
@@ -581,23 +1387,22 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                     </div>
                 </div>
 
-                <!-- PASO 2: PARTE B / CONTRAPARTE (Omitible en declaraciones unipersonales) -->
+                <!-- PASO 2: PARTE B / CONTRAPARTE -->
                 <div id="step2" class="wizard-step">
-                    <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;" id="step2Title">
+                    <h2 id="step2Title">
                         Paso 2: Datos de la Contraparte
                     </h2>
-                    <p style="font-size: 0.85rem; color: #64748B; margin-bottom: 1.5rem;" id="step2Desc">
-                        Ingresa los datos de la segunda parte compareciente para el despacho de su enlace de firma.
+                    <p id="step2Desc">
+                        Ingresa los datos de la segunda parte compareciente para enviarle su enlace de firma.
                     </p>
 
                     <div id="parteBFieldsWrap">
-                        <!-- Representación Legal de Empresa Contraparte (Opcional) -->
-                        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:0.75rem 1rem; margin-bottom:1.25rem;">
-                            <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.85rem; font-weight:700; color:#0F2A4A; cursor:pointer; margin:0;">
-                                <input type="checkbox" id="f_parte_b_es_rep" onchange="toggleParteBRepresentante()">
-                                <span><i class="fas fa-building"></i> Esta parte comparece y firma como Representante Legal de una Empresa</span>
+                        <div style="background:rgba(7,17,38,0.88); border:1px solid rgba(148,163,184,0.28); border-radius:14px; padding:0.95rem 1.15rem; margin-bottom:1.35rem;">
+                            <label style="display:flex; align-items:center; gap:0.65rem; font-size:0.9rem; font-weight:700; color:#FFFFFF; cursor:pointer; margin:0;">
+                                <input type="checkbox" id="f_parte_b_es_rep" onchange="toggleParteBRepresentante()" style="width:18px; height:18px; accent-color:#38BDF8;">
+                                <span><i class="fas fa-building" style="color:#38BDF8; margin-right:4px;"></i> Comparece y firma como Representante Legal de una Empresa</span>
                             </label>
-                            <div id="parteBRepFields" style="display:none; margin-top:0.75rem; border-top:1px dashed #CBD5E1; padding-top:0.75rem;">
+                            <div id="parteBRepFields" style="display:none; margin-top:0.9rem; border-top:1px dashed rgba(148,163,184,0.3); padding-top:0.9rem;">
                                 <div class="form-row">
                                     <div class="form-group">
                                         <label>Razón Social de la Empresa Representada *</label>
@@ -672,18 +1477,18 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                         </div>
                     </div>
 
-                    <!-- Firmantes Adicionales Dinámicos (Avales, Co-deudores, Testigos o Partes Extras) -->
-                    <div id="extraSignersRedactarWrap" style="margin-top:1.5rem; border-top:1px solid #E2E8F0; padding-top:1.25rem;">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                    <!-- Firmantes Adicionales Dinámicos -->
+                    <div id="extraSignersRedactarWrap" style="margin-top:1.5rem; border-top:1px solid rgba(255,255,255,0.14); padding-top:1.35rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:0.75rem;">
                             <div>
-                                <h4 style="font-size:0.95rem; font-weight:800; color:var(--primary); margin:0;">
-                                    <i class="fas fa-user-plus"></i> Firmantes Adicionales (Opcional)
+                                <h4 style="margin:0;">
+                                    <i class="fas fa-user-plus" style="color:#38BDF8;"></i> Firmantes Adicionales (Opcional)
                                 </h4>
-                                <p style="font-size:0.8rem; color:#64748B; margin:0.2rem 0 0;">
-                                    ¿Deseas incorporar más firmantes (ej. Aval, Codeudor solidario, Testigo o Socios)?
+                                <p style="font-size:0.85rem; color:#CBD5E1; margin:0.25rem 0 0;">
+                                    Incorpora avales, codeudores solidarios, testigos o socios adicionales.
                                 </p>
                             </div>
-                            <button type="button" class="btn-cta" style="background:#0F2A4A; color:white !important; font-size:0.8rem; padding:0.4rem 0.85rem;" onclick="addRedactarExtraSigner()">
+                            <button type="button" class="btn-cta btn-secondary-vault" style="padding:0.55rem 1.15rem !important; font-size:0.84rem !important;" onclick="addRedactarExtraSigner()">
                                 + Agregar Firmante
                             </button>
                         </div>
@@ -691,14 +1496,14 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                     </div>
 
                     <!-- Mensaje para declaraciones juradas unipersonales -->
-                    <div id="unipersonalNotice" style="display:none; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:1.25rem; text-align:center;">
-                        <i class="fas fa-user-check fa-2x" style="color:var(--success); margin-bottom:0.5rem;"></i>
-                        <h4 style="font-size:0.95rem; font-weight:700; color:var(--primary);">Trámite Unipersonal</h4>
-                        <p style="font-size:0.85rem; color:#64748B;">Este documento solo requiere la comparecencia y firma del titular declarante (no intervienen contrapartes adicionales).</p>
+                    <div id="unipersonalNotice" style="display:none; background:rgba(16,185,129,0.12); border:1px solid rgba(52,211,153,0.4); border-radius:14px; padding:1.5rem; text-align:center;">
+                        <i class="fas fa-user-check fa-2x" style="color:#34D399; margin-bottom:0.5rem;"></i>
+                        <h4 style="margin:0 0 0.35rem;">Trámite Unipersonal</h4>
+                        <p style="font-size:0.9rem; color:#E2E8F0; margin:0;">Este documento solo requiere la firma del titular declarante.</p>
                     </div>
 
                     <div class="wizard-actions">
-                        <button type="button" class="btn-cta" style="background:#F1F5F9; color:#334155 !important;" onclick="prevUniversalStep(1)">
+                        <button type="button" class="btn-cta btn-secondary-vault" onclick="prevUniversalStep(1)">
                             <i class="fas fa-arrow-left"></i> Volver
                         </button>
                         <button type="button" class="btn-cta" onclick="nextUniversalStep(3)">
@@ -709,207 +1514,199 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
 
                 <!-- PASO 3: DETALLES, CONDICIONES Y VARIABLES ESPECÍFICAS -->
                 <div id="step3" class="wizard-step">
-                    <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">
-                        Paso 3: Condiciones Específicas del Documento
+                    <h2>
+                        Paso 3: Condiciones del Documento
                     </h2>
-                    <p style="font-size: 0.85rem; color: #64748B; margin-bottom: 1.5rem;">
-                        Configura las cláusulas, montos, fechas y destinos particulares de este instrumento.
+                    <p>
+                        Personaliza montos, fechas y cláusulas específicas; verás cada cambio reflejado de inmediato en el contrato.
                     </p>
 
-                    <div id="dynamicSpecificFields">
-                        <!-- Campos inyectados según plantilla -->
-                    </div>
+                    <div id="dynamicSpecificFields"></div>
 
                     <div class="wizard-actions">
-                        <button type="button" class="btn-cta" style="background:#F1F5F9; color:#334155 !important;" onclick="prevUniversalStep(2)">
+                        <button type="button" class="btn-cta btn-secondary-vault" onclick="prevUniversalStep(2)">
                             <i class="fas fa-arrow-left"></i> Volver
                         </button>
                         <button type="button" class="btn-cta" onclick="nextUniversalStep(4)">
-                            Siguiente: Revisar y Finalizar <i class="fas fa-arrow-right"></i>
+                            Siguiente: Revisar y Firmar <i class="fas fa-arrow-right"></i>
                         </button>
                     </div>
                 </div>
 
                 <!-- PASO 4: REVISIÓN Y DESPACHO -->
                 <div id="step4" class="wizard-step">
-                    <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--primary); margin-bottom: 0.5rem;">
-                        Paso 4: Resumen de la Orden y Emisión
+                    <h2>
+                        Paso 4: Certificación y Emisión
                     </h2>
-                    <p style="font-size: 0.85rem; color: #64748B; margin-bottom: 1.5rem;">
-                        Al confirmar, se emitirá el borrador protegido con sellado criptográfico y código único QR.
+                    <p>
+                        Elige el tipo de firma electrónica y confirma la emisión con custodia criptográfica QR.
                     </p>
 
                     <!-- Selector de Nivel de Certificación Legal (FES vs FEA) -->
-                    <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:12px; padding:1.25rem; margin-bottom:1.5rem; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-                        <label style="display:block; font-size:0.92rem; font-weight:800; color:#0F2A4A; margin-bottom:0.25rem;">
-                            <i class="fas fa-stamp" style="color:var(--accent);"></i> Selecciona el Nivel de Certificación Legal:
+                    <div style="background:rgba(4,10,24,0.75); border:1px solid rgba(186,230,253,0.24); border-radius:16px; padding:1.35rem; margin-bottom:1.5rem;">
+                        <label style="display:block; font-size:1rem !important; font-weight:800 !important; color:#FFFFFF !important; margin-bottom:0.25rem;">
+                            <i class="fas fa-shield-alt" style="color:#38BDF8;"></i> Nivel de Firma Electrónica (Ley N° 19.799)
                         </label>
-                        <p style="font-size:0.8rem; color:#64748B; margin-bottom:1rem;">
-                            Elige la modalidad probatoria según el destino de tu instrumento privado (Ley N° 19.799).
+                        <p style="font-size:0.86rem; color:#CBD5E1; margin-bottom:1rem;">
+                            Selecciona cómo firmarán las partes desde su celular o computador:
                         </p>
 
-                        <div style="display:grid; grid-template-columns:1fr; gap:0.85rem;">
+                        <div style="display:grid; grid-template-columns:1fr; gap:0.9rem;">
                             <!-- Opción 1: FES -->
-                            <label id="lblFirmaFES" style="border:2px solid #059669; background:#F0FDF4; border-radius:10px; padding:1rem; cursor:pointer; display:flex; gap:12px; align-items:flex-start; transition:all 0.2s;">
-                                <input type="radio" name="tipo_firma_choice" value="FES" checked onchange="onSignatureTypeChanged()" style="margin-top:3px; accent-color:#059669; width:18px; height:18px;">
+                            <label id="lblFirmaFES" style="border:2px solid #34D399; background:rgba(16,185,129,0.14); border-radius:14px; padding:1.1rem; cursor:pointer; display:flex; gap:12px; align-items:flex-start; transition:all 0.2s;">
+                                <input type="radio" name="tipo_firma_choice" value="FES" checked onchange="onSignatureTypeChanged()" style="margin-top:4px; accent-color:#34D399; width:18px; height:18px;">
                                 <div style="flex:1;">
-                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
-                                        <span style="font-weight:800; font-size:0.92rem; color:#065F46;">
-                                            Firma Electrónica Simple (FES Certificada)
+                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.3rem;">
+                                        <span style="font-weight:800; font-size:0.98rem; color:#FFFFFF;">
+                                            Firma Electrónica Simple Certificada (FES)
                                         </span>
-                                        <span style="background:#DCFCE7; color:#166534; font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:6px;">
+                                        <span style="background:rgba(16,185,129,0.25); color:#A7F3D0; font-size:0.76rem; font-weight:800; padding:3px 10px; border-radius:999px; border:1px solid rgba(52,211,153,0.4);">
                                             INCLUIDA
                                         </span>
                                     </div>
-                                    <p style="font-size:0.78rem; color:#475569; margin:0 0 0.35rem; line-height:1.35;">
-                                        • Plena validez legal y valor probatorio entre las partes privadas (Art. 1545 C.C.).<br>
-                                        • Sellado criptográfico SHA-256 con Bóveda Cloudflare R2 y trazabilidad de IP y dispositivo.<br>
-                                        • <strong>Ideal para:</strong> Acuerdos comerciales, declaraciones juradas simples, contratos de trabajo y prestaciones.
+                                    <p style="font-size:0.83rem; color:#E2E8F0; margin:0; line-height:1.45;">
+                                        Plena validez legal entre privados (Art. 1545 CC), sellado SHA-256 en Bóveda R2 y verificación QR inmediata.
                                     </p>
                                 </div>
                             </label>
 
                             <!-- Opción 2: FEA Upgrade -->
-                            <label id="lblFirmaFEA" style="border:2px solid #CBD5E1; background:#FFFFFF; border-radius:10px; padding:1rem; cursor:pointer; display:flex; gap:12px; align-items:flex-start; transition:all 0.2s;">
-                                <input type="radio" name="tipo_firma_choice" value="FEA" onchange="onSignatureTypeChanged()" style="margin-top:3px; accent-color:#D97706; width:18px; height:18px;">
+                            <label id="lblFirmaFEA" style="border:2px solid rgba(148,163,184,0.32); background:rgba(7,17,38,0.85); border-radius:14px; padding:1.1rem; cursor:pointer; display:flex; gap:12px; align-items:flex-start; transition:all 0.2s;">
+                                <input type="radio" name="tipo_firma_choice" value="FEA" onchange="onSignatureTypeChanged()" style="margin-top:4px; accent-color:#38BDF8; width:18px; height:18px;">
                                 <div style="flex:1;">
-                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
-                                        <span style="font-weight:800; font-size:0.92rem; color:#92400E; display:flex; align-items:center; gap:6px;">
-                                            <i class="fas fa-award" style="color:#D97706;"></i> Firma Electrónica Avanzada (FEA Spot Idok)
+                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.3rem;">
+                                        <span style="font-weight:800; font-size:0.98rem; color:#FFFFFF; display:flex; align-items:center; gap:6px;">
+                                            <i class="fas fa-award" style="color:#38BDF8;"></i> Firma Electrónica Avanzada (FEA con ClaveÚnica)
                                         </span>
-                                        <span style="background:#FEF3C7; color:#B45309; font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:6px;" id="badgeFeaPrice">
+                                        <span style="background:rgba(56,189,248,0.22); color:#BAE6FD; font-size:0.76rem; font-weight:800; padding:3px 10px; border-radius:999px; border:1px solid rgba(56,189,248,0.45);" id="badgeFeaPrice">
                                             + $<?= number_format($precioUpgradeFea, 0, ',', '.') ?> CLP
                                         </span>
                                     </div>
-                                    <div style="display:inline-block; background:#FEF3C7; color:#92400E; border:1px solid #FDE68A; padding:2px 8px; border-radius:4px; font-size:0.72rem; font-weight:700; margin-bottom:0.4rem;">
-                                        🛡️ RECOMENDADA PARA CONTRATOS DE ARRIENDO (Ley N° 21.461 Devuélveme Mi Casa)
+                                    <div style="display:inline-block; background:rgba(245,158,11,0.2); color:#FDE68A; border:1px solid rgba(251,191,36,0.4); padding:2px 9px; border-radius:6px; font-size:0.74rem; font-weight:700; margin-bottom:0.4rem;">
+                                        ★ RECOMENDADA PARA ARRIENDOS LEY N° 21.461 (DEVUÉLVEME MI CASA)
                                     </div>
-                                    <p style="font-size:0.78rem; color:#475569; margin:0; line-height:1.35;">
-                                        • <strong>Equivalencia plena a Notario Público:</strong> Inversión de la carga probatoria por ley.<br>
-                                        • Certificado oficial acreditado ante el <strong>Ministerio de Economía</strong> emitido por Idok.<br>
-                                        • Autenticación del firmante mediante <strong>ClaveÚnica del Estado de Chile</strong> y PIN de seguridad.<br>
-                                        • Permite solicitar restitución y desalojo express directo en tribunales sin juicio sumario largo.
+                                    <p style="font-size:0.83rem; color:#E2E8F0; margin:0; line-height:1.45;">
+                                        Máximo peso probatorio acreditado ante el Ministerio de Economía con autenticación oficial ClaveÚnica.
                                     </p>
                                 </div>
                             </label>
                         </div>
                     </div>
 
-                    <div style="background:#F8FAFC; border:1px solid var(--border); border-radius:10px; padding:1.25rem; margin-bottom:1.5rem; font-size:0.88rem;">
-                        <div style="display:flex; justify-content:space-between; margin-bottom:0.6rem;">
-                            <span><strong>Trámite Base:</strong> <?= htmlspecialchars($tpl['nombre']) ?></span>
-                            <strong id="summaryRedactarBasePrice">$<?= number_format($tpl['precio_base'], 0, ',', '.') ?> CLP</strong>
+                    <!-- Resumen de Inversión -->
+                    <div style="background:rgba(4,10,24,0.88); border:1px solid rgba(186,230,253,0.28); border-radius:16px; padding:1.35rem; margin-bottom:1.5rem; font-size:0.92rem;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:0.65rem; color:#E2E8F0;">
+                            <span><strong style="color:#FFFFFF;">Documento:</strong> <?= htmlspecialchars($tpl['nombre']) ?></span>
+                            <strong id="summaryRedactarBasePrice" style="color:#FFFFFF;">$<?= number_format($tpl['precio_base'], 0, ',', '.') ?> CLP</strong>
                         </div>
-                        <div id="summaryRedactarExtraSignersRow" style="display:none; justify-content:space-between; margin-bottom:0.6rem; color:#2563EB;">
+                        <div id="summaryRedactarExtraSignersRow" style="display:none; justify-content:space-between; margin-bottom:0.65rem; color:#7DD3FC;">
                             <span id="summaryRedactarExtraLabel">Firmantes Adicionales (0 extras)</span>
                             <strong id="summaryRedactarExtraPrice">$0 CLP</strong>
                         </div>
-                        <div id="summaryRedactarFeaRow" style="display:none; justify-content:space-between; margin-bottom:0.6rem; color:#D97706;">
+                        <div id="summaryRedactarFeaRow" style="display:none; justify-content:space-between; margin-bottom:0.65rem; color:#BAE6FD;">
                             <span>Suplemento Firma Electrónica Avanzada (FEA Ley 19.799)</span>
                             <strong id="summaryRedactarFeaPrice">+$0 CLP</strong>
                         </div>
-                        <div style="display:flex; justify-content:space-between; margin-bottom:0.6rem; color:#64748B;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:0.65rem; color:#CBD5E1;">
                             <span>Custodia Cifrada en Bóveda Cloudflare R2</span>
-                            <strong style="color:#059669;">INCLUIDA</strong>
+                            <strong style="color:#34D399;">INCLUIDA</strong>
                         </div>
-                        <div style="border-top:1px solid #CBD5E1; padding-top:0.75rem; display:flex; justify-content:space-between; font-size:1.15rem; font-weight:800; color:var(--primary);">
+                        <div style="border-top:1px solid rgba(255,255,255,0.16); padding-top:0.85rem; display:flex; justify-content:space-between; font-family:var(--font-display); font-size:1.35rem; font-weight:800; color:#FFFFFF;">
                             <span>Total a Pagar:</span>
-                            <span id="summaryRedactarTotalPrice">$<?= number_format($tpl['precio_base'], 0, ',', '.') ?> CLP</span>
+                            <span id="summaryRedactarTotalPrice" style="color:#7DD3FC;">$<?= number_format($tpl['precio_base'], 0, ',', '.') ?> CLP</span>
                         </div>
                     </div>
 
-                    <!-- Selector de Pasarela de Pago para Persona Natural -->
-                    <!-- Selector DTE: Boleta vs Factura Electrónica (SOL-0248) -->
-                    <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:10px; padding:1.25rem; margin-bottom:1.5rem;">
-                        <label style="display:block; font-size:0.88rem; font-weight:800; color:#0F2A4A; margin-bottom:0.75rem;">
-                            <i class="fas fa-file-invoice-dollar" style="color:#10B981;"></i> Tipo de Documento Tributario (DTE SII):
+                    <!-- Selector DTE: Boleta vs Factura Electrónica -->
+                    <div style="background:rgba(4,10,24,0.75); border:1px solid rgba(186,230,253,0.24); border-radius:16px; padding:1.35rem; margin-bottom:1.5rem;">
+                        <label style="display:block; font-size:0.95rem !important; font-weight:800 !important; color:#FFFFFF !important; margin-bottom:0.85rem;">
+                            <i class="fas fa-file-invoice-dollar" style="color:#34D399;"></i> Documento Tributario (SII):
                         </label>
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:1rem;">
-                            <label style="border:2px solid #10B981; background:#F0FDF4; border-radius:8px; padding:0.85rem; cursor:pointer; display:flex; align-items:center; gap:8px;" id="labelDocBoleta">
-                                <input type="radio" name="retail_billing_type" value="boleta" checked style="accent-color:#10B981;" onchange="updateBillingDocUI()">
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.85rem; margin-bottom:0.85rem;">
+                            <label style="border:2px solid #34D399; background:rgba(16,185,129,0.14); border-radius:12px; padding:0.9rem; cursor:pointer; display:flex; align-items:center; gap:10px;" id="labelDocBoleta">
+                                <input type="radio" name="retail_billing_type" value="boleta" checked style="accent-color:#34D399; width:17px; height:17px;" onchange="updateBillingDocUI()">
                                 <div>
-                                    <div style="font-weight:700; color:#065F46; font-size:0.88rem;">Boleta Electrónica</div>
-                                    <div style="font-size:0.72rem; color:#64748B;">Consumidor final / Persona natural</div>
+                                    <div style="font-weight:800; color:#FFFFFF; font-size:0.92rem;">Comprobante / Voucher SII</div>
+                                    <div style="font-size:0.76rem; color:#CBD5E1;">Persona natural (Válido como Boleta — Res. Ex. 176/2020)</div>
                                 </div>
                             </label>
-                            <label style="border:2px solid #CBD5E1; background:#FFFFFF; border-radius:8px; padding:0.85rem; cursor:pointer; display:flex; align-items:center; gap:8px;" id="labelDocFactura">
-                                <input type="radio" name="retail_billing_type" value="factura" style="accent-color:#2563EB;" onchange="updateBillingDocUI()">
+                            <label style="border:2px solid rgba(148,163,184,0.32); background:rgba(7,17,38,0.85); border-radius:12px; padding:0.9rem; cursor:pointer; display:flex; align-items:center; gap:10px;" id="labelDocFactura">
+                                <input type="radio" name="retail_billing_type" value="factura" style="accent-color:#38BDF8; width:17px; height:17px;" onchange="updateBillingDocUI()">
                                 <div>
-                                    <div style="font-weight:700; color:#1E40AF; font-size:0.88rem;">Factura Electrónica</div>
-                                    <div style="font-size:0.72rem; color:#64748B;">Empresa / Crédito fiscal IVA 19%</div>
+                                    <div style="font-weight:800; color:#FFFFFF; font-size:0.92rem;">Factura Electrónica (DTE 33)</div>
+                                    <div style="font-size:0.76rem; color:#CBD5E1;">Empresa / RUT comercial (IVA Crédito Fiscal)</div>
                                 </div>
                             </label>
                         </div>
 
-                        <!-- Formulario Desplegable para Factura Electrónica -->
-                        <div id="wrapBillingFacturaFields" style="display:none; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:1rem;">
-                            <div style="font-size:0.8rem; font-weight:700; color:#1E3A8A; margin-bottom:0.75rem;">
+                        <div id="wrapBillingFacturaFields" style="display:none; background:rgba(7,17,38,0.9); border:1px solid rgba(125,211,252,0.3); border-radius:12px; padding:1.1rem;">
+                            <div style="font-size:0.85rem; font-weight:800; color:#7DD3FC; margin-bottom:0.85rem;">
                                 <i class="fas fa-building"></i> Datos Tributarios de Facturación
                             </div>
-                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.75rem;">
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.8rem;">
                                 <div>
-                                    <label style="font-size:0.75rem; font-weight:700; color:#334155;">RUT Empresa *</label>
-                                    <input type="text" id="billing_rut" class="form-control" placeholder="76.123.456-7" style="font-size:0.85rem;">
+                                    <label>RUT Empresa *</label>
+                                    <input type="text" id="billing_rut" class="form-control" placeholder="76.123.456-7">
                                 </div>
                                 <div>
-                                    <label style="font-size:0.75rem; font-weight:700; color:#334155;">Razón Social *</label>
-                                    <input type="text" id="billing_razon_social" class="form-control" placeholder="Empresa SpA" style="font-size:0.85rem;">
+                                    <label>Razón Social *</label>
+                                    <input type="text" id="billing_razon_social" class="form-control" placeholder="Empresa SpA">
                                 </div>
                                 <div>
-                                    <label style="font-size:0.75rem; font-weight:700; color:#334155;">Giro Comercial *</label>
-                                    <input type="text" id="billing_giro" class="form-control" placeholder="Servicios Tecnológicos" style="font-size:0.85rem;">
+                                    <label>Giro Comercial *</label>
+                                    <input type="text" id="billing_giro" class="form-control" placeholder="Servicios Tecnológicos">
                                 </div>
                                 <div>
-                                    <label style="font-size:0.75rem; font-weight:700; color:#334155;">Dirección Tributaria *</label>
-                                    <input type="text" id="billing_direccion" class="form-control" placeholder="Av. Providencia 1234, Of. 501" style="font-size:0.85rem;">
+                                    <label>Dirección Tributaria *</label>
+                                    <input type="text" id="billing_direccion" class="form-control" placeholder="Av. Providencia 1234, Of. 501">
                                 </div>
                                 <div>
-                                    <label style="font-size:0.75rem; font-weight:700; color:#334155;">Comuna *</label>
-                                    <input type="text" id="billing_comuna" class="form-control" placeholder="Providencia" style="font-size:0.85rem;">
+                                    <label>Comuna *</label>
+                                    <input type="text" id="billing_comuna" class="form-control" placeholder="Providencia">
                                 </div>
                                 <div>
-                                    <label style="font-size:0.75rem; font-weight:700; color:#334155;">Ciudad *</label>
-                                    <input type="text" id="billing_ciudad" class="form-control" placeholder="Santiago" style="font-size:0.85rem;">
+                                    <label>Ciudad *</label>
+                                    <input type="text" id="billing_ciudad" class="form-control" placeholder="Santiago">
                                 </div>
                                 <div>
-                                    <label style="font-size:0.75rem; font-weight:700; color:#334155;">Correo para Facturación *</label>
-                                    <input type="email" id="billing_email" class="form-control" placeholder="facturas@empresa.cl" style="font-size:0.85rem;">
+                                    <label>Correo para Facturación *</label>
+                                    <input type="email" id="billing_email" class="form-control" placeholder="facturas@empresa.cl">
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <?php if (!$mpRetailActive && !$khipuRetailActive): ?>
-                        <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:10px; padding:1.25rem; margin-bottom:1.5rem; text-align:center;">
-                            <div style="color:#B45309; font-weight:700; margin-bottom:4px;">
+                        <div style="background:rgba(245,158,11,0.16); border:1px solid rgba(251,191,36,0.45); border-radius:14px; padding:1.25rem; margin-bottom:1.5rem; text-align:center;">
+                            <div style="color:#FDE68A; font-weight:800; margin-bottom:4px;">
                                 <i class="fas fa-exclamation-triangle"></i> Pasarelas de Pago en Mantención
                             </div>
-                            <p style="color:#92400E; font-size:0.85rem; margin:0;">
-                                Los pagos electrónicos están temporalmente deshabilitados por mantención programada. Por favor contáctanos a soporte@sinnotario.cl.
+                            <p style="color:#FEF3C7; font-size:0.86rem; margin:0;">
+                                Contáctanos a soporte@sinnotario.cl para asistirte de inmediato.
                             </p>
                         </div>
                     <?php else: ?>
-                    <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:10px; padding:1.25rem; margin-bottom:1.5rem;">
-                        <label style="display:block; font-size:0.88rem; font-weight:800; color:#0F2A4A; margin-bottom:0.75rem;">
-                            <i class="fas fa-credit-card" style="color:var(--gold);"></i> Selecciona tu Medio de Pago Electrónico:
+                    <div style="background:rgba(4,10,24,0.75); border:1px solid rgba(186,230,253,0.24); border-radius:16px; padding:1.35rem; margin-bottom:1.5rem;">
+                        <label style="display:block; font-size:0.95rem !important; font-weight:800 !important; color:#FFFFFF !important; margin-bottom:0.85rem;">
+                            <i class="fas fa-credit-card" style="color:#38BDF8;"></i> Medio de Pago Seguro:
                         </label>
-                        <div style="display:grid; grid-template-columns:<?php echo ($mpRetailActive && $khipuRetailActive) ? '1fr 1fr' : '1fr'; ?>; gap:0.75rem;">
+                        <div style="display:grid; grid-template-columns:<?php echo ($mpRetailActive && $khipuRetailActive) ? '1fr 1fr' : '1fr'; ?>; gap:0.85rem;">
                             <?php if ($mpRetailActive): ?>
-                            <label style="border:2px solid <?php echo ($defaultRetailGateway === 'MERCADO_PAGO') ? '#009EE3' : '#CBD5E1'; ?>; background:<?php echo ($defaultRetailGateway === 'MERCADO_PAGO') ? '#F0F9FF' : '#FFFFFF'; ?>; border-radius:8px; padding:0.85rem; cursor:pointer; display:flex; align-items:center; gap:8px;" id="labelRetailMP">
-                                <input type="radio" name="retail_gateway" value="MERCADO_PAGO" <?php echo ($defaultRetailGateway === 'MERCADO_PAGO') ? 'checked' : ''; ?> style="accent-color:#009EE3;" onchange="updateRetailGatewayUI()">
+                            <label style="border:2px solid <?php echo ($defaultRetailGateway === 'MERCADO_PAGO') ? '#38BDF8' : 'rgba(148,163,184,0.32)'; ?>; background:<?php echo ($defaultRetailGateway === 'MERCADO_PAGO') ? 'rgba(56,189,248,0.16)' : 'rgba(7,17,38,0.85)'; ?>; border-radius:12px; padding:0.9rem; cursor:pointer; display:flex; align-items:center; gap:10px;" id="labelRetailMP">
+                                <input type="radio" name="retail_gateway" value="MERCADO_PAGO" <?php echo ($defaultRetailGateway === 'MERCADO_PAGO') ? 'checked' : ''; ?> style="accent-color:#38BDF8; width:17px; height:17px;" onchange="updateRetailGatewayUI()">
                                 <div>
-                                    <div style="font-weight:700; color:#0369A1; font-size:0.88rem;">Mercado Pago</div>
-                                    <div style="font-size:0.72rem; color:#64748B;">Tarjetas de Crédito / Redcompra</div>
+                                    <div style="font-weight:800; color:#FFFFFF; font-size:0.92rem;">Mercado Pago</div>
+                                    <div style="font-size:0.76rem; color:#CBD5E1;">Tarjetas Crédito / Redcompra</div>
                                 </div>
                             </label>
                             <?php endif; ?>
 
                             <?php if ($khipuRetailActive): ?>
-                            <label style="border:2px solid <?php echo ($defaultRetailGateway === 'KHIPU') ? '#6366F1' : '#CBD5E1'; ?>; background:<?php echo ($defaultRetailGateway === 'KHIPU') ? '#EEF2FF' : '#FFFFFF'; ?>; border-radius:8px; padding:0.85rem; cursor:pointer; display:flex; align-items:center; gap:8px;" id="labelRetailKhipu">
-                                <input type="radio" name="retail_gateway" value="KHIPU" <?php echo ($defaultRetailGateway === 'KHIPU') ? 'checked' : ''; ?> style="accent-color:#6366F1;" onchange="updateRetailGatewayUI()">
+                            <label style="border:2px solid <?php echo ($defaultRetailGateway === 'KHIPU') ? '#818CF8' : 'rgba(148,163,184,0.32)'; ?>; background:<?php echo ($defaultRetailGateway === 'KHIPU') ? 'rgba(129,140,248,0.16)' : 'rgba(7,17,38,0.85)'; ?>; border-radius:12px; padding:0.9rem; cursor:pointer; display:flex; align-items:center; gap:10px;" id="labelRetailKhipu">
+                                <input type="radio" name="retail_gateway" value="KHIPU" <?php echo ($defaultRetailGateway === 'KHIPU') ? 'checked' : ''; ?> style="accent-color:#818CF8; width:17px; height:17px;" onchange="updateRetailGatewayUI()">
                                 <div>
-                                    <div style="font-weight:700; color:#4338CA; font-size:0.88rem;">Khipu</div>
-                                    <div style="font-size:0.72rem; color:#64748B;">Transferencia Bancaria Directa</div>
+                                    <div style="font-weight:800; color:#FFFFFF; font-size:0.92rem;">Khipu</div>
+                                    <div style="font-size:0.76rem; color:#CBD5E1;">Transferencia Bancaria</div>
                                 </div>
                             </label>
                             <?php endif; ?>
@@ -918,18 +1715,18 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                     <?php endif; ?>
 
                     <div style="margin-bottom:1.5rem;">
-                        <label style="display:flex; align-items:flex-start; gap:0.5rem; font-size:0.85rem; color:#475569; cursor:pointer;">
-                            <input type="checkbox" id="chk_terminos" checked style="margin-top:2px;">
-                            <span>Declaro que los antecedentes proporcionados son fidedignos y acepto celebrar este instrumento privado con validez jurídica según la Ley N° 19.799.</span>
+                        <label style="display:flex; align-items:flex-start; gap:0.65rem; font-size:0.88rem !important; font-weight:500 !important; color:#E2E8F0 !important; cursor:pointer;">
+                            <input type="checkbox" id="chk_terminos" checked style="margin-top:3px; width:18px; height:18px; accent-color:#38BDF8;">
+                            <span>Declaro que los antecedentes ingresados son fidedignos y acepto celebrar este instrumento privado con validez jurídica bajo la Ley N° 19.799.</span>
                         </label>
                     </div>
 
                     <div class="wizard-actions">
-                        <button type="button" class="btn-cta" style="background:#F1F5F9; color:#334155 !important;" onclick="prevUniversalStep(3)">
+                        <button type="button" class="btn-cta btn-secondary-vault" onclick="prevUniversalStep(3)">
                             <i class="fas fa-arrow-left"></i> Volver
                         </button>
-                        <button type="button" id="btnEmitirUniversal" class="btn-cta btn-gold" onclick="emitirUniversalFinal()">
-                            <i class="fas fa-shield-alt"></i> Emitir Documento y Despachar <i class="fas fa-arrow-right"></i>
+                        <button type="button" id="btnEmitirUniversal" class="btn-cta" onclick="emitirUniversalFinal()">
+                            <i class="fas fa-shield-alt"></i> Emitir Documento y Firmar <i class="fas fa-arrow-right"></i>
                         </button>
                     </div>
                 </div>
@@ -937,39 +1734,57 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
             </form>
         </div>
 
-        <!-- Previsualizador Derecha (40%) -->
+        <!-- Previsualizador Derecha (Visor del Documento en Tiempo Real) -->
         <div class="preview-pane">
             <div class="preview-header">
-                <h3><i class="far fa-file-alt"></i> Vista Previa en Vivo</h3>
-                <span class="card-category" style="background:#FEF3C7; color:#92400E; font-size:0.7rem;">
-                    Borrador Dinámico
-                </span>
+                <h3>
+                    <span class="sn-live-dot"></span>
+                    Visor del Documento en Vivo
+                </h3>
+                <div class="sn-preview-controls">
+                    <button type="button" class="sn-zoom-btn" onclick="window.__snZoom(-0.06)" title="Reducir texto">A-</button>
+                    <button type="button" class="sn-zoom-btn" onclick="window.__snZoom(0.06)" title="Aumentar texto">A+</button>
+                    <span class="sn-pill-sky" style="font-size:10px; padding:0.22rem 0.65rem;">
+                        BORRADOR EN TIEMPO REAL
+                    </span>
+                </div>
             </div>
             
-            <div class="preview-body" id="universalDocPreview">
-                <div class="watermark">BORRADOR</div>
+            <div class="sn-paper-stage">
+                <div class="preview-body" id="universalDocPreview">
+                    <div class="watermark">SINNOTARIO</div>
 
-                <div class="preview-doc-title" id="pv_titulo_documento"><?= htmlspecialchars($tpl['nombre']) ?></div>
-                <div class="preview-doc-subtitle" id="pv_subtitulo_legal"><?= htmlspecialchars($tpl['alerta_legal']) ?></div>
+                    <div class="preview-doc-title" id="pv_titulo_documento"><?= htmlspecialchars($tpl['nombre']) ?></div>
+                    <div class="preview-doc-subtitle" id="pv_subtitulo_legal"><?= htmlspecialchars($tpl['alerta_legal']) ?></div>
 
-                <div id="pv_dynamic_body_content">
-                    <!-- Contenido dinámico del contrato renderizado letra por letra -->
-                </div>
-
-                <div id="pv_signers_block" style="margin-top: 2rem; border-top: 1px dashed #CBD5E1; padding-top: 1rem; display: flex; justify-content: space-around; text-align: center; font-size: 0.75rem; color: #64748B;">
-                    <div>
-                        <div style="border: 1px solid #CBD5E1; border-radius: 4px; padding: 0.5rem 1rem; background: #F8FAFC;">[Firma Digital Pendiente]</div>
-                        <div style="margin-top: 0.25rem; font-weight: 600;" id="pv_sign_parte_a">Juan Andrés Pérez González</div>
+                    <div id="pv_dynamic_body_content">
+                        <!-- Contenido dinámico del contrato renderizado letra por letra -->
                     </div>
-                    <div id="pv_sign_parte_b_wrap">
-                        <div style="border: 1px solid #CBD5E1; border-radius: 4px; padding: 0.5rem 1rem; background: #F8FAFC;">[Firma Digital Pendiente]</div>
-                        <div style="margin-top: 0.25rem; font-weight: 600;" id="pv_sign_parte_b">María José Valenzuela</div>
+
+                    <div id="pv_signers_block" style="margin-top: 2.2rem; border-top: 1px dashed #CBD5E1; padding-top: 1.15rem; display: flex; justify-content: space-around; gap: 1rem; text-align: center; font-size: 0.78rem; color: #475569;">
+                        <div>
+                            <div style="border: 1px solid #CBD5E1; border-radius: 6px; padding: 0.55rem 1rem; background: #F8FAFC; color:#0F172A; font-weight:600;">[Sello de Firma Electrónica]</div>
+                            <div style="margin-top: 0.35rem; font-weight: 700; color:#0F172A;" id="pv_sign_parte_a">Juan Andrés Pérez González</div>
+                        </div>
+                        <div id="pv_sign_parte_b_wrap">
+                            <div style="border: 1px solid #CBD5E1; border-radius: 6px; padding: 0.55rem 1rem; background: #F8FAFC; color:#0F172A; font-weight:600;">[Sello de Firma Electrónica]</div>
+                            <div style="margin-top: 0.35rem; font-weight: 700; color:#0F172A;" id="pv_sign_parte_b">María José Valenzuela</div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
     </main>
+
+    <script>
+        window.__snDocScale = 0.88;
+        window.__snZoom = function(delta) {
+            window.__snDocScale = Math.min(1.18, Math.max(0.74, (window.__snDocScale || 0.88) + delta));
+            var pv = document.getElementById('universalDocPreview');
+            if (pv) pv.style.fontSize = window.__snDocScale + 'rem';
+        };
+    </script>
 
     <!-- Scripts Universal Wizard -->
     <script src="assets/js/app.js?v=20261107_1"></script>
@@ -1171,15 +1986,15 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
 
             if (lblFes && lblFea) {
                 if (isFea) {
-                    lblFea.style.borderColor = '#D97706';
-                    lblFea.style.background = '#FFFBEB';
-                    lblFes.style.borderColor = '#CBD5E1';
-                    lblFes.style.background = '#FFFFFF';
+                    lblFea.style.borderColor = '#38BDF8';
+                    lblFea.style.background = 'rgba(56, 189, 248, 0.16)';
+                    lblFes.style.borderColor = 'rgba(148, 163, 184, 0.32)';
+                    lblFes.style.background = 'rgba(7, 17, 38, 0.85)';
                 } else {
-                    lblFes.style.borderColor = '#059669';
-                    lblFes.style.background = '#F0FDF4';
-                    lblFea.style.borderColor = '#CBD5E1';
-                    lblFea.style.background = '#FFFFFF';
+                    lblFes.style.borderColor = '#34D399';
+                    lblFes.style.background = 'rgba(16, 185, 129, 0.14)';
+                    lblFea.style.borderColor = 'rgba(148, 163, 184, 0.32)';
+                    lblFea.style.background = 'rgba(7, 17, 38, 0.85)';
                 }
             }
 
@@ -4549,12 +5364,12 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                 wrapFactura.style.display = isFactura ? 'block' : 'none';
             }
             if (lBol) {
-                lBol.style.borderColor = !isFactura ? '#10B981' : '#CBD5E1';
-                lBol.style.background = !isFactura ? '#F0FDF4' : '#FFFFFF';
+                lBol.style.borderColor = !isFactura ? '#34D399' : 'rgba(148, 163, 184, 0.32)';
+                lBol.style.background = !isFactura ? 'rgba(16, 185, 129, 0.14)' : 'rgba(7, 17, 38, 0.85)';
             }
             if (lFac) {
-                lFac.style.borderColor = isFactura ? '#2563EB' : '#CBD5E1';
-                lFac.style.background = isFactura ? '#EFF6FF' : '#FFFFFF';
+                lFac.style.borderColor = isFactura ? '#38BDF8' : 'rgba(148, 163, 184, 0.32)';
+                lFac.style.background = isFactura ? 'rgba(56, 189, 248, 0.16)' : 'rgba(7, 17, 38, 0.85)';
             }
         }
 
@@ -4563,12 +5378,12 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
             const lMP = document.getElementById('labelRetailMP');
             const lKh = document.getElementById('labelRetailKhipu');
             if (lMP) {
-                lMP.style.borderColor = isMP ? '#009EE3' : '#CBD5E1';
-                lMP.style.background = isMP ? '#F0F9FF' : '#FFFFFF';
+                lMP.style.borderColor = isMP ? '#38BDF8' : 'rgba(148, 163, 184, 0.32)';
+                lMP.style.background = isMP ? 'rgba(56, 189, 248, 0.16)' : 'rgba(7, 17, 38, 0.85)';
             }
             if (lKh) {
-                lKh.style.borderColor = !isMP ? '#6366F1' : '#CBD5E1';
-                lKh.style.background = !isMP ? '#EEF2FF' : '#FFFFFF';
+                lKh.style.borderColor = !isMP ? '#818CF8' : 'rgba(148, 163, 184, 0.32)';
+                lKh.style.background = !isMP ? 'rgba(129, 140, 248, 0.16)' : 'rgba(7, 17, 38, 0.85)';
             }
         }
 
