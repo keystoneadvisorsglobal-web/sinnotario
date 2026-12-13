@@ -5574,6 +5574,11 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                                 window.location.href = payJson.data.payment_url;
                                 return;
                             }
+                        } else if (payJson && payJson.success === false && payJson.error) {
+                            alert('No se pudo iniciar la pasarela de pago: ' + payJson.error);
+                            btn.disabled = false;
+                            btn.innerHTML = '<i class="fas fa-shield-alt"></i> Emitir Documento y Despachar <i class="fas fa-arrow-right"></i>';
+                            return;
                         }
                     } catch (ePay) {
                         console.warn("Pasarela no configurada aún, pasando a verificación directa:", ePay);
