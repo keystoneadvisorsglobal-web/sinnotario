@@ -290,20 +290,33 @@ if (!empty($code)) {
             <?php 
             $isB2BOrPayroll = !empty($document['origen']) && in_array(strtoupper($document['origen']), ['B2B', 'EMPRESAS', 'NOMINA', 'SIMULACION']);
             $isDirectCheckoutReturn = ($paymentStatus === 'success' || !empty($_GET['collection_id']) || !empty($_GET['order_id']));
+            $paidOrderDoc = null;
+            if (!$isB2BOrPayroll && !empty($document['id'])) {
+                $stOrdDoc = $pdo->prepare("SELECT external_reference, mp_payment_id, billing_doc_type FROM payment_orders WHERE document_id = ? AND estado IN ('PAGADO', 'APROBADO', 'CONCILIADO') ORDER BY id DESC LIMIT 1");
+                $stOrdDoc->execute([$document['id']]);
+                $paidOrderDoc = $stOrdDoc->fetch(PDO::FETCH_ASSOC) ?: null;
+            }
             ?>
             <?php if (!$isB2BOrPayroll && $isDirectCheckoutReturn && ($document['estado_pago'] === 'PAGADO' || $paymentStatus === 'success')): ?>
-                <div class="badge-success-banner">
-                    <div class="badge-icon">
-                        <i class="fas fa-check"></i>
+                <div class="badge-success-banner" style="justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 0.85rem;">
+                        <div class="badge-icon">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div>
+                            <h3 style="margin: 0 0 4px; color: #065F46; font-size: 1.15rem; font-weight: 800;">
+                                ¡Pago Electrónico Acreditado! <?= !empty($paidOrderDoc['mp_payment_id']) ? '<span style="font-size:0.82rem; font-family:monospace; background:#D1FAE5; padding:2px 8px; border-radius:6px;">Op. MP #' . htmlspecialchars($paidOrderDoc['mp_payment_id']) . '</span>' : '' ?>
+                            </h3>
+                            <p style="margin: 0; color: #047857; font-size: 0.88rem; line-height: 1.4;">
+                                Tu trámite está confirmado. Cada compareciente debe proceder con la firma electrónica conforme a la Ley N° 19.799.
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <h3 style="margin: 0 0 4px; color: #065F46; font-size: 1.15rem; font-weight: 800;">
-                            ¡Pago Acreditado Exitosamente!
-                        </h3>
-                        <p style="margin: 0; color: #047857; font-size: 0.88rem; line-height: 1.4;">
-                            Tu trámite está confirmado. Cada compareciente debe proceder con la firma electrónica conforme a la Ley N° 19.799.
-                        </p>
-                    </div>
+                    <?php if (!empty($paidOrderDoc['external_reference'])): ?>
+                        <a href="comprobante.php?ref=<?= urlencode($paidOrderDoc['external_reference']) ?>" target="_blank" style="background: #065F46; color: #FFFFFF; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;">
+                            <i class="fas fa-receipt"></i> Ver Comprobante (Voucher SII)
+                        </a>
+                    <?php endif; ?>
                 </div>
             <?php endif; ?>
 

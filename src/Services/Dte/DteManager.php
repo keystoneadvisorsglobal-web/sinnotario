@@ -15,6 +15,7 @@ use Exception;
 use PDO;
 
 require_once __DIR__ . '/DteProviderInterface.php';
+require_once __DIR__ . '/VoucherMercadoPagoProvider.php';
 require_once __DIR__ . '/MockDteProvider.php';
 require_once __DIR__ . '/LibreDteProvider.php';
 require_once __DIR__ . '/OpenFacturaProvider.php';
@@ -28,10 +29,15 @@ class DteManager {
     public function __construct() {
         $pdo = Database::getInstance();
         $stmt = $pdo->query("SELECT value FROM system_settings WHERE key = 'dte_active_provider'");
-        $val = $stmt ? $stmt->fetchColumn() : null;
-        $this->activeProviderKey = $val ?: 'mock'; // Por defecto mock/seguro hasta configurar llaves
+        $val = $stmt ? trim((string)$stmt->fetchColumn()) : '';
+        // Modelo oficial por defecto (SOL-0494): Voucher Mercado Pago Res. Ex. SII N° 176/2020
+        if ($val === '' || $val === 'mock') {
+            $val = 'voucher_mp';
+        }
+        $this->activeProviderKey = $val;
 
         // Registrar proveedores de la suite
+        $this->registerProvider(new VoucherMercadoPagoProvider());
         $this->registerProvider(new MockDteProvider());
         $this->registerProvider(new LibreDteProvider());
         $this->registerProvider(new OpenFacturaProvider());
@@ -48,8 +54,8 @@ class DteManager {
                 return $p;
             }
         }
-        // Fallback seguro a Mock si el proveedor seleccionado no está configurado
-        return $this->providers['mock'];
+        // Fallback seguro a Voucher Mercado Pago si el proveedor externo no tiene API Key activa
+        return $this->providers['voucher_mp'];
     }
 
     public function getProvider(string $key): ?DteProviderInterface {
@@ -115,14 +121,18 @@ class DteManager {
             return ['success' => false, 'error' => "Orden {$orderId} no encontrada"];
         }
 
-        // Si ya fue emitido con anterioridad, retornar los datos existentes
-        if ($order['dte_status'] === 'EMITTED' && !empty($order['dte_folio'])) {
+        // Si ya fue emitido con anterioridad (o registrado como Voucher MP con ID definitivo), retornar los datos existentes
+        if (
+            ($order['dte_status'] === 'EMITTED' && !empty($order['dte_folio'])) ||
+            ($order['dte_status'] === 'VOUCHER_MP_SII' && !empty($order['dte_folio']) && (empty($order['mp_payment_id']) || $order['dte_folio'] === $order['mp_payment_id']))
+        ) {
             return [
                 'success' => true,
                 'already_emitted' => true,
                 'folio' => $order['dte_folio'],
                 'pdf_url' => $order['dte_pdf_url'],
-                'provider' => $order['dte_provider']
+                'provider' => $order['dte_provider'],
+                'dte_status' => $order['dte_status']
             ];
         }
 
@@ -141,6 +151,13 @@ class DteManager {
             ]
         ];
 
+        $extraContext = [
+            'order_id' => $orderId,
+            'mp_payment_id' => $order['mp_payment_id'] ?? '',
+            'external_reference' => $order['external_reference'] ?? '',
+            'gateway' => $order['gateway'] ?? 'MERCADO_PAGO'
+        ];
+
         $provider = $this->getActiveProvider();
         $result = [];
 
@@ -155,31 +172,35 @@ class DteManager {
                     'ciudad' => $order['billing_ciudad'] ?: 'Santiago',
                     'email' => $order['billing_email']
                 ];
-                $result = $provider->emitirFactura($receptor, $items, $montoNeto, $montoIva, $montoTotal, ['order_id' => $orderId]);
+                $result = $provider->emitirFactura($receptor, $items, $montoNeto, $montoIva, $montoTotal, $extraContext);
             } else {
                 $receptor = [
                     'nombre' => $order['billing_razon_social'] ?: 'Cliente Final',
                     'email' => $order['billing_email'],
                     'rut' => $order['billing_rut']
                 ];
-                $result = $provider->emitirBoleta($receptor, $items, $montoTotal, ['order_id' => $orderId]);
+                $result = $provider->emitirBoleta($receptor, $items, $montoTotal, $extraContext);
             }
 
             if (!empty($result['success'])) {
+                $targetStatus = $result['dte_status'] ?? 'EMITTED';
+                $emittedAt = in_array($targetStatus, ['EMITTED', 'VOUCHER_MP_SII'], true) ? date('Y-m-d H:i:s') : null;
                 $upd = $pdo->prepare("UPDATE payment_orders SET 
                     dte_provider = ?,
                     dte_tipo = ?,
-                    dte_folio = ?,
+                    dte_folio = COALESCE(?, dte_folio),
                     dte_pdf_url = ?,
-                    dte_status = 'EMITTED',
-                    dte_emitted_at = datetime('now'),
+                    dte_status = ?,
+                    dte_emitted_at = COALESCE(?, dte_emitted_at),
                     updated_at = datetime('now')
                     WHERE id = ?");
                 $upd->execute([
                     $result['provider'] ?? $provider->getProviderId(),
-                    $result['tipo_dte'] ?? ($docType === 'factura' ? 33 : 39),
+                    $result['tipo_dte'] ?? ($docType === 'factura' ? 33 : 48),
                     $result['folio'],
                     $result['pdf_url'],
+                    $targetStatus,
+                    $emittedAt,
                     $orderId
                 ]);
 

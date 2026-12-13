@@ -154,36 +154,31 @@ class AuthService {
     }
 
     /**
-     * Envía código OTP con plantilla HTML de alta conversión y seguridad vía MailService
+     * Envía código OTP con plantilla HTML Spatial Vault V2 vía MailService
      */
     public static function dispatchOtpEmail(string $email, string $nombre, string $otp): bool {
         try {
             require_once __DIR__ . '/MailService.php';
-            $subject = "🛡️ Código de Verificación 2FA: {$otp} - SinNotario.cl";
+            $subject = "Código de Verificación 2FA: {$otp} - SinNotario.cl";
             $html = "
-                <div style='background-color:#0A1C33; padding:25px; text-align:center; border-radius:8px 8px 0 0;'>
-                    <h1 style='color:#FFFFFF; margin:0; font-size:24px; font-weight:800;'>SinNotario<span style='color:#D4AF37;'>.cl</span></h1>
-                    <p style='color:#94A3B8; margin:5px 0 0; font-size:13px; text-transform:uppercase; letter-spacing:1px;'>Seguridad & Autenticación Legal</p>
+                <div style='margin-bottom:16px;'>
+                    <span style='display:inline-block; background-color:#0B2545; border:1px solid #38BDF8; color:#38BDF8; font-size:11px; font-weight:800; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
+                        Autenticación 2FA &bull; Acceso a Bóveda
+                    </span>
                 </div>
-                <div style='padding:30px; background:#FFFFFF; border:1px solid #E2E8F0; border-top:none; border-radius:0 0 8px 8px;'>
-                    <p style='font-size:16px; color:#1E293B; margin-top:0;'>Hola <strong>" . htmlspecialchars($nombre) . "</strong>,</p>
-                    <p style='font-size:15px; color:#475569; line-height:1.6;'>
-                        Hemos recibido una solicitud para acceder a tu <strong>Bóveda Digital en SinNotario.cl</strong>. Para completar el inicio de sesión de forma segura, ingresa el siguiente código de verificación temporal:
-                    </p>
-                    <div style='margin:30px 0; text-align:center;'>
-                        <span style='display:inline-block; font-size:32px; font-weight:800; letter-spacing:8px; color:#0A1C33; background:#F8FAFC; border:2px dashed #D4AF37; padding:14px 28px; border-radius:10px; font-family:monospace;'>
-                            {$otp}
-                        </span>
-                    </div>
-                    <p style='font-size:13px; color:#64748B; line-height:1.5;'>
-                        ⏱️ Este código es de uso único y <strong>expira en 5 minutos</strong>.<br>
-                        🔒 Si no solicitaste este código, te recomendamos cambiar tu contraseña inmediatamente o contactar a soporte.
-                    </p>
-                    <hr style='border:none; border-top:1px solid #E2E8F0; margin:25px 0;'>
-                    <p style='font-size:12px; color:#94A3B8; margin-bottom:0; text-align:center;'>
-                        Keystone Advisors SpA — Infraestructura de Firma Electrónica Segura Ley N° 19.799
-                    </p>
+                <p style='font-size:17px; color:#F8FAFC; margin:0 0 12px; font-weight:700;'>Hola <strong style='color:#FFFFFF;'>" . htmlspecialchars($nombre) . "</strong>,</p>
+                <p style='font-size:14px; color:#CBD5E1; line-height:1.65; margin:0 0 22px;'>
+                    Hemos recibido una solicitud para ingresar a tu <strong style='color:#FFFFFF;'>Bóveda Digital en SinNotario.cl</strong>. Ingresa el siguiente código de verificación de un solo uso para continuar:
+                </p>
+                <div style='margin:26px 0; text-align:center;'>
+                    <span style='display:inline-block; font-size:32px; font-weight:900; letter-spacing:8px; color:#34D399; background-color:#030816; border:2px dashed #38BDF8; padding:14px 30px; border-radius:12px; font-family:monospace;'>
+                        " . htmlspecialchars($otp) . "
+                    </span>
                 </div>
+                <p style='font-size:12.5px; color:#94A3B8; line-height:1.6; margin:20px 0 0; border-top:1px solid #1E293B; padding-top:14px;'>
+                    Este código es de uso único y <strong style='color:#F8FAFC;'>expira en 5 minutos</strong>.<br>
+                    Si no solicitaste este acceso, cambia tu contraseña o notifícanos en contacto@sinnotario.cl.
+                </p>
             ";
             return MailService::send($email, $subject, $html);
         } catch (\Throwable $e) {
