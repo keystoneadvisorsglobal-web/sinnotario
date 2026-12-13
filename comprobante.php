@@ -30,7 +30,7 @@ if ($ref !== '') {
     ");
     $stmt->execute([$ref]);
     $order = $stmt->fetch(PDO::FETCH_ASSOC);
-} elseif ($orderIdParam > 0 && !empty($_SESSION['admin_logged_in'])) {
+} elseif ($orderIdParam > 0 && (!empty($_SESSION['admin_auth']) || !empty($_SESSION['admin_logged_in']))) {
     $stmt = $pdo->prepare("
         SELECT po.*,
                d.titulo AS doc_titulo, d.codigo_verificacion AS doc_codigo, d.tipo_firma AS doc_tipo_firma,
