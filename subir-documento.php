@@ -40,13 +40,16 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
     <title>Subir Documento Propio para Firma Digital | SinNotario.cl</title>
     <meta name="description" content="Sube tu propio archivo PDF para firmar electrónicamente con plena validez bajo la Ley N° 19.799. Incluye verificación criptográfica SHA-256, Bóveda Cloudflare R2 y Smart Legal Check opcional.">
     
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/logos/cropped-sinnotario-logo2-32x32.png">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="alternate icon" type="image/png" sizes="32x32" href="assets/logos/cropped-sinnotario-logo2-32x32.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/style.css?v=20261110_3">
     <!-- PDF.js para extracción de texto del PDF en navegador para auditoría IA -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script>
-        // Configurar worker de PDF.js
         if (window.pdfjsLib) {
             pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
@@ -54,63 +57,377 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
 
     <style>
         :root {
-            --upload-primary: #0F2A4A;
-            --upload-accent: #D4AF37;
-            --upload-success: #059669;
-            --upload-card-bg: #FFFFFF;
+            --vault-bg: #030816;
+            --vault-border: rgba(186, 230, 253, 0.24);
+            --vault-sky: #38BDF8;
+            --vault-emerald: #34D399;
+            --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
         }
 
-        body {
-            background-color: #F8FAFC;
-            color: #1E293B;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        html, body {
+            background-color: #030816 !important;
+            color: #FFFFFF !important;
+            font-family: var(--font-sans) !important;
+            overflow-x: hidden;
             margin: 0;
             padding: 0;
         }
 
-        .upload-hero {
-            background: linear-gradient(135deg, #0A1C33 0%, #0F2A4A 100%);
+        /* Architectural Vault Atmosphere */
+        .sn-vault-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 75% 50% at 50% 0%, rgba(56, 189, 248, 0.15) 0%, transparent 65%),
+                radial-gradient(ellipse 55% 55% at 0% 35%, rgba(226, 232, 240, 0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 55% 55% at 100% 60%, rgba(14, 165, 233, 0.10) 0%, transparent 60%),
+                linear-gradient(180deg, #030816 0%, #050E24 50%, #020611 100%);
+        }
+
+        .sn-vault-backdrop::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-size: 72px 72px;
+            background-image:
+                linear-gradient(to right, rgba(186, 230, 253, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(186, 230, 253, 0.035) 1px, transparent 1px);
+            mask-image: radial-gradient(ellipse 90% 75% at 50% 30%, black 20%, transparent 85%);
+            -webkit-mask-image: radial-gradient(ellipse 90% 75% at 50% 30%, black 20%, transparent 85%);
+        }
+
+        @keyframes snChromeSweep {
+            0%, 15% { background-position: 0% 50%; }
+            55%, 100% { background-position: 200% 50%; }
+        }
+
+        .sn-chrome-wordmark {
+            font-family: var(--font-display);
+            font-weight: 900;
+            letter-spacing: -0.035em;
+            line-height: 1;
+            text-shadow: none !important;
+            background-image: linear-gradient(
+                112deg,
+                #ffffff 0%,
+                #e2e8f0 18%,
+                #94a3b8 34%,
+                #ffffff 47%,
+                #f8fafc 53%,
+                #64748b 66%,
+                #f1f5f9 82%,
+                #ffffff 100%
+            );
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 0 rgba(4, 7, 15, 0.98)) drop-shadow(0 6px 16px rgba(0, 0, 0, 0.92));
+            animation: snChromeSweep 8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        .sn-luminous-ice {
+            text-shadow: none !important;
+            background-image: linear-gradient(115deg, #ffffff 0%, #e0f2fe 28%, #7dd3fc 58%, #ffffff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* =====================================================================
+           1. EXECUTIVE NAVBAR (1:1 WITH HOME & REDACTAR)
+           ===================================================================== */
+        .sn-vault-header {
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(4, 9, 24, 0.92);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+
+        .sn-vault-header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            width: 100%;
+            padding: 0.75rem 1.5rem;
+            box-sizing: border-box;
+        }
+
+        .sn-brand-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 1.15rem;
+            text-decoration: none;
+            flex-shrink: 0;
+        }
+
+        .sn-brand-emblem {
+            width: 72px;
+            height: 72px;
+            flex-shrink: 0;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.92));
+        }
+
+        .sn-brand-link:hover .sn-brand-emblem {
+            transform: scale(1.05);
+        }
+
+        .sn-brand-title {
+            font-size: 34px;
+        }
+
+        .sn-brand-sub {
+            margin-top: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.22em;
+            color: #E2E8F0;
+        }
+
+        .sn-brand-sub-line {
+            width: 18px;
+            height: 1.5px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.85), transparent);
+        }
+
+        .sn-capsule-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.38rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.20);
+            background: rgba(10, 21, 46, 0.90);
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+
+        .sn-nav-item {
+            white-space: nowrap;
+            border-radius: 9999px;
+            padding: 0.52rem 1.15rem;
+            font-size: 15.5px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
             color: #FFFFFF;
-            padding: 3.5rem 1.5rem 3rem;
-            text-align: center;
-            position: relative;
-            border-bottom: 4px solid var(--upload-accent);
+            text-decoration: none;
+            transition: all 0.2s ease;
         }
 
-        .upload-hero h1 {
-            font-size: 2.2rem;
+        .sn-nav-item:hover {
+            background: rgba(255, 255, 255, 0.10);
+            color: #FFFFFF;
+        }
+
+        .sn-nav-item.active {
+            background: #FFFFFF;
+            color: #030816 !important;
             font-weight: 800;
-            margin: 0.5rem 0 0.8rem;
-            letter-spacing: -0.02em;
+            box-shadow: 0 2px 12px rgba(255, 255, 255, 0.28);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
         }
 
-        .upload-hero p {
-            font-size: 1.05rem;
-            color: #CBD5E1;
-            max-width: 720px;
-            margin: 0 auto;
-            line-height: 1.6;
+        .sn-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            flex-shrink: 0;
         }
 
-        .upload-badge {
+        .sn-btn-glass {
             display: inline-flex;
             align-items: center;
             gap: 0.5rem;
-            background: rgba(212, 175, 55, 0.15);
-            color: #F59E0B;
-            border: 1px solid rgba(212, 175, 55, 0.4);
-            padding: 0.35rem 1rem;
+            white-space: nowrap;
             border-radius: 9999px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            background: rgba(255, 255, 255, 0.08);
+            padding: 0.6rem 1.2rem;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: #FFFFFF !important;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
         }
 
+        .sn-btn-glass:hover {
+            border-color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        .sn-btn-white-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+            border-radius: 9999px;
+            border: none;
+            background: #FFFFFF;
+            padding: 0.62rem 1.35rem;
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #030816 !important;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 0 26px rgba(255, 255, 255, 0.35);
+            transition: all 0.2s ease;
+        }
+
+        .sn-btn-white-pill:hover {
+            transform: scale(1.03);
+            background: #F0F9FF;
+        }
+
+        /* =====================================================================
+           2. HERO BANNER — PDF CUSTODY & SIGNATURE STUDIO
+           ===================================================================== */
+        .sn-studio-banner {
+            position: relative;
+            z-index: 10;
+            max-width: 1420px;
+            margin: 1.75rem auto 0.5rem;
+            padding: 0 1.5rem;
+        }
+
+        .sn-studio-banner-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            padding: 1.75rem 2.2rem;
+            border-radius: 22px;
+            background: linear-gradient(165deg, rgba(14, 28, 58, 0.93) 0%, rgba(6, 13, 30, 0.97) 100%);
+            border: 1px solid var(--vault-border);
+            box-shadow: 0 22px 55px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sn-studio-banner-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 2rem;
+            right: 2rem;
+            height: 3px;
+            border-radius: 0 0 999px 999px;
+            background: linear-gradient(90deg, transparent, #38BDF8 25%, #FFFFFF 50%, #34D399 75%, transparent);
+        }
+
+        .sn-studio-badges {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 0.7rem;
+        }
+
+        .sn-pill-emerald {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(52, 211, 153, 0.55);
+            background: rgba(16, 185, 129, 0.16);
+            padding: 0.28rem 0.85rem;
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: #A7F3D0;
+        }
+
+        .sn-pill-sky {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(125, 211, 252, 0.45);
+            background: rgba(56, 189, 248, 0.16);
+            padding: 0.28rem 0.85rem;
+            font-size: 11.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: #BAE6FD;
+        }
+
+        .sn-studio-main-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.85rem, 2.8vw, 2.65rem);
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -0.025em;
+            color: #FFFFFF;
+            margin: 0;
+        }
+
+        .sn-studio-subtitle {
+            margin: 0.55rem 0 0;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #CBD5E1;
+            max-width: 720px;
+        }
+
+        .sn-price-highlight-box {
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(4, 10, 24, 0.88);
+            padding: 1rem 1.4rem;
+            text-align: right;
+        }
+
+        .sn-price-highlight-box .lbl {
+            display: block;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: #7DD3FC;
+        }
+
+        .sn-price-highlight-box .val {
+            font-family: var(--font-display);
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: #FFFFFF;
+            line-height: 1.15;
+            margin-top: 0.15rem;
+        }
+
+        .sn-price-highlight-box .sub {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #6EE7B7;
+            margin-top: 0.15rem;
+        }
+
+        /* =====================================================================
+           3. MAIN SPLIT STUDIO GRID (CONSOLE + STICKY PDF VIEWER)
+           ===================================================================== */
         .upload-container {
-            max-width: 1180px;
-            margin: -2rem auto 4rem;
+            max-width: 1420px;
+            margin: 1.25rem auto 4rem;
             padding: 0 1.5rem;
             position: relative;
             z-index: 10;
@@ -118,39 +435,41 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
 
         .upload-grid {
             display: grid;
-            grid-template-columns: 1.15fr 0.85fr;
-            gap: 2rem;
-        }
-
-        @media (max-width: 900px) {
-            .upload-grid {
-                grid-template-columns: 1fr;
-            }
+            grid-template-columns: 56% 44%;
+            gap: 1.75rem;
+            align-items: start;
         }
 
         .upload-card {
-            background: #FFFFFF;
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
-            border: 1px solid #E2E8F0;
-            padding: 2rem;
+            background: linear-gradient(165deg, rgba(13, 26, 54, 0.95) 0%, rgba(6, 13, 30, 0.98) 100%) !important;
+            border-radius: 22px !important;
+            box-shadow: 0 28px 65px -12px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+            border: 1px solid var(--vault-border) !important;
+            padding: 2.25rem !important;
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
         }
 
+        /* 3-Step Progress Bar */
         .step-progress-row {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 2rem;
+            margin-bottom: 2.2rem;
+            padding: 1rem 1.25rem;
+            border-radius: 16px;
+            background: rgba(4, 10, 24, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             position: relative;
         }
 
         .step-progress-row::before {
             content: '';
             position: absolute;
-            top: 18px;
-            left: 30px;
-            right: 30px;
+            top: 29px;
+            left: 58px;
+            right: 58px;
             height: 2px;
-            background: #E2E8F0;
+            background: rgba(148, 163, 184, 0.25);
             z-index: 1;
         }
 
@@ -162,84 +481,94 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
         }
 
         .step-bubble {
-            width: 36px;
-            height: 36px;
+            width: 38px;
+            height: 38px;
             border-radius: 50%;
-            background: #F1F5F9;
-            color: #64748B;
-            font-weight: 700;
-            font-size: 0.9rem;
+            background: #0B162E;
+            color: #94A3B8;
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 0.95rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 0.4rem;
-            border: 2px solid #CBD5E1;
-            transition: all 0.2s;
+            margin: 0 auto 0.45rem;
+            border: 2px solid rgba(148, 163, 184, 0.38);
+            transition: all 0.25s ease;
         }
 
         .step-item.active .step-bubble {
-            background: var(--upload-primary);
-            color: white;
-            border-color: var(--upload-primary);
-            box-shadow: 0 0 0 4px rgba(15, 42, 74, 0.15);
+            background: #FFFFFF !important;
+            color: #030816 !important;
+            border-color: #FFFFFF !important;
+            box-shadow: 0 0 22px rgba(255, 255, 255, 0.55);
+            transform: scale(1.06);
         }
 
         .step-item.completed .step-bubble {
-            background: var(--upload-success);
-            color: white;
-            border-color: var(--upload-success);
+            background: #34D399 !important;
+            color: #022C22 !important;
+            border-color: #34D399 !important;
+            box-shadow: 0 0 18px rgba(52, 211, 153, 0.45);
         }
 
         .step-label {
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: #64748B;
+            font-size: 0.85rem !important;
+            font-weight: 600 !important;
+            color: #94A3B8 !important;
         }
 
         .step-item.active .step-label {
-            color: var(--upload-primary);
+            color: #FFFFFF !important;
+            font-weight: 800 !important;
         }
 
-        /* Dropzone */
+        .step-item.completed .step-label {
+            color: #A7F3D0 !important;
+        }
+
+        /* Step Headings — LARGER & CRISP */
+        .upload-card h2 {
+            font-family: var(--font-display) !important;
+            font-size: 1.75rem !important;
+            font-weight: 800 !important;
+            line-height: 1.2 !important;
+            letter-spacing: -0.02em !important;
+            color: #FFFFFF !important;
+            margin: 0 0 0.45rem 0 !important;
+        }
+
+        .upload-card h3,
+        .upload-card h4 {
+            font-family: var(--font-display) !important;
+            color: #FFFFFF !important;
+            font-weight: 800 !important;
+        }
+
+        /* Luminous Armored Dropzone */
         .dropzone-box {
-            border: 2px dashed #94A3B8;
-            border-radius: 14px;
-            padding: 2.5rem 1.5rem;
+            border: 2px dashed rgba(56, 189, 248, 0.55) !important;
+            border-radius: 18px !important;
+            padding: 2.85rem 1.75rem !important;
             text-align: center;
-            background: #F8FAFC;
+            background: radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.14), rgba(5, 13, 31, 0.90) 70%) !important;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: all 0.22s ease;
         }
 
-        .dropzone-box:hover, .dropzone-box.dragover {
-            border-color: #2563EB;
-            background: #EFF6FF;
+        .dropzone-box:hover,
+        .dropzone-box.dragover {
+            border-color: #FFFFFF !important;
+            background: radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.28), rgba(8, 20, 46, 0.95) 75%) !important;
+            box-shadow: 0 0 36px rgba(56, 189, 248, 0.25);
+            transform: translateY(-2px);
         }
 
-        .btn-upload-action {
-            background: var(--upload-primary);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            padding: 0.9rem 1.5rem;
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            transition: all 0.2s;
-        }
-
-        .btn-upload-action:hover {
-            background: #1B3B6F;
-            transform: translateY(-1px);
-        }
-
+        /* Inputs, Selects & Labels */
         .form-row {
             display: flex;
-            gap: 1rem;
-            margin-bottom: 1rem;
+            gap: 1.1rem;
+            margin-bottom: 1.1rem;
         }
 
         .form-row .form-group {
@@ -247,113 +576,406 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
             margin-bottom: 0;
         }
 
-        .form-group label {
+        .upload-card label {
             display: block;
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: #0F2A4A;
-            margin-bottom: 0.4rem;
+            font-size: 0.9rem !important;
+            font-weight: 700 !important;
+            color: #F1F5F9 !important;
+            margin-bottom: 0.42rem;
         }
 
-        .form-control {
+        .upload-card .form-control,
+        .upload-card input[type="text"],
+        .upload-card input[type="email"],
+        .upload-card input[type="tel"],
+        .upload-card select {
             width: 100%;
-            padding: 0.75rem 1rem;
-            border: 1.5px solid #CBD5E1;
-            border-radius: 8px;
-            font-size: 0.92rem;
-            color: #0F2A4A;
             box-sizing: border-box;
-            transition: border-color 0.2s;
+            padding: 0.78rem 0.95rem !important;
+            background: #040B1A !important;
+            border: 1.5px solid rgba(148, 163, 184, 0.36) !important;
+            border-radius: 12px !important;
+            font-family: var(--font-sans) !important;
+            font-size: 0.96rem !important;
+            font-weight: 500 !important;
+            color: #FFFFFF !important;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
         }
 
-        .form-control:focus {
+        .upload-card .form-control::placeholder,
+        .upload-card input::placeholder {
+            color: #94A3B8 !important;
+        }
+
+        .upload-card .form-control:focus,
+        .upload-card input:focus,
+        .upload-card select:focus {
             outline: none;
-            border-color: #2563EB;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            border-color: #38BDF8 !important;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22) !important;
+            background: #061026 !important;
         }
 
-        .preview-viewer {
-            width: 100%;
-            height: 540px;
-            border: 1px solid #CBD5E1;
-            border-radius: 10px;
-            background: #FFFFFF;
+        .upload-card select option {
+            background: #071126;
+            color: #FFFFFF;
         }
 
+        .upload-card .rut-valid {
+            border-color: #34D399 !important;
+            box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.18) !important;
+        }
+
+        .upload-card .rut-invalid {
+            border-color: #FB7185 !important;
+            box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.2) !important;
+        }
+
+        .rut-error-text {
+            color: #FECDD3 !important;
+            background: rgba(159, 18, 57, 0.45) !important;
+            border-left: 3px solid #FB7185 !important;
+            padding: 0.35rem 0.65rem !important;
+            border-radius: 6px !important;
+            font-size: 0.8rem !important;
+            font-weight: 600 !important;
+            margin-top: 0.35rem;
+        }
+
+        /* Signer Boxes */
         .signer-box {
-            background: #F8FAFC;
-            border: 1px solid #E2E8F0;
-            border-radius: 10px;
-            padding: 1.25rem;
+            background: rgba(6, 14, 32, 0.90) !important;
+            border: 1px solid rgba(186, 230, 253, 0.24) !important;
+            border-radius: 16px !important;
+            padding: 1.4rem !important;
             margin-bottom: 1.25rem;
             position: relative;
         }
 
         .badge-firmante {
-            background: #EFF6FF;
-            color: #1D4ED8;
-            font-size: 0.75rem;
-            font-weight: 800;
-            padding: 3px 8px;
-            border-radius: 6px;
+            background: rgba(56, 189, 248, 0.18) !important;
+            color: #BAE6FD !important;
+            border: 1px solid rgba(125, 211, 252, 0.4);
+            font-size: 0.76rem !important;
+            font-weight: 800 !important;
+            padding: 4px 11px !important;
+            border-radius: 999px !important;
             text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        /* Buttons */
+        .btn-upload-action {
+            background: #FFFFFF !important;
+            color: #030816 !important;
+            border: none !important;
+            border-radius: 9999px !important;
+            padding: 0.9rem 1.85rem !important;
+            font-family: var(--font-display) !important;
+            font-size: 0.96rem !important;
+            font-weight: 800 !important;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            box-shadow: 0 0 28px rgba(255, 255, 255, 0.32);
+            transition: all 0.2s ease;
+        }
+
+        .btn-upload-action:hover:not(:disabled) {
+            background: #E0F2FE !important;
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .btn-upload-action:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        #btnSubmitFinalOrder {
+            background: linear-gradient(135deg, #6EE7B7 0%, #34D399 45%, #FFFFFF 100%) !important;
+            color: #022C22 !important;
+            box-shadow: 0 0 34px rgba(52, 211, 153, 0.45) !important;
+        }
+
+        .sn-btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.08) !important;
+            color: #FFFFFF !important;
+            border: 1px solid rgba(255, 255, 255, 0.30) !important;
+            border-radius: 9999px !important;
+            padding: 0.78rem 1.45rem !important;
+            font-size: 0.9rem !important;
+            font-weight: 700 !important;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sn-btn-outline:hover {
+            border-color: #FFFFFF !important;
+            background: rgba(255, 255, 255, 0.16) !important;
+        }
+
+        /* Harmonize Any Dynamic Light Inline Styles Inside .upload-card */
+        .upload-card [style*="background:#F8FAFC"],
+        .upload-card [style*="background: #F8FAFC"],
+        .upload-card [style*="background:#FFFFFF"],
+        .upload-card [style*="background: #FFFFFF"],
+        .upload-card [style*="background:#F0FDF4"],
+        .upload-card [style*="background: #F0FDF4"],
+        .upload-card [style*="background:#EFF6FF"],
+        .upload-card [style*="background:#FEFCE8"],
+        .upload-card [style*="background: #FEFCE8"],
+        .upload-card [style*="background:#FFFBEB"],
+        .upload-card [style*="background:#F0F9FF"],
+        .upload-card [style*="background:#EEF2FF"] {
+            background: rgba(7, 17, 38, 0.88) !important;
+            border-color: rgba(148, 163, 184, 0.28) !important;
+            color: #E2E8F0 !important;
+            border-radius: 14px !important;
+        }
+
+        .upload-card [style*="color:#0F2A4A"],
+        .upload-card [style*="color: #0F2A4A"],
+        .upload-card [style*="color:#334155"],
+        .upload-card [style*="color:#1E3A8A"],
+        .upload-card [style*="color:#1E40AF"],
+        .upload-card [style*="color:#0369A1"],
+        .upload-card [style*="color:#4338CA"] {
+            color: #FFFFFF !important;
+        }
+
+        .upload-card [style*="color:#475569"],
+        .upload-card [style*="color:#64748B"],
+        .upload-card [style*="color: #64748B"] {
+            color: #CBD5E1 !important;
+        }
+
+        .upload-card [style*="color:#065F46"],
+        .upload-card [style*="color:#166534"],
+        .upload-card [style*="color:#059669"],
+        .upload-card [style*="color: #166534"],
+        .upload-card [style*="color: #15803D"] {
+            color: #6EE7B7 !important;
+        }
+
+        .upload-card [style*="color:#92400E"],
+        .upload-card [style*="color:#854D0E"],
+        .upload-card [style*="color: #854D0E"],
+        .upload-card [style*="color: #713F12"],
+        .upload-card [style*="color:#B45309"] {
+            color: #FDE68A !important;
+        }
+
+        /* Right Sticky PDF Showcase */
+        .sn-sticky-viewer {
+            position: sticky;
+            top: 6.4rem;
+        }
+
+        .preview-viewer {
+            width: 100%;
+            height: 580px;
+            border: 1px solid rgba(186, 230, 253, 0.28);
+            border-radius: 14px;
+            background: #FFFFFF;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+        }
+
+        .sn-footer {
+            position: relative;
+            z-index: 10;
+            background: rgba(3, 7, 20, 0.96);
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 2.5rem 1.5rem;
+            font-size: 0.86rem;
+            color: #94A3B8;
+        }
+
+        @media (max-width: 1120px) {
+            .sn-capsule-nav {
+                display: none;
+            }
+            .upload-grid {
+                grid-template-columns: 1fr;
+            }
+            .sn-sticky-viewer {
+                position: static;
+            }
+            .sn-brand-emblem {
+                width: 58px;
+                height: 58px;
+            }
+            .sn-brand-title {
+                font-size: 27px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .form-row {
+                flex-direction: column;
+            }
+            .upload-card {
+                padding: 1.35rem !important;
+            }
+            .sn-studio-banner-card {
+                padding: 1.35rem;
+            }
         }
     </style>
 </head>
 <body>
 
-    <!-- Header Navigation -->
-    <header class="site-header">
-        <div class="nav-container">
-            <a href="index.php" class="brand-logo">
-                <img src="assets/logos/sinnotario-logo.png" alt="SinNotario.cl Logo">
+    <div class="sn-vault-backdrop" aria-hidden="true"></div>
+
+    <!-- 1. EXECUTIVE NAVBAR (1:1 WITH SINNOTARIO VAULT) -->
+    <header class="sn-vault-header">
+        <div class="sn-vault-header-inner">
+            <a href="/" class="sn-brand-link">
+                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="sn-brand-emblem" aria-label="SinNotario">
+                    <defs>
+                        <linearGradient id="snOuterChrome" x1="10" y1="6" x2="110" y2="114" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FFFFFF" />
+                            <stop offset="22%" stop-color="#CBD5E1" />
+                            <stop offset="46%" stop-color="#334155" />
+                            <stop offset="53%" stop-color="#F8FAFC" />
+                            <stop offset="78%" stop-color="#64748B" />
+                            <stop offset="100%" stop-color="#E2E8F0" />
+                        </linearGradient>
+                        <linearGradient id="snInnerBevel" x1="18" y1="110" x2="102" y2="12" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#020409" />
+                            <stop offset="48%" stop-color="#334155" />
+                            <stop offset="100%" stop-color="#F1F5F9" />
+                        </linearGradient>
+                        <radialGradient id="snObsidianCore" cx="50%" cy="34%" r="72%">
+                            <stop offset="0%" stop-color="#141B29" />
+                            <stop offset="52%" stop-color="#070A11" />
+                            <stop offset="100%" stop-color="#020306" />
+                        </radialGradient>
+                        <linearGradient id="sn3dSidewall" x1="30" y1="30" x2="90" y2="95" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#475569" />
+                            <stop offset="50%" stop-color="#1E293B" />
+                            <stop offset="100%" stop-color="#090D16" />
+                        </linearGradient>
+                        <linearGradient id="snLetterChromeBright" x1="25" y1="30" x2="65" y2="88" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FFFFFF" />
+                            <stop offset="32%" stop-color="#F1F5F9" />
+                            <stop offset="50%" stop-color="#64748B" />
+                            <stop offset="56%" stop-color="#FFFFFF" />
+                            <stop offset="84%" stop-color="#CBD5E1" />
+                            <stop offset="100%" stop-color="#F8FAFC" />
+                        </linearGradient>
+                        <linearGradient id="snLetterPlatinum" x1="56" y1="28" x2="96" y2="90" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#F8FAFC" />
+                            <stop offset="36%" stop-color="#CBD5E1" />
+                            <stop offset="51%" stop-color="#475569" />
+                            <stop offset="58%" stop-color="#E2E8F0" />
+                            <stop offset="100%" stop-color="#94A3B8" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M32 8 H88 L112 32 V88 L88 112 H32 L8 88 V32 Z" fill="#020307" transform="translate(0, 3.5)" />
+                    <path d="M32 6 H88 L114 32 V88 L88 114 H32 L6 88 V32 Z" fill="url(#snOuterChrome)" />
+                    <path d="M34.5 10.5 H85.5 L109.5 34.5 V85.5 L85.5 109.5 H34.5 L10.5 85.5 V34.5 Z" fill="url(#snInnerBevel)" />
+                    <path d="M36.5 13.5 H83.5 L106.5 36.5 V83.5 L83.5 106.5 H36.5 L13.5 83.5 V36.5 Z" fill="url(#snObsidianCore)" />
+                    <circle cx="60" cy="60" r="41.5" stroke="url(#snOuterChrome)" stroke-opacity="0.32" stroke-width="1.2" />
+                    <circle cx="60" cy="60" r="37.5" stroke="#94A3B8" stroke-opacity="0.18" stroke-width="0.75" stroke-dasharray="3 4" />
+                    <rect x="58.5" y="15.5" width="3" height="5.5" rx="1" fill="#E2E8F0" fill-opacity="0.75" />
+                    <rect x="58.5" y="99" width="3" height="5.5" rx="1" fill="#94A3B8" fill-opacity="0.6" />
+                    <rect x="15.5" y="58.5" width="5.5" height="3" rx="1" fill="#E2E8F0" fill-opacity="0.7" />
+                    <rect x="99" y="58.5" width="5.5" height="3" rx="1" fill="#94A3B8" fill-opacity="0.6" />
+                    <g transform="translate(2.2, 3.2)" fill="url(#sn3dSidewall)">
+                        <path d="M53.5 36.5 H33.5 L26.5 43.5 V53.5 L33.5 59.5 H46.5 L48.5 61.5 V68.5 L46.5 70.5 H26.5 V80.5 H48.5 L56.5 72.5 V60.5 L49.5 54.5 H36.5 L35 53 V47.5 L37 45.5 H53.5 V36.5 Z" />
+                        <path d="M61.5 80.5 V36.5 H71.5 L85.5 61.5 V36.5 H94.5 V80.5 H84.5 L70.5 55.5 V80.5 H61.5 Z" />
+                    </g>
+                    <g transform="translate(1.0, 1.5)" fill="#334155">
+                        <path d="M53.5 36.5 H33.5 L26.5 43.5 V53.5 L33.5 59.5 H46.5 L48.5 61.5 V68.5 L46.5 70.5 H26.5 V80.5 H48.5 L56.5 72.5 V60.5 L49.5 54.5 H36.5 L35 53 V47.5 L37 45.5 H53.5 V36.5 Z" />
+                        <path d="M61.5 80.5 V36.5 H71.5 L85.5 61.5 V36.5 H94.5 V80.5 H84.5 L70.5 55.5 V80.5 H61.5 Z" />
+                    </g>
+                    <path d="M53.5 36.5 H33.5 L26.5 43.5 V53.5 L33.5 59.5 H46.5 L48.5 61.5 V68.5 L46.5 70.5 H26.5 V80.5 H48.5 L56.5 72.5 V60.5 L49.5 54.5 H36.5 L35 53 V47.5 L37 45.5 H53.5 V36.5 Z" fill="url(#snLetterChromeBright)" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="0.75" />
+                    <path d="M61.5 80.5 V36.5 H71.5 L85.5 61.5 V36.5 H94.5 V80.5 H84.5 L70.5 55.5 V80.5 H61.5 Z" fill="url(#snLetterPlatinum)" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="0.75" />
+                    <polygon points="59,54 61.5,58.5 59,63 56.5,58.5" fill="#FFFFFF" fill-opacity="0.95" />
+                </svg>
+                <div>
+                    <div class="sn-chrome-wordmark sn-brand-title">SinNotario</div>
+                    <div class="sn-brand-sub">
+                        <span class="sn-brand-sub-line"></span>
+                        <span>Bóveda Legal Digital</span>
+                    </div>
+                </div>
             </a>
-            <ul class="nav-links">
-                <li><a href="index.php">Trámites</a></li>
-                <li><a href="subir-documento.php" style="color: #0369A1; font-weight: 700;"><i class="fas fa-file-upload"></i> Subir Documento</a></li>
-                <li><a href="verificar.php">Verificar</a></li>
-                <li><a href="empresas.php" style="color: #D4AF37; font-weight: 700;"><i class="fas fa-building"></i> Empresas B2B</a></li>
-                <li><a href="<?= $supportWaUrl ?>?text=Hola,%20necesito%20asistencia%20legal%20en%20SinNotario.cl" target="_blank" class="nav-whatsapp"><i class="fab fa-whatsapp"></i> <?= htmlspecialchars($supportWaDisplay) ?></a></li>
-            </ul>
-            <div style="display:flex; align-items:center; gap:10px;">
+
+            <!-- Center Smoked-Glass Capsule Menu -->
+            <nav class="sn-capsule-nav" aria-label="Navegación principal">
+                <a href="/" class="sn-nav-item">Inicio</a>
+                <a href="/#catalogo" class="sn-nav-item">Contratos</a>
+                <a href="/subir-documento.php" class="sn-nav-item active">
+                    <i class="fas fa-file-upload" style="color:#0284C7;"></i> Subir mi PDF
+                </a>
+                <a href="/#verificar" class="sn-nav-item">Verificar Firma</a>
+                <a href="/#empresas" class="sn-nav-item">Empresas</a>
+            </nav>
+
+            <!-- Right Executive Actions -->
+            <div class="sn-header-actions">
                 <?php if ($currentUser): ?>
                     <?php if ($isB2bUser): ?>
-                        <a href="empresas.php" class="btn-cta btn-gold" style="padding:0.5rem 0.9rem; font-size:0.85rem; display:inline-flex; align-items:center; gap:6px; font-weight:800; color:#0A1C33;">
-                            <i class="fas fa-building"></i> Panel Empresa
+                        <a href="empresas.php" class="sn-btn-white-pill">
+                            <i class="fas fa-building" style="color:#0284C7;"></i> Panel Empresa
                         </a>
                     <?php else: ?>
-                        <a href="mi-cuenta.php" class="btn-cta" style="background:#0F2A4A; color:#FFFFFF; padding:0.5rem 0.9rem; font-size:0.85rem; display:inline-flex; align-items:center; gap:6px;">
-                            <i class="fas fa-folder-open"></i> Mi Bóveda (<?= htmlspecialchars($currentUser['nombre']) ?>)
+                        <a href="mi-cuenta.php" class="sn-btn-white-pill">
+                            <i class="fas fa-folder-open" style="color:#0284C7;"></i> Mi Bóveda
                         </a>
                     <?php endif; ?>
                 <?php else: ?>
-                    <a href="login.php" style="color:#0F2A4A; font-weight:700; text-decoration:none; font-size:0.85rem; padding:0.45rem 0.75rem; border-radius:6px; border:1px solid #CBD5E1; display:inline-flex; align-items:center; gap:6px;">
-                        <i class="fas fa-lock"></i> Mi Cuenta
+                    <a href="login.php" class="sn-btn-glass">
+                        <i class="fas fa-lock" style="color:#7DD3FC;"></i> Mi Cuenta
                     </a>
                 <?php endif; ?>
-                <a href="verificar.php" class="btn-cta btn-secondary" style="padding:0.5rem 1rem; font-size:0.88rem;">
-                    <i class="fas fa-qrcode"></i> Validar Folio
+
+                <a href="verificar.php" class="sn-btn-glass">
+                    <i class="fas fa-qrcode" style="color:#34D399;"></i> Validar Folio
                 </a>
             </div>
         </div>
     </header>
 
-    <!-- Hero -->
-    <section class="upload-hero">
-        <div class="upload-badge">
-            <i class="fas fa-file-upload"></i> Carga Libre de Archivos PDF
+    <!-- 2. PDF VAULT STUDIO HERO BANNER -->
+    <section class="sn-studio-banner">
+        <div class="sn-studio-banner-card">
+            <div>
+                <div class="sn-studio-badges">
+                    <span class="sn-pill-emerald">
+                        <i class="fas fa-check-circle"></i> Validez Legal Ley N° 19.799
+                    </span>
+                    <span class="sn-pill-sky">
+                        <i class="fas fa-shield-alt"></i> Huella SHA-256 & Custodia R2
+                    </span>
+                </div>
+                <h1 class="sn-studio-main-title">
+                    Firma tu Propio PDF <span class="sn-luminous-ice">en Minutos</span>
+                </h1>
+                <p class="sn-studio-subtitle">
+                    Sube tu contrato o acuerdo ya redactado, agrega a los firmantes y envíalo a firmar por WhatsApp o correo.
+                </p>
+            </div>
+
+            <div class="sn-price-highlight-box">
+                <span class="lbl">Tarifa Base Transparente</span>
+                <div class="val"><?= $precioFormateado ?> CLP</div>
+                <div class="sub"><i class="fas fa-check"></i> Firma + Bóveda R2 incluidas</div>
+            </div>
         </div>
-        <h1>Firma tu Propio Documento o Contrato</h1>
-        <p>
-            ¿Ya tienes tu contrato, anexo o acuerdo redactado? Sube tu PDF, agrega a los comparecientes y envíalo a firmar electrónicamente con plena fuerza legal bajo la <strong>Ley N° 19.799</strong>.
-        </p>
     </section>
 
-    <!-- Main Wizard -->
+    <!-- 3. MAIN SPLIT WIZARD -->
     <main class="upload-container">
         <div class="upload-grid">
             
-            <!-- Columna Izquierda: Wizard interactivo -->
+            <!-- Columna Izquierda: Consola Interactiva -->
             <div class="upload-card">
                 
                 <!-- Progreso -->
@@ -368,71 +990,73 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
                     </div>
                     <div class="step-item" id="p_step3">
                         <div class="step-bubble">3</div>
-                        <div class="step-label">Revisión & Envío</div>
+                        <div class="step-label">Certificación y Envío</div>
                     </div>
                 </div>
 
                 <!-- PASO 1: Subir Archivo PDF -->
                 <div id="viewStep1">
-                    <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--upload-primary); margin: 0 0 0.5rem;">
-                        Paso 1: Selecciona o Arrastra tu Documento PDF
+                    <h2>
+                        Paso 1: Sube tu Documento PDF
                     </h2>
-                    <p style="font-size: 0.88rem; color: #64748B; margin-bottom: 1.5rem;">
-                        Aceptamos documentos en formato PDF de hasta 20 MB. Tu archivo será cifrado y sellado con huella criptográfica SHA-256.
+                    <p style="font-size: 0.96rem; color: #CBD5E1; margin-bottom: 1.5rem;">
+                        Arrastra o selecciona tu archivo PDF (hasta 20 MB). Se sellará con huella criptográfica SHA-256 inmutable.
                     </p>
 
                     <div class="dropzone-box" id="dropzoneBox" onclick="document.getElementById('fileUploadInput').click()">
-                        <i class="fas fa-cloud-upload-alt fa-3x" style="color: #2563EB; margin-bottom: 0.75rem;"></i>
-                        <h3 style="font-size: 1.1rem; font-weight: 700; color: #0F2A4A; margin-bottom: 0.35rem;">
-                            Haz clic para seleccionar tu PDF o arrástralo aquí
+                        <div style="width:64px; height:64px; border-radius:18px; background:rgba(56,189,248,0.18); border:1px solid rgba(125,211,252,0.45); display:flex; align-items:center; justify-content:center; margin:0 auto 1rem; color:#7DD3FC; font-size:1.75rem;">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <h3 style="font-size: 1.25rem; font-weight: 800; color: #FFFFFF; margin: 0 0 0.4rem;">
+                            Haz clic o arrastra tu archivo PDF aquí
                         </h3>
-                        <p style="font-size: 0.85rem; color: #64748B; margin: 0;">
-                            Contratos de arriendo, acuerdos comerciales, actas, convenios, poderes o anexos.
+                        <p style="font-size: 0.9rem; color: #CBD5E1; margin: 0;">
+                            Contratos, anexos, poderes, actas o acuerdos listos para firmar.
                         </p>
                         <input type="file" id="fileUploadInput" accept="application/pdf" style="display: none;" onchange="handleSelectedPdf(this.files[0])">
                     </div>
 
                     <!-- Info del archivo cargado -->
-                    <div id="fileLoadedDetails" style="display:none; margin-top: 1.5rem; background: #F0FDF4; border: 1px solid #BBF7D0; border-radius: 10px; padding: 1.25rem;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-                            <div style="display:flex; align-items:center; gap:0.6rem;">
-                                <i class="fas fa-file-pdf fa-2x" style="color:#DC2626;"></i>
+                    <div id="fileLoadedDetails" style="display:none; margin-top: 1.5rem; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(52, 211, 153, 0.45); border-radius: 16px; padding: 1.35rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.9rem;">
+                            <div style="display:flex; align-items:center; gap:0.75rem;">
+                                <i class="fas fa-file-pdf fa-2x" style="color:#34D399;"></i>
                                 <div>
-                                    <strong style="color:#065F46; font-size:1rem;" id="fileNameDisplay">contrato.pdf</strong>
-                                    <div style="font-size:0.8rem; color:#475569;" id="fileSizeDisplay">145 KB</div>
+                                    <strong style="color:#FFFFFF; font-size:1.05rem;" id="fileNameDisplay">contrato.pdf</strong>
+                                    <div style="font-size:0.82rem; color:#A7F3D0;" id="fileSizeDisplay">145 KB</div>
                                 </div>
                             </div>
-                            <button type="button" class="btn-card-create" style="padding:0.4rem 0.8rem; font-size:0.8rem; background:#DC2626;" onclick="clearLoadedFile()">
+                            <button type="button" class="sn-btn-outline" style="padding:0.45rem 0.95rem !important; font-size:0.8rem !important; border-color:rgba(251,113,133,0.5) !important; color:#FECDD3 !important;" onclick="clearLoadedFile()">
                                 <i class="fas fa-trash"></i> Cambiar
                             </button>
                         </div>
 
-                        <div class="form-group" style="margin-bottom:0.75rem;">
+                        <div class="form-group" style="margin-bottom:0.85rem;">
                             <label>Título o Nombre del Documento *</label>
                             <input type="text" id="customDocTitle" class="form-control" placeholder="Ej: Contrato de Prestación de Servicios - Proyecto 2026">
                         </div>
 
-                        <div style="font-size:0.78rem; color:#64748B; word-break:break-all;">
-                            <strong>Hash SHA-256 Calculado:</strong> <code id="fileHashDisplay" style="color:#065F46;">Calculando...</code>
+                        <div style="font-size:0.8rem; color:#CBD5E1; word-break:break-all; background:rgba(4,10,24,0.7); padding:0.55rem 0.8rem; border-radius:8px; border:1px solid rgba(255,255,255,0.1);">
+                            <strong style="color:#FFFFFF;">Huella SHA-256:</strong> <code id="fileHashDisplay" style="color:#6EE7B7; font-family:ui-monospace,monospace;">Calculando...</code>
                         </div>
                     </div>
 
                     <!-- Asistente Opcional Smart Legal Check -->
-                    <div style="margin-top: 1.5rem; background: #FEFCE8; border: 1px solid #FEF08A; border-radius: 10px; padding: 1rem;">
-                        <label style="display: flex; align-items: flex-start; gap: 0.6rem; cursor: pointer; margin: 0;">
-                            <input type="checkbox" id="chkSmartLegalCheck" style="margin-top: 0.25rem; transform: scale(1.15);">
+                    <div style="margin-top: 1.5rem; background: rgba(56, 189, 248, 0.10); border: 1px solid rgba(125, 211, 252, 0.35); border-radius: 16px; padding: 1.15rem 1.25rem;">
+                        <label style="display: flex; align-items: flex-start; gap: 0.75rem; cursor: pointer; margin: 0;">
+                            <input type="checkbox" id="chkSmartLegalCheck" style="margin-top: 0.25rem; width: 18px; height: 18px; accent-color: #38BDF8;">
                             <div>
-                                <strong style="color: #854D0E; font-size: 0.92rem;">
-                                    <i class="fas fa-robot"></i> Activar Diagnóstico Preventivo con IA (Smart Legal Check)
+                                <strong style="color: #FFFFFF; font-size: 0.96rem; display: block;">
+                                    <i class="fas fa-sparkles" style="color:#38BDF8;"></i> Diagnóstico Preventivo con IA (Smart Legal Check)
                                 </strong>
-                                <p style="font-size: 0.82rem; color: #713F12; margin: 0.25rem 0 0; line-height: 1.4;">
-                                    Nuestra IA analizará automáticamente el texto en busca de advertencias normativas, cláusulas abusivas o indicios de trámites que requieran Notaría exclusiva.
+                                <p style="font-size: 0.85rem; color: #CBD5E1; margin: 0.25rem 0 0; line-height: 1.45; font-weight: 400;">
+                                    Revisión automática opcional para detectar cláusulas riesgosas o trámites que exijan escritura pública.
                                 </p>
                             </div>
                         </label>
                     </div>
 
-                    <div style="margin-top: 1.75rem; text-align: right;">
+                    <div style="margin-top: 1.85rem; text-align: right;">
                         <button type="button" id="btnNextToStep2" class="btn-upload-action" onclick="goToStep(2)" disabled>
                             Siguiente: Agregar Firmantes <i class="fas fa-arrow-right"></i>
                         </button>
@@ -441,23 +1065,23 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
 
                 <!-- PASO 2: Datos de los Firmantes -->
                 <div id="viewStep2" style="display: none;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
                         <div>
-                            <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--upload-primary); margin: 0 0 0.35rem;">
-                                Paso 2: Comparecientes / Firmantes
+                            <h2>
+                                Paso 2: Firmantes del Documento
                             </h2>
-                            <p style="font-size: 0.85rem; color: #64748B; margin: 0;">
-                                Individualiza a las partes que firmarán el documento con RUT oficial.
+                            <p style="font-size: 0.95rem; color: #CBD5E1; margin: 0;">
+                                Ingresa los datos de cada persona que recibirá enlace de firma en su celular o correo.
                             </p>
                         </div>
                         <div style="display:flex; align-items:center; gap:8px;">
                             <?php if ($isWizardSandbox): ?>
-                                <button type="button" class="btn-cta" style="padding:0.4rem 0.85rem; font-size:0.82rem; background:#FEF3C7; border:1px solid #F59E0B; color:#92400E !important; font-weight:700;" onclick="fillSubirDemoData()">
-                                    <i class="fas fa-flask"></i> Rellenar Demo
+                                <button type="button" class="sn-btn-outline" style="padding:0.5rem 1rem !important; font-size:0.82rem !important;" onclick="fillSubirDemoData()">
+                                    <i class="fas fa-bolt" style="color:#38BDF8;"></i> Rellenar Demo
                                 </button>
                             <?php endif; ?>
-                            <button type="button" class="btn-cta btn-secondary" style="padding:0.4rem 0.85rem; font-size:0.82rem;" onclick="addSignerRow()">
-                                <i class="fas fa-user-plus"></i> + Agregar Firmante
+                            <button type="button" class="sn-btn-outline" style="padding:0.5rem 1rem !important; font-size:0.82rem !important;" onclick="addSignerRow()">
+                                <i class="fas fa-user-plus" style="color:#38BDF8;"></i> + Agregar Firmante
                             </button>
                         </div>
                     </div>
@@ -465,18 +1089,18 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
                     <div id="signersListContainer">
                         <!-- Firmante 1 -->
                         <div class="signer-box" id="signer_box_0">
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.9rem;">
                                 <span class="badge-firmante">Firmante 1 (Titular / Iniciador)</span>
-                                <label style="font-size:0.8rem; color:#475569; display:flex; align-items:center; gap:0.35rem; cursor:pointer;">
-                                    <input type="checkbox" class="sig-es-rep" onchange="toggleRepresentante(0)">
-                                    <strong>Firma como Representante Legal de Empresa</strong>
+                                <label style="font-size:0.84rem !important; color:#E2E8F0 !important; display:flex; align-items:center; gap:0.45rem; cursor:pointer; margin:0;">
+                                    <input type="checkbox" class="sig-es-rep" onchange="toggleRepresentante(0)" style="width:16px; height:16px; accent-color:#38BDF8;">
+                                    <span>Representante Legal de Empresa</span>
                                 </label>
                             </div>
 
-                            <!-- Campos de Empresa (Ocultos por defecto) -->
-                            <div class="rep-company-wrap" id="rep_company_0" style="display:none; background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:8px; padding:0.85rem; margin-bottom:0.85rem;">
-                                <div style="font-size:0.8rem; font-weight:700; color:#0F2A4A; margin-bottom:0.4rem;">
-                                    <i class="fas fa-building"></i> Datos de la Persona Jurídica / Empresa Representada
+                            <!-- Campos de Empresa -->
+                            <div class="rep-company-wrap" id="rep_company_0" style="display:none; background:rgba(4,10,24,0.8); border:1px dashed rgba(125,211,252,0.4); border-radius:12px; padding:1rem; margin-bottom:1rem;">
+                                <div style="font-size:0.84rem; font-weight:800; color:#7DD3FC; margin-bottom:0.65rem;">
+                                    <i class="fas fa-building"></i> Empresa Representada
                                 </div>
                                 <div class="form-row">
                                     <div class="form-group">
@@ -494,8 +1118,8 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
                                 <div class="form-group">
                                     <label>Tipo de Documento *</label>
                                     <select class="form-control sig-tipo-doc" onchange="changeDocType(0)">
-                                        <option value="RUT" selected>Cédula Nacional de Identidad / RUT (Chile)</option>
-                                        <option value="PASAPORTE">Pasaporte Extranjero / Documento Internacional</option>
+                                        <option value="RUT" selected>Cédula de Identidad / RUT (Chile)</option>
+                                        <option value="PASAPORTE">Pasaporte Extranjero / Internacional</option>
                                     </select>
                                 </div>
                                 <div class="form-group">
@@ -503,14 +1127,14 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
                                     <input type="text" class="form-control sig-rut" placeholder="12.345.678-5" value="<?= $isWizardSandbox ? '12.345.678-5' : '' ?>">
                                 </div>
                                 <div class="form-group sig-pais-wrap" id="pais_wrap_0" style="display:none;">
-                                    <label>País Emisor del Pasaporte *</label>
-                                    <input type="text" class="form-control sig-pais" placeholder="Ej: Venezuela, Colombia, Perú, España" value="<?= $isWizardSandbox ? 'Chile' : '' ?>">
+                                    <label>País Emisor *</label>
+                                    <input type="text" class="form-control sig-pais" placeholder="Ej: Colombia, Perú, España" value="<?= $isWizardSandbox ? 'Chile' : '' ?>">
                                 </div>
                             </div>
 
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label>Nombre Completo del Firmante *</label>
+                                    <label>Nombre Completo *</label>
                                     <input type="text" class="form-control sig-nombre" placeholder="Ej: Juan Andrés Pérez González" value="<?= $isWizardSandbox ? 'Juan Andrés Pérez González' : '' ?>">
                                 </div>
                                 <div class="form-group">
@@ -521,7 +1145,7 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
 
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label>Correo Electrónico (Para recibir enlace de firma) *</label>
+                                    <label>Correo Electrónico *</label>
                                     <input type="email" class="form-control sig-email" placeholder="juan.perez@ejemplo.cl" value="<?= $isWizardSandbox ? 'juan.perez@ejemplo.cl' : '' ?>">
                                 </div>
                                 <div class="form-group">
@@ -533,18 +1157,18 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
 
                         <!-- Firmante 2 -->
                         <div class="signer-box" id="signer_box_1">
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
-                                <span class="badge-firmante" style="background:#FAF5FF; color:#7E22CE;">Firmante 2 (Contraparte)</span>
-                                <label style="font-size:0.8rem; color:#475569; display:flex; align-items:center; gap:0.35rem; cursor:pointer;">
-                                    <input type="checkbox" class="sig-es-rep" onchange="toggleRepresentante(1)">
-                                    <strong>Firma como Representante Legal de Empresa</strong>
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.9rem;">
+                                <span class="badge-firmante" style="background:rgba(129,140,248,0.2) !important; color:#E0E7FF !important; border-color:rgba(165,180,252,0.45);">Firmante 2 (Contraparte)</span>
+                                <label style="font-size:0.84rem !important; color:#E2E8F0 !important; display:flex; align-items:center; gap:0.45rem; cursor:pointer; margin:0;">
+                                    <input type="checkbox" class="sig-es-rep" onchange="toggleRepresentante(1)" style="width:16px; height:16px; accent-color:#38BDF8;">
+                                    <span>Representante Legal de Empresa</span>
                                 </label>
                             </div>
 
-                            <!-- Campos de Empresa (Ocultos por defecto) -->
-                            <div class="rep-company-wrap" id="rep_company_1" style="display:none; background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:8px; padding:0.85rem; margin-bottom:0.85rem;">
-                                <div style="font-size:0.8rem; font-weight:700; color:#0F2A4A; margin-bottom:0.4rem;">
-                                    <i class="fas fa-building"></i> Datos de la Persona Jurídica / Empresa Representada
+                            <!-- Campos de Empresa -->
+                            <div class="rep-company-wrap" id="rep_company_1" style="display:none; background:rgba(4,10,24,0.8); border:1px dashed rgba(125,211,252,0.4); border-radius:12px; padding:1rem; margin-bottom:1rem;">
+                                <div style="font-size:0.84rem; font-weight:800; color:#7DD3FC; margin-bottom:0.65rem;">
+                                    <i class="fas fa-building"></i> Empresa Representada
                                 </div>
                                 <div class="form-row">
                                     <div class="form-group">
@@ -562,8 +1186,8 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
                                 <div class="form-group">
                                     <label>Tipo de Documento *</label>
                                     <select class="form-control sig-tipo-doc" onchange="changeDocType(1)">
-                                        <option value="RUT" selected>Cédula Nacional de Identidad / RUT (Chile)</option>
-                                        <option value="PASAPORTE">Pasaporte Extranjero / Documento Internacional</option>
+                                        <option value="RUT" selected>Cédula de Identidad / RUT (Chile)</option>
+                                        <option value="PASAPORTE">Pasaporte Extranjero / Internacional</option>
                                     </select>
                                 </div>
                                 <div class="form-group">
@@ -571,14 +1195,14 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
                                     <input type="text" class="form-control sig-rut" placeholder="15.444.555-6" value="<?= $isWizardSandbox ? '15.444.555-6' : '' ?>">
                                 </div>
                                 <div class="form-group sig-pais-wrap" id="pais_wrap_1" style="display:none;">
-                                    <label>País Emisor del Pasaporte *</label>
-                                    <input type="text" class="form-control sig-pais" placeholder="Ej: Venezuela, Colombia, Perú, España" value="<?= $isWizardSandbox ? 'Chile' : '' ?>">
+                                    <label>País Emisor *</label>
+                                    <input type="text" class="form-control sig-pais" placeholder="Ej: Colombia, Perú, España" value="<?= $isWizardSandbox ? 'Chile' : '' ?>">
                                 </div>
                             </div>
 
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label>Nombre Completo del Firmante *</label>
+                                    <label>Nombre Completo *</label>
                                     <input type="text" class="form-control sig-nombre" placeholder="Ej: María José Valenzuela Soto" value="<?= $isWizardSandbox ? 'María José Valenzuela Soto' : '' ?>">
                                 </div>
                                 <div class="form-group">
@@ -589,7 +1213,7 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
 
                             <div class="form-row">
                                 <div class="form-group">
-                                    <label>Correo Electrónico (Para recibir enlace de firma) *</label>
+                                    <label>Correo Electrónico *</label>
                                     <input type="email" class="form-control sig-email" placeholder="mj.valenzuela@ejemplo.cl" value="<?= $isWizardSandbox ? 'mj.valenzuela@ejemplo.cl' : '' ?>">
                                 </div>
                                 <div class="form-group">
@@ -600,8 +1224,8 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
                         </div>
                     </div>
 
-                    <div style="display:flex; justify-content:space-between; margin-top: 1.75rem;">
-                        <button type="button" class="btn-cta btn-secondary" onclick="goToStep(1)">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.14);">
+                        <button type="button" class="sn-btn-outline" onclick="goToStep(1)">
                             <i class="fas fa-arrow-left"></i> Volver al Archivo
                         </button>
                         <button type="button" class="btn-upload-action" onclick="goToStep(3)">
@@ -612,202 +1236,194 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
 
                 <!-- PASO 3: Resumen, Diagnóstico y Envío -->
                 <div id="viewStep3" style="display: none;">
-                    <h2 style="font-size: 1.25rem; font-weight: 800; color: var(--upload-primary); margin: 0 0 0.5rem;">
-                        Paso 3: Confirmación y Envío a Firma
+                    <h2>
+                        Paso 3: Certificación y Envío a Firma
                     </h2>
-                    <p style="font-size: 0.88rem; color: #64748B; margin-bottom: 1.5rem;">
-                        Verifica el resumen del despacho. Al confirmar, el documento será sellado en la Bóveda Cloudflare R2 con código QR oficial.
+                    <p style="font-size: 0.95rem; color: #CBD5E1; margin-bottom: 1.5rem;">
+                        Revisa el resumen final. Tu PDF será sellado en la Bóveda Cloudflare R2 con código QR verificable.
                     </p>
 
-                    <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:1.25rem; margin-bottom:1.5rem;">
-                        <h4 style="font-size:0.95rem; font-weight:700; color:#0F2A4A; margin-bottom:0.75rem;">
-                            <i class="fas fa-check-circle" style="color:#059669;"></i> Resumen de la Orden de Firma
+                    <div style="background:rgba(4,10,24,0.85); border:1px solid rgba(186,230,253,0.25); border-radius:16px; padding:1.35rem; margin-bottom:1.5rem;">
+                        <h4 style="font-size:1rem; font-weight:800; color:#FFFFFF; margin:0 0 0.8rem;">
+                            <i class="fas fa-check-circle" style="color:#34D399;"></i> Resumen de tu Custodia Digital
                         </h4>
-                        <p style="margin:0 0 0.35rem; font-size:0.9rem;"><strong>Documento:</strong> <span id="summaryDocTitle">Contrato.pdf</span></p>
-                        <p style="margin:0 0 0.35rem; font-size:0.9rem;"><strong>Firmantes Identificados:</strong> <span id="summarySignersCount">2 personas</span></p>
-                        <p style="margin:0 0 0.35rem; font-size:0.9rem;"><strong>Bóveda de Seguridad:</strong> Cloudflare R2 Cifrada (AES-256)</p>
-                        <p style="margin:0; font-size:0.9rem;"><strong>Validez Legal:</strong> Ley N° 19.799 de Firma Electrónica</p>
+                        <p style="margin:0 0 0.4rem; font-size:0.92rem; color:#E2E8F0;"><strong style="color:#FFFFFF;">Documento:</strong> <span id="summaryDocTitle">Contrato.pdf</span></p>
+                        <p style="margin:0 0 0.4rem; font-size:0.92rem; color:#E2E8F0;"><strong style="color:#FFFFFF;">Firmantes:</strong> <span id="summarySignersCount">2 personas</span></p>
+                        <p style="margin:0 0 0.4rem; font-size:0.92rem; color:#E2E8F0;"><strong style="color:#FFFFFF;">Respaldo:</strong> Bóveda Cifrada Cloudflare R2 (SHA-256)</p>
+                        <p style="margin:0; font-size:0.92rem; color:#E2E8F0;"><strong style="color:#FFFFFF;">Marco Legal:</strong> Ley N° 19.799 de Firma Electrónica</p>
                     </div>
 
                     <!-- Caja de Resultados de Auditoría IA Smart Legal Check -->
                     <div id="aiAuditSection" style="display: none; margin-bottom: 1.5rem;">
-                        <div id="aiAuditLoading" style="background: #FEFCE8; border: 1.5px dashed #EAB308; border-radius: 10px; padding: 1.25rem; display: flex; align-items: center; gap: 1rem;">
-                            <div style="font-size: 1.8rem; color: #CA8A04;">
+                        <div id="aiAuditLoading" style="background: rgba(56,189,248,0.14); border: 1.5px dashed rgba(125,211,252,0.5); border-radius: 14px; padding: 1.25rem; display: flex; align-items: center; gap: 1rem;">
+                            <div style="font-size: 1.8rem; color: #38BDF8;">
                                 <i class="fas fa-robot fa-spin"></i>
                             </div>
                             <div>
-                                <strong style="color: #854D0E; font-size: 0.95rem;">Smart Legal Check en ejecución...</strong>
-                                <p style="margin: 0.2rem 0 0; font-size: 0.82rem; color: #A16207;">Extrayendo cláusulas del PDF y analizando consistencia normativa bajo la ley chilena.</p>
+                                <strong style="color: #FFFFFF; font-size: 0.96rem;">Smart Legal Check en ejecución...</strong>
+                                <p style="margin: 0.2rem 0 0; font-size: 0.84rem; color: #BAE6FD;">Analizando cláusulas y consistencia normativa bajo la ley chilena.</p>
                             </div>
                         </div>
 
-                        <div id="aiAuditResult" style="display: none; border-radius: 10px; padding: 1.25rem; border: 1px solid #E2E8F0;">
-                            <!-- Inyectado dinámicamente -->
-                        </div>
+                        <div id="aiAuditResult" style="display: none; border-radius: 14px; padding: 1.25rem; border: 1px solid rgba(186,230,253,0.28); background: rgba(7,17,38,0.9);"></div>
                     </div>
 
                     <!-- Selector de Nivel de Certificación Legal (FES vs FEA) -->
-                    <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:12px; padding:1.25rem; margin-bottom:1.5rem; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
-                        <label style="display:block; font-size:0.92rem; font-weight:800; color:#0F2A4A; margin-bottom:0.25rem;">
-                            <i class="fas fa-stamp" style="color:var(--upload-accent);"></i> Nivel de Certificación Legal de las Firmas:
+                    <div style="background:rgba(4,10,24,0.78); border:1px solid rgba(186,230,253,0.24); border-radius:16px; padding:1.35rem; margin-bottom:1.5rem;">
+                        <label style="display:block; font-size:1rem !important; font-weight:800 !important; color:#FFFFFF !important; margin-bottom:0.25rem;">
+                            <i class="fas fa-shield-alt" style="color:#38BDF8;"></i> Nivel de Firma Electrónica:
                         </label>
-                        <p style="font-size:0.8rem; color:#64748B; margin-bottom:1rem;">
-                            Elige la jerarquía probatoria para este documento bajo la Ley N° 19.799 de Firma Electrónica:
+                        <p style="font-size:0.85rem; color:#CBD5E1; margin-bottom:1rem;">
+                            Elige la modalidad probatoria para todos los firmantes (Ley N° 19.799):
                         </p>
 
-                        <div style="display:grid; grid-template-columns:1fr; gap:0.85rem;">
+                        <div style="display:grid; grid-template-columns:1fr; gap:0.9rem;">
                             <!-- Opción 1: FES -->
-                            <label id="lblSubirFES" style="border:2px solid #059669; background:#F0FDF4; border-radius:10px; padding:1rem; cursor:pointer; display:flex; gap:12px; align-items:flex-start; transition:all 0.2s;">
-                                <input type="radio" name="subir_tipo_firma" value="FES" checked onchange="onSubirSignatureTypeChanged()" style="margin-top:3px; accent-color:#059669; width:18px; height:18px;">
+                            <label id="lblSubirFES" style="border:2px solid #34D399; background:rgba(16,185,129,0.14); border-radius:14px; padding:1.1rem; cursor:pointer; display:flex; gap:12px; align-items:flex-start; transition:all 0.2s;">
+                                <input type="radio" name="subir_tipo_firma" value="FES" checked onchange="onSubirSignatureTypeChanged()" style="margin-top:4px; accent-color:#34D399; width:18px; height:18px;">
                                 <div style="flex:1;">
-                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
-                                        <span style="font-weight:800; font-size:0.92rem; color:#065F46;">
-                                            Firma Electrónica Simple (FES Estándar Certificada)
+                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.3rem;">
+                                        <span style="font-weight:800; font-size:0.98rem; color:#FFFFFF;">
+                                            Firma Electrónica Simple Certificada (FES)
                                         </span>
-                                        <span style="background:#DCFCE7; color:#166534; font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:6px;">
+                                        <span style="background:rgba(16,185,129,0.25); color:#A7F3D0; font-size:0.76rem; font-weight:800; padding:3px 10px; border-radius:999px; border:1px solid rgba(52,211,153,0.4);">
                                             INCLUIDA
                                         </span>
                                     </div>
-                                    <p style="font-size:0.78rem; color:#475569; margin:0; line-height:1.35;">
-                                        • Plena validez y fuerza obligatoria entre las partes privadas (Art. 1545 del Código Civil).<br>
-                                        • Sellado criptográfico SHA-256 en Bóveda Cloudflare R2 con trazabilidad de IP y dispositivo.<br>
-                                        • Recomendada para contratos privados, acuerdos comerciales, poderes simples y autorizaciones.
+                                    <p style="font-size:0.83rem; color:#E2E8F0; margin:0; line-height:1.45;">
+                                        Plena validez entre privados (Art. 1545 CC), sellado criptográfico SHA-256 en Bóveda R2 y código QR verificable.
                                     </p>
                                 </div>
                             </label>
 
                             <!-- Opción 2: FEA -->
-                            <label id="lblSubirFEA" style="border:2px solid #CBD5E1; background:#FFFFFF; border-radius:10px; padding:1rem; cursor:pointer; display:flex; gap:12px; align-items:flex-start; transition:all 0.2s;">
-                                <input type="radio" name="subir_tipo_firma" value="FEA" onchange="onSubirSignatureTypeChanged()" style="margin-top:3px; accent-color:#D97706; width:18px; height:18px;">
+                            <label id="lblSubirFEA" style="border:2px solid rgba(148,163,184,0.32); background:rgba(7,17,38,0.85); border-radius:14px; padding:1.1rem; cursor:pointer; display:flex; gap:12px; align-items:flex-start; transition:all 0.2s;">
+                                <input type="radio" name="subir_tipo_firma" value="FEA" onchange="onSubirSignatureTypeChanged()" style="margin-top:4px; accent-color:#38BDF8; width:18px; height:18px;">
                                 <div style="flex:1;">
-                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.25rem;">
-                                        <span style="font-weight:800; font-size:0.92rem; color:#92400E; display:flex; align-items:center; gap:6px;">
-                                            <i class="fas fa-award" style="color:#D97706;"></i> Firma Electrónica Avanzada (FEA Spot Idok)
+                                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.3rem;">
+                                        <span style="font-weight:800; font-size:0.98rem; color:#FFFFFF; display:flex; align-items:center; gap:6px;">
+                                            <i class="fas fa-award" style="color:#38BDF8;"></i> Firma Electrónica Avanzada (FEA con ClaveÚnica)
                                         </span>
-                                        <span style="background:#FEF3C7; color:#B45309; font-size:0.75rem; font-weight:800; padding:3px 8px; border-radius:6px;">
+                                        <span style="background:rgba(56,189,248,0.22); color:#BAE6FD; font-size:0.76rem; font-weight:800; padding:3px 10px; border-radius:999px; border:1px solid rgba(56,189,248,0.45);">
                                             + $<?= number_format($precioUpgradeFea, 0, ',', '.') ?> CLP
                                         </span>
                                     </div>
-                                    <div style="display:inline-block; background:#FEF3C7; color:#92400E; border:1px solid #FDE68A; padding:2px 8px; border-radius:4px; font-size:0.72rem; font-weight:700; margin-bottom:0.4rem;">
-                                        🛡️ PLENA FE PÚBLICA EQUIVALENTE A NOTARIO PÚBLICO (Art. 4° Ley 19.799)
+                                    <div style="display:inline-block; background:rgba(245,158,11,0.2); color:#FDE68A; border:1px solid rgba(251,191,36,0.4); padding:2px 9px; border-radius:6px; font-size:0.74rem; font-weight:700; margin-bottom:0.4rem;">
+                                        ★ PLENA FE PÚBLICA EQUIVALENTE A NOTARIO (Art. 4° Ley 19.799)
                                     </div>
-                                    <p style="font-size:0.78rem; color:#475569; margin:0; line-height:1.35;">
-                                        • <strong>Valor de instrumento público:</strong> Inversión de la carga probatoria por mandato legal.<br>
-                                        • Certificado oficial emitido por entidad acreditada ante el <strong>Ministerio de Economía</strong> (Idok).<br>
-                                        • Verificación biométrica / <strong>ClaveÚnica del Estado</strong> de cada compareciente con PIN de 2 dígitos.<br>
-                                        • Ideal para contratos de arriendo (Desalojo Express Ley 21.461) o trámites judiciales.
+                                    <p style="font-size:0.83rem; color:#E2E8F0; margin:0; line-height:1.45;">
+                                        Acreditada ante el Ministerio de Economía con autenticación oficial ClaveÚnica del Estado.
                                     </p>
                                 </div>
                             </label>
                         </div>
                     </div>
 
-                    <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:10px; padding:1.25rem; margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center;">
+                    <!-- Tarifa Total Calculada -->
+                    <div style="background:rgba(4,10,24,0.92); border:1.5px solid rgba(125,211,252,0.4); border-radius:16px; padding:1.35rem 1.5rem; margin-bottom:1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
                         <div>
-                            <div style="font-size:0.8rem; font-weight:700; color:#1E40AF; text-transform:uppercase;">Tarifa Total Calculada</div>
-                            <div style="font-size:1.8rem; font-weight:800; color:#1E3A8A;" id="summaryCalculatedPrice"><?= $precioFormateado ?> CLP</div>
-                            <div style="font-size:0.78rem; color:#64748B;" id="summaryPricingBreakdown">Incluye 1 firmante base ($7.990) y custodia en Bóveda R2</div>
+                            <div style="font-size:0.76rem; font-weight:800; color:#7DD3FC; text-transform:uppercase; letter-spacing:0.14em;">Total a Pagar</div>
+                            <div style="font-family:var(--font-display); font-size:2rem; font-weight:800; color:#FFFFFF; margin:0.15rem 0;" id="summaryCalculatedPrice"><?= $precioFormateado ?> CLP</div>
+                            <div style="font-size:0.82rem; color:#CBD5E1;" id="summaryPricingBreakdown">Incluye 1 firmante base ($7.990) y custodia en Bóveda R2</div>
                         </div>
-                        <div style="text-align:right;">
-                            <span style="background:#DEF7EC; color:#03543F; font-size:0.75rem; font-weight:800; padding:4px 8px; border-radius:6px;">
+                        <div>
+                            <span class="sn-pill-emerald">
                                 <i class="fas fa-shield-alt"></i> Firma Certificada
                             </span>
                         </div>
                     </div>
 
-                    <!-- Selector DTE: Boleta vs Factura Electrónica (SOL-0248) -->
-                    <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:10px; padding:1.25rem; margin-bottom:1.5rem;">
-                        <label style="display:block; font-size:0.88rem; font-weight:800; color:#0F2A4A; margin-bottom:0.75rem;">
-                            <i class="fas fa-file-invoice-dollar" style="color:#10B981;"></i> Tipo de Documento Tributario (DTE SII):
+                    <!-- Selector DTE: Boleta vs Factura Electrónica -->
+                    <div style="background:rgba(4,10,24,0.78); border:1px solid rgba(186,230,253,0.24); border-radius:16px; padding:1.35rem; margin-bottom:1.5rem;">
+                        <label style="display:block; font-size:0.95rem !important; font-weight:800 !important; color:#FFFFFF !important; margin-bottom:0.85rem;">
+                            <i class="fas fa-file-invoice-dollar" style="color:#34D399;"></i> Documento Tributario (SII):
                         </label>
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin-bottom:1rem;">
-                            <label style="border:2px solid #10B981; background:#F0FDF4; border-radius:8px; padding:0.85rem; cursor:pointer; display:flex; align-items:center; gap:8px;" id="labelSubirDocBoleta">
-                                <input type="radio" name="subir_billing_type" value="boleta" checked style="accent-color:#10B981;" onchange="updateSubirBillingDocUI()">
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.85rem; margin-bottom:0.85rem;">
+                            <label style="border:2px solid #34D399; background:rgba(16,185,129,0.14); border-radius:12px; padding:0.9rem; cursor:pointer; display:flex; align-items:center; gap:10px;" id="labelSubirDocBoleta">
+                                <input type="radio" name="subir_billing_type" value="boleta" checked style="accent-color:#34D399; width:17px; height:17px;" onchange="updateSubirBillingDocUI()">
                                 <div>
-                                    <div style="font-weight:700; color:#065F46; font-size:0.88rem;">Boleta Electrónica</div>
-                                    <div style="font-size:0.72rem; color:#64748B;">Consumidor final / Persona natural</div>
+                                    <div style="font-weight:800; color:#FFFFFF; font-size:0.92rem;">Comprobante / Voucher SII</div>
+                                    <div style="font-size:0.76rem; color:#CBD5E1;">Persona natural (Válido como Boleta — Res. Ex. 176/2020)</div>
                                 </div>
                             </label>
-                            <label style="border:2px solid #CBD5E1; background:#FFFFFF; border-radius:8px; padding:0.85rem; cursor:pointer; display:flex; align-items:center; gap:8px;" id="labelSubirDocFactura">
-                                <input type="radio" name="subir_billing_type" value="factura" style="accent-color:#2563EB;" onchange="updateSubirBillingDocUI()">
+                            <label style="border:2px solid rgba(148,163,184,0.32); background:rgba(7,17,38,0.85); border-radius:12px; padding:0.9rem; cursor:pointer; display:flex; align-items:center; gap:10px;" id="labelSubirDocFactura">
+                                <input type="radio" name="subir_billing_type" value="factura" style="accent-color:#38BDF8; width:17px; height:17px;" onchange="updateSubirBillingDocUI()">
                                 <div>
-                                    <div style="font-weight:700; color:#1E40AF; font-size:0.88rem;">Factura Electrónica</div>
-                                    <div style="font-size:0.72rem; color:#64748B;">Empresa / Crédito fiscal IVA 19%</div>
+                                    <div style="font-weight:800; color:#FFFFFF; font-size:0.92rem;">Factura Electrónica (DTE 33)</div>
+                                    <div style="font-size:0.76rem; color:#CBD5E1;">Empresa / RUT comercial (IVA Crédito Fiscal)</div>
                                 </div>
                             </label>
                         </div>
 
-                        <!-- Formulario Desplegable para Factura Electrónica -->
-                        <div id="wrapSubirBillingFacturaFields" style="display:none; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:1rem;">
-                            <div style="font-size:0.8rem; font-weight:700; color:#1E3A8A; margin-bottom:0.75rem;">
+                        <div id="wrapSubirBillingFacturaFields" style="display:none; background:rgba(7,17,38,0.9); border:1px solid rgba(125,211,252,0.3); border-radius:12px; padding:1.1rem;">
+                            <div style="font-size:0.85rem; font-weight:800; color:#7DD3FC; margin-bottom:0.85rem;">
                                 <i class="fas fa-building"></i> Datos Tributarios de Facturación
                             </div>
-                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.75rem;">
+                            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.8rem;">
                                 <div>
-                                    <label style="font-size:0.75rem; font-weight:700; color:#334155;">RUT Empresa *</label>
-                                    <input type="text" id="subir_billing_rut" class="form-control" placeholder="76.123.456-7" style="font-size:0.85rem;">
+                                    <label>RUT Empresa *</label>
+                                    <input type="text" id="subir_billing_rut" class="form-control" placeholder="76.123.456-7">
                                 </div>
                                 <div>
-                                    <label style="font-size:0.75rem; font-weight:700; color:#334155;">Razón Social *</label>
-                                    <input type="text" id="subir_billing_razon_social" class="form-control" placeholder="Empresa SpA" style="font-size:0.85rem;">
+                                    <label>Razón Social *</label>
+                                    <input type="text" id="subir_billing_razon_social" class="form-control" placeholder="Empresa SpA">
                                 </div>
                                 <div>
-                                    <label style="font-size:0.75rem; font-weight:700; color:#334155;">Giro Comercial *</label>
-                                    <input type="text" id="subir_billing_giro" class="form-control" placeholder="Servicios Notariales" style="font-size:0.85rem;">
+                                    <label>Giro Comercial *</label>
+                                    <input type="text" id="subir_billing_giro" class="form-control" placeholder="Servicios Notariales">
                                 </div>
                                 <div>
-                                    <label style="font-size:0.75rem; font-weight:700; color:#334155;">Dirección Tributaria *</label>
-                                    <input type="text" id="subir_billing_direccion" class="form-control" placeholder="Av. Andrés Bello 2457" style="font-size:0.85rem;">
+                                    <label>Dirección Tributaria *</label>
+                                    <input type="text" id="subir_billing_direccion" class="form-control" placeholder="Av. Andrés Bello 2457">
                                 </div>
                                 <div>
-                                    <label style="font-size:0.75rem; font-weight:700; color:#334155;">Comuna *</label>
-                                    <input type="text" id="subir_billing_comuna" class="form-control" placeholder="Providencia" style="font-size:0.85rem;">
+                                    <label>Comuna *</label>
+                                    <input type="text" id="subir_billing_comuna" class="form-control" placeholder="Providencia">
                                 </div>
                                 <div>
-                                    <label style="font-size:0.75rem; font-weight:700; color:#334155;">Ciudad *</label>
-                                    <input type="text" id="subir_billing_ciudad" class="form-control" placeholder="Santiago" style="font-size:0.85rem;">
+                                    <label>Ciudad *</label>
+                                    <input type="text" id="subir_billing_ciudad" class="form-control" placeholder="Santiago">
                                 </div>
                                 <div>
-                                    <label style="font-size:0.75rem; font-weight:700; color:#334155;">Correo Facturación *</label>
-                                    <input type="email" id="subir_billing_email" class="form-control" placeholder="contacto@empresa.cl" style="font-size:0.85rem;">
+                                    <label>Correo Facturación *</label>
+                                    <input type="email" id="subir_billing_email" class="form-control" placeholder="contacto@empresa.cl">
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Selector de Pasarela de Pago para Documento Propio -->
-                    <!-- Selector de Pasarela de Pago para Subir Documento -->
+                    <!-- Selector de Pasarela de Pago -->
                     <?php if (!$mpSubirActive && !$khipuSubirActive): ?>
-                        <div style="background:#FFFBEB; border:1px solid #FDE68A; border-radius:10px; padding:1.25rem; margin-bottom:1.5rem; text-align:center;">
-                            <div style="color:#B45309; font-weight:700; margin-bottom:4px;">
+                        <div style="background:rgba(245,158,11,0.16); border:1px solid rgba(251,191,36,0.45); border-radius:14px; padding:1.25rem; margin-bottom:1.5rem; text-align:center;">
+                            <div style="color:#FDE68A; font-weight:800; margin-bottom:4px;">
                                 <i class="fas fa-exclamation-triangle"></i> Pasarelas de Pago en Mantención
                             </div>
-                            <p style="color:#92400E; font-size:0.85rem; margin:0;">
-                                Los pagos electrónicos están temporalmente deshabilitados por mantención programada. Por favor contáctanos a soporte@sinnotario.cl.
+                            <p style="color:#FEF3C7; font-size:0.86rem; margin:0;">
+                                Contáctanos a soporte@sinnotario.cl para asistirte de inmediato.
                             </p>
                         </div>
                     <?php else: ?>
-                    <div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:10px; padding:1.25rem; margin-bottom:1.5rem;">
-                        <label style="display:block; font-size:0.88rem; font-weight:800; color:#0F2A4A; margin-bottom:0.75rem;">
-                            <i class="fas fa-credit-card" style="color:var(--upload-primary);"></i> Selecciona tu Medio de Pago Electrónico:
+                    <div style="background:rgba(4,10,24,0.78); border:1px solid rgba(186,230,253,0.24); border-radius:16px; padding:1.35rem; margin-bottom:1.5rem;">
+                        <label style="display:block; font-size:0.95rem !important; font-weight:800 !important; color:#FFFFFF !important; margin-bottom:0.85rem;">
+                            <i class="fas fa-credit-card" style="color:#38BDF8;"></i> Medio de Pago Seguro:
                         </label>
-                        <div style="display:grid; grid-template-columns:<?php echo ($mpSubirActive && $khipuSubirActive) ? '1fr 1fr' : '1fr'; ?>; gap:0.75rem;">
+                        <div style="display:grid; grid-template-columns:<?php echo ($mpSubirActive && $khipuSubirActive) ? '1fr 1fr' : '1fr'; ?>; gap:0.85rem;">
                             <?php if ($mpSubirActive): ?>
-                            <label style="border:2px solid <?php echo ($defaultSubirGateway === 'MERCADO_PAGO') ? '#009EE3' : '#CBD5E1'; ?>; background:<?php echo ($defaultSubirGateway === 'MERCADO_PAGO') ? '#F0F9FF' : '#FFFFFF'; ?>; border-radius:8px; padding:0.85rem; cursor:pointer; display:flex; align-items:center; gap:8px;" id="labelSubirMP">
-                                <input type="radio" name="subir_gateway" value="MERCADO_PAGO" <?php echo ($defaultSubirGateway === 'MERCADO_PAGO') ? 'checked' : ''; ?> style="accent-color:#009EE3;" onchange="updateSubirGatewayUI()">
+                            <label style="border:2px solid <?php echo ($defaultSubirGateway === 'MERCADO_PAGO') ? '#38BDF8' : 'rgba(148,163,184,0.32)'; ?>; background:<?php echo ($defaultSubirGateway === 'MERCADO_PAGO') ? 'rgba(56,189,248,0.16)' : 'rgba(7,17,38,0.85)'; ?>; border-radius:12px; padding:0.9rem; cursor:pointer; display:flex; align-items:center; gap:10px;" id="labelSubirMP">
+                                <input type="radio" name="subir_gateway" value="MERCADO_PAGO" <?php echo ($defaultSubirGateway === 'MERCADO_PAGO') ? 'checked' : ''; ?> style="accent-color:#38BDF8; width:17px; height:17px;" onchange="updateSubirGatewayUI()">
                                 <div>
-                                    <div style="font-weight:700; color:#0369A1; font-size:0.88rem;">Mercado Pago</div>
-                                    <div style="font-size:0.72rem; color:#64748B;">Tarjetas de Crédito / Redcompra</div>
+                                    <div style="font-weight:800; color:#FFFFFF; font-size:0.92rem;">Mercado Pago</div>
+                                    <div style="font-size:0.76rem; color:#CBD5E1;">Tarjetas Crédito / Redcompra</div>
                                 </div>
                             </label>
                             <?php endif; ?>
 
                             <?php if ($khipuSubirActive): ?>
-                            <label style="border:2px solid <?php echo ($defaultSubirGateway === 'KHIPU') ? '#6366F1' : '#CBD5E1'; ?>; background:<?php echo ($defaultSubirGateway === 'KHIPU') ? '#EEF2FF' : '#FFFFFF'; ?>; border-radius:8px; padding:0.85rem; cursor:pointer; display:flex; align-items:center; gap:8px;" id="labelSubirKhipu">
-                                <input type="radio" name="subir_gateway" value="KHIPU" <?php echo ($defaultSubirGateway === 'KHIPU') ? 'checked' : ''; ?> style="accent-color:#6366F1;" onchange="updateSubirGatewayUI()">
+                            <label style="border:2px solid <?php echo ($defaultSubirGateway === 'KHIPU') ? '#818CF8' : 'rgba(148,163,184,0.32)'; ?>; background:<?php echo ($defaultSubirGateway === 'KHIPU') ? 'rgba(129,140,248,0.16)' : 'rgba(7,17,38,0.85)'; ?>; border-radius:12px; padding:0.9rem; cursor:pointer; display:flex; align-items:center; gap:10px;" id="labelSubirKhipu">
+                                <input type="radio" name="subir_gateway" value="KHIPU" <?php echo ($defaultSubirGateway === 'KHIPU') ? 'checked' : ''; ?> style="accent-color:#818CF8; width:17px; height:17px;" onchange="updateSubirGatewayUI()">
                                 <div>
-                                    <div style="font-weight:700; color:#4338CA; font-size:0.88rem;">Khipu</div>
-                                    <div style="font-size:0.72rem; color:#64748B;">Transferencia Bancaria Directa</div>
+                                    <div style="font-weight:800; color:#FFFFFF; font-size:0.92rem;">Khipu</div>
+                                    <div style="font-size:0.76rem; color:#CBD5E1;">Transferencia Bancaria</div>
                                 </div>
                             </label>
                             <?php endif; ?>
@@ -815,37 +1431,39 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
                     </div>
                     <?php endif; ?>
 
-                    <div style="display:flex; justify-content:space-between;">
-                        <button type="button" class="btn-cta btn-secondary" onclick="goToStep(2)">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; padding-top:1.25rem; border-top:1px solid rgba(255,255,255,0.14);">
+                        <button type="button" class="sn-btn-outline" onclick="goToStep(2)">
                             <i class="fas fa-arrow-left"></i> Modificar Firmantes
                         </button>
-                        <button type="button" id="btnSubmitFinalOrder" class="btn-upload-action" style="background:#059669;" onclick="submitCustomDocument()">
-                            <i class="fas fa-paper-plane"></i> Emitir y Despachar a Firmantes
+                        <button type="button" id="btnSubmitFinalOrder" class="btn-upload-action" onclick="submitCustomDocument()">
+                            <i class="fas fa-paper-plane"></i> Emitir y Enviar a Firmar
                         </button>
                     </div>
                 </div>
 
             </div>
 
-            <!-- Columna Derecha: Visor del PDF y Garantías -->
-            <div>
-                <div class="upload-card" style="padding:1.5rem;">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
-                        <h3 style="font-size:1rem; font-weight:800; color:#0F2A4A; margin:0;">
-                            <i class="far fa-file-pdf"></i> Visor del Documento
+            <!-- Columna Derecha: Vitrina del Documento PDF -->
+            <div class="sn-sticky-viewer">
+                <div class="upload-card" style="padding:1.5rem !important;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.1rem; padding-bottom:0.9rem; border-bottom:1px solid rgba(255,255,255,0.14);">
+                        <h3 style="font-size:1.08rem; font-weight:800; color:#FFFFFF; margin:0; display:flex; align-items:center; gap:0.55rem;">
+                            <i class="far fa-file-pdf" style="color:#38BDF8;"></i> Visor del Documento PDF
                         </h3>
-                        <span id="badgePreviewStatus" style="font-size:0.75rem; background:#F1F5F9; color:#64748B; padding:3px 8px; border-radius:4px; font-weight:700;">
+                        <span id="badgePreviewStatus" style="font-size:0.75rem; background:rgba(148,163,184,0.18); color:#CBD5E1; border:1px solid rgba(255,255,255,0.18); padding:4px 10px; border-radius:999px; font-weight:800;">
                             Sin Archivo
                         </span>
                     </div>
 
-                    <div id="pdfViewerPlaceholder" style="height:500px; background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:1.5rem; color:#64748B;">
-                        <i class="fas fa-file-pdf fa-4x" style="color:#CBD5E1; margin-bottom:1rem;"></i>
-                        <h4 style="font-size:1.05rem; font-weight:700; color:#475569; margin-bottom:0.35rem;">
-                            Previsualización Inactiva
+                    <div id="pdfViewerPlaceholder" style="height:540px; background:rgba(4,10,24,0.82); border:1.5px dashed rgba(125,211,252,0.32); border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:2rem; color:#CBD5E1;">
+                        <div style="width:72px; height:72px; border-radius:20px; background:rgba(56,189,248,0.12); border:1px solid rgba(125,211,252,0.3); display:flex; align-items:center; justify-content:center; margin-bottom:1.15rem; color:#7DD3FC; font-size:2rem;">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+                        <h4 style="font-size:1.18rem; font-weight:800; color:#FFFFFF; margin:0 0 0.45rem;">
+                            Vitrina de Previsualización Lista
                         </h4>
-                        <p style="font-size:0.85rem; margin:0; max-width:280px;">
-                            Selecciona tu archivo PDF en el Paso 1 para visualizarlo directamente en este visor.
+                        <p style="font-size:0.9rem; color:#94A3B8; margin:0; max-width:300px; line-height:1.5;">
+                            Al seleccionar tu archivo PDF en el Paso 1, podrás revisarlo página por página aquí antes de enviarlo a firmar.
                         </p>
                     </div>
 
@@ -856,17 +1474,17 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
         </div>
     </main>
 
-    <!-- Footer -->
-    <footer style="background: #0A1C33; color: #94A3B8; padding: 3rem 1.5rem; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.85rem;">
-        <div style="max-width: 1140px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <!-- Footer Cohesivo -->
+    <footer class="sn-footer">
+        <div style="max-width: 1420px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
             <div>
-                <strong style="color: white;">SinNotario.cl</strong> — Carga Libre y Firma Digital de Instrumentos Privados bajo la Ley N° 19.799.
+                <strong style="color: #FFFFFF;">SinNotario</strong> — Custodia Cifrada SHA-256 y Firma Electrónica bajo Ley N° 19.799.
             </div>
             <div style="display: flex; gap: 1.5rem;">
-                <a href="index.php" style="color: #CBD5E1; text-decoration: none;">Inicio</a>
-                <a href="marco-legal.php" style="color: #CBD5E1; text-decoration: none;">Marco Legal</a>
-                <a href="verificar.php" style="color: #CBD5E1; text-decoration: none;">Verificar</a>
-                <a href="terminos-condiciones.php" style="color: #CBD5E1; text-decoration: none;">Términos</a>
+                <a href="/" style="color: #E2E8F0; text-decoration: none;">Inicio</a>
+                <a href="/#catalogo" style="color: #E2E8F0; text-decoration: none;">Contratos</a>
+                <a href="marco-legal.php" style="color: #E2E8F0; text-decoration: none;">Marco Legal</a>
+                <a href="verificar.php" style="color: #E2E8F0; text-decoration: none;">Verificar</a>
             </div>
         </div>
     </footer>
@@ -941,8 +1559,8 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
             iframe.style.display = 'block';
             placeholder.style.display = 'none';
             badge.innerText = 'PDF Cargado';
-            badge.style.background = '#DEF7EC';
-            badge.style.color = '#03543F';
+            badge.style.background = 'rgba(16, 185, 129, 0.24)';
+            badge.style.color = '#A7F3D0';
         }
 
         function clearLoadedFile() {
@@ -960,8 +1578,8 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
             iframe.style.display = 'none';
             placeholder.style.display = 'flex';
             badge.innerText = 'Sin Archivo';
-            badge.style.background = '#F1F5F9';
-            badge.style.color = '#64748B';
+            badge.style.background = 'rgba(148, 163, 184, 0.18)';
+            badge.style.color = '#CBD5E1';
         }
 
         let extractedPdfText = '';
@@ -1153,15 +1771,15 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
 
             if (lFes && lFea) {
                 if (isFea) {
-                    lFea.style.borderColor = '#D97706';
-                    lFea.style.background = '#FFFBEB';
-                    lFes.style.borderColor = '#CBD5E1';
-                    lFes.style.background = '#FFFFFF';
+                    lFea.style.borderColor = '#38BDF8';
+                    lFea.style.background = 'rgba(56, 189, 248, 0.16)';
+                    lFes.style.borderColor = 'rgba(148, 163, 184, 0.32)';
+                    lFes.style.background = 'rgba(7, 17, 38, 0.85)';
                 } else {
-                    lFes.style.borderColor = '#059669';
-                    lFes.style.background = '#F0FDF4';
-                    lFea.style.borderColor = '#CBD5E1';
-                    lFea.style.background = '#FFFFFF';
+                    lFes.style.borderColor = '#34D399';
+                    lFes.style.background = 'rgba(16, 185, 129, 0.14)';
+                    lFea.style.borderColor = 'rgba(148, 163, 184, 0.32)';
+                    lFea.style.background = 'rgba(7, 17, 38, 0.85)';
                 }
             }
 
@@ -1649,12 +2267,12 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
                 wrapFactura.style.display = isFactura ? 'block' : 'none';
             }
             if (lBol) {
-                lBol.style.borderColor = !isFactura ? '#10B981' : '#CBD5E1';
-                lBol.style.background = !isFactura ? '#F0FDF4' : '#FFFFFF';
+                lBol.style.borderColor = !isFactura ? '#34D399' : 'rgba(148, 163, 184, 0.32)';
+                lBol.style.background = !isFactura ? 'rgba(16, 185, 129, 0.14)' : 'rgba(7, 17, 38, 0.85)';
             }
             if (lFac) {
-                lFac.style.borderColor = isFactura ? '#2563EB' : '#CBD5E1';
-                lFac.style.background = isFactura ? '#EFF6FF' : '#FFFFFF';
+                lFac.style.borderColor = isFactura ? '#38BDF8' : 'rgba(148, 163, 184, 0.32)';
+                lFac.style.background = isFactura ? 'rgba(56, 189, 248, 0.16)' : 'rgba(7, 17, 38, 0.85)';
             }
         }
 
@@ -1663,12 +2281,12 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
             const lMP = document.getElementById('labelSubirMP');
             const lKh = document.getElementById('labelSubirKhipu');
             if (lMP) {
-                lMP.style.borderColor = isMP ? '#009EE3' : '#CBD5E1';
-                lMP.style.background = isMP ? '#F0F9FF' : '#FFFFFF';
+                lMP.style.borderColor = isMP ? '#38BDF8' : 'rgba(148, 163, 184, 0.32)';
+                lMP.style.background = isMP ? 'rgba(56, 189, 248, 0.16)' : 'rgba(7, 17, 38, 0.85)';
             }
             if (lKh) {
-                lKh.style.borderColor = !isMP ? '#6366F1' : '#CBD5E1';
-                lKh.style.background = !isMP ? '#EEF2FF' : '#FFFFFF';
+                lKh.style.borderColor = !isMP ? '#818CF8' : 'rgba(148, 163, 184, 0.32)';
+                lKh.style.background = !isMP ? 'rgba(129, 140, 248, 0.16)' : 'rgba(7, 17, 38, 0.85)';
             }
         }
 

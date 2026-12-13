@@ -123,45 +123,44 @@ class StockAlertService {
             error_log("Error enviando alerta stock WhatsApp: " . $eWa->getMessage());
         }
 
-        // Despacho por Correo Electrónico
+        // Despacho por Correo Electrónico (Spatial Vault V2)
         try {
-            $subject = "🚨 Alerta Crítica: Stock de {$nombreFirma} al {$pct}% en SinNotario.cl";
+            $subject = "Alerta Crítica: Stock de {$nombreFirma} al {$pct}% en SinNotario.cl";
+            $siteUrl = class_exists('MailService') ? MailService::resolveSiteUrl() : 'https://sinnotario.cl';
             $htmlBody = "
-                <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #333333; line-height: 1.5;'>
-                    <div style='background: #0F2A4A; padding: 20px; border-radius: 8px 8px 0 0; text-align: center;'>
-                        <h2 style='color: #FFFFFF; margin: 0;'>SinNotario.cl — Alerta de Abastecimiento</h2>
-                    </div>
-                    <div style='background: #FFFFFF; padding: 24px; border: 1px solid #E2E8F0; border-top: none; border-radius: 0 0 8px 8px;'>
-                        <p style='font-size: 16px; color: #DC2626; font-weight: bold;'>
-                            ⚠️ El stock de firmas ha descendido por debajo del {$threshold}% del paquete activo.
-                        </p>
-                        <table style='width: 100%; border-collapse: collapse; margin: 20px 0;'>
-                            <tr style='background: #F8FAFC;'>
-                                <td style='padding: 10px; border: 1px solid #CBD5E1; font-weight: bold;'>Paquete:</td>
-                                <td style='padding: 10px; border: 1px solid #CBD5E1;'>{$nombreFirma}</td>
-                            </tr>
-                            <tr>
-                                <td style='padding: 10px; border: 1px solid #CBD5E1; font-weight: bold;'>Firmas Restantes:</td>
-                                <td style='padding: 10px; border: 1px solid #CBD5E1; color: #DC2626; font-weight: bold;'>{$rem} firmas</td>
-                            </tr>
-                            <tr style='background: #F8FAFC;'>
-                                <td style='padding: 10px; border: 1px solid #CBD5E1; font-weight: bold;'>Total Contratado:</td>
-                                <td style='padding: 10px; border: 1px solid #CBD5E1;'>{$tot} firmas</td>
-                            </tr>
-                            <tr>
-                                <td style='padding: 10px; border: 1px solid #CBD5E1; font-weight: bold;'>Porcentaje Disponible:</td>
-                                <td style='padding: 10px; border: 1px solid #CBD5E1; font-weight: bold;'>{$pct}%</td>
-                            </tr>
-                        </table>
-                        <p style='color: #475569;'>
-                            Para evitar rechazos en el proceso de checkout y firma de clientes, por favor gestiona la compra del siguiente tramo con Idok.
-                        </p>
-                        <div style='text-align: center; margin-top: 24px;'>
-                            <a href='https://sinnotario.cl/admin.php#integraciones' style='background: #0F2A4A; color: #FFFFFF; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: bold; display: inline-block;'>
-                                Ver Telemetría en Admin Console
-                            </a>
-                        </div>
-                    </div>
+                <div style='margin-bottom:16px;'>
+                    <span style='display:inline-block; background-color:#3B0A13; border:1px solid #F43F5E; color:#FDA4AF; font-size:11px; font-weight:800; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
+                        Alerta de Abastecimiento &bull; Telemetría de Firmas
+                    </span>
+                </div>
+                <p style='font-size:15px; color:#FDA4AF; font-weight:800; margin:0 0 16px;'>
+                    El stock disponible de firmas ha descendido por debajo del {$threshold}% del paquete activo.
+                </p>
+                <table style='width:100%; border-collapse:collapse; margin:18px 0; background-color:#030816; border:1px solid #1E3A5F; border-radius:10px; overflow:hidden; font-size:13px;'>
+                    <tr style='border-bottom:1px solid #162B4D;'>
+                        <td style='padding:10px 14px; color:#94A3B8; font-weight:700;'>Paquete Activo:</td>
+                        <td style='padding:10px 14px; color:#F8FAFC; font-weight:700;' align='right'>" . htmlspecialchars($nombreFirma) . "</td>
+                    </tr>
+                    <tr style='border-bottom:1px solid #162B4D;'>
+                        <td style='padding:10px 14px; color:#94A3B8; font-weight:700;'>Firmas Restantes:</td>
+                        <td style='padding:10px 14px; color:#FDA4AF; font-weight:800;' align='right'>{$rem} firmas</td>
+                    </tr>
+                    <tr style='border-bottom:1px solid #162B4D;'>
+                        <td style='padding:10px 14px; color:#94A3B8; font-weight:700;'>Total Contratado:</td>
+                        <td style='padding:10px 14px; color:#CBD5E1;' align='right'>{$tot} firmas</td>
+                    </tr>
+                    <tr>
+                        <td style='padding:10px 14px; color:#94A3B8; font-weight:700;'>Porcentaje Disponible:</td>
+                        <td style='padding:10px 14px; color:#FBBF24; font-weight:800;' align='right'>{$pct}%</td>
+                    </tr>
+                </table>
+                <p style='color:#CBD5E1; font-size:13.5px; line-height:1.6;'>
+                    Para prevenir rechazos en el proceso de checkout y firma de clientes, gestiona la recarga del siguiente tramo en el proveedor mayorista.
+                </p>
+                <div style='text-align:center; margin-top:24px;'>
+                    <a href='{$siteUrl}/admin.php#integraciones' style='background-color:#0284C7; background-image:linear-gradient(135deg, #0284C7 0%, #10B981 100%); color:#FFFFFF; text-decoration:none; padding:12px 24px; border-radius:10px; font-weight:800; display:inline-block; font-size:14px;'>
+                        Abrir Telemetría en Consola Admin
+                    </a>
                 </div>
             ";
             MailService::sendEmail($destEmail, $subject, $htmlBody);

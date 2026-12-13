@@ -44,6 +44,24 @@ class MercadoPagoService {
     }
 
     /**
+     * Resuelve dinámicamente la URL base según el ambiente activo (DEV, QA o PROD - SOL-0494)
+     */
+    public static function resolveSiteUrl(): string {
+        if (class_exists('AppUrl')) {
+            return rtrim(AppUrl::getBaseUrl(), '/');
+        }
+        if (!empty($_SERVER['HTTP_HOST'])) {
+            $host = strtolower(trim($_SERVER['HTTP_HOST']));
+            $allowed = ['sinnotario.cl', 'www.sinnotario.cl', 'qa.sinnotario.cl', 'dev.sinnotario.cl'];
+            if (in_array($host, $allowed, true)) {
+                $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['SERVER_PORT'] ?? 80) == 443;
+                return ($isHttps ? 'https://' : 'http://') . $host;
+            }
+        }
+        return rtrim(getenv('APP_URL') ?: 'https://sinnotario.cl', '/');
+    }
+
+    /**
      * Consulta el estado y detalle de un pago en la API v1 de Mercado Pago
      */
     public function getPayment(int $paymentId): array {
@@ -207,7 +225,7 @@ class MercadoPagoService {
         $externalReference = "B2B_PACK_{$companyId}_{$packKey}_" . time();
         $totalConIva = (int)round($packData['total'] * 1.19); // Valores B2B son + IVA
 
-        $siteUrl = 'https://sinnotario.cl';
+        $siteUrl = self::resolveSiteUrl();
 
         // Desglosar nombres del pagador y teléfono
         $fullName = trim($companyData['rep_legal_nombre'] ?? $companyData['razon_social'] ?? 'Representante Legal');
@@ -441,7 +459,7 @@ class MercadoPagoService {
      */
     public function createRetailDocumentPreference(int $docId, string $verifCode, string $docTitle, int $montoTotal, array $payerData, ?int $userId = null): array {
         $externalReference = "RETAIL_DOC_{$docId}_" . time();
-        $siteUrl = 'https://sinnotario.cl';
+        $siteUrl = self::resolveSiteUrl();
 
         // Desglosar nombres del pagador y documento de identidad (RUT o Pasaporte)
         $fullName = trim($payerData['nombre'] ?? 'Cliente SinNotario');
@@ -754,10 +772,16 @@ class MercadoPagoService {
             // Actualizar estado de orden a PAGADO (nomenclatura financiera oficial)
             $stmtUpd = $pdo->prepare("
                 UPDATE payment_orders
-                SET estado = 'PAGADO', mp_payment_id = ?, raw_response = ?, updated_at = datetime('now')
+                SET estado = 'PAGADO', mp_payment_id = COALESCE(?, mp_payment_id), raw_response = ?, updated_at = datetime('now')
                 WHERE id = ?
             ");
             $stmtUpd->execute([$paymentId, json_encode($rawPayload, JSON_UNESCAPED_UNICODE), $order['id']]);
+
+            // Hidratar en memoria el ID de pago de Mercado Pago para que correos y comprobantes lo incluyan (SOL-0494)
+            if (!empty($paymentId)) {
+                $order['mp_payment_id'] = $paymentId;
+            }
+            $order['estado'] = 'PAGADO';
 
             // Si es recarga B2B, acreditar firmas a la empresa (FES o FEA según corresponda)
             if ($order['payment_type'] === 'B2B_PACK' && !empty($order['company_id'])) {
@@ -866,56 +890,109 @@ class MercadoPagoService {
 
         $vCode = $doc['codigo_verificacion'];
         $docTitle = $doc['titulo'] ?: 'Documento Legal';
-        $siteUrl = 'https://sinnotario.cl';
-        $signingUrl = "{$siteUrl}/firmar.php?code={$vCode}&payment_status=success";
+        $siteUrl = self::resolveSiteUrl();
+        $extRef = $order['external_reference'] ?? '';
+        $mpPayId = trim((string)($order['mp_payment_id'] ?? ''));
+        $isFactura = strtolower((string)($order['billing_doc_type'] ?? 'boleta')) === 'factura';
+        $signingUrl = "{$siteUrl}/firmar.php?code={$vCode}&payment_status=success" . ($extRef !== '' ? "&external_ref=" . urlencode($extRef) : '');
+        $voucherUrl = "{$siteUrl}/comprobante.php?ref=" . urlencode($extRef);
+        $montoFmt = '$' . number_format((int)$order['monto_total'], 0, ',', '.');
+        $montoNeto = (int)($order['monto_neto'] ?: round(((int)$order['monto_total']) / 1.19));
+        $montoIva = max(0, ((int)$order['monto_total']) - $montoNeto);
 
         require_once __DIR__ . '/MailService.php';
         require_once __DIR__ . '/WhatsAppService.php';
 
         $ws = new WhatsAppService();
 
-        foreach ($signers as $sig) {
+        foreach ($signers as $idx => $sig) {
             $email = trim($sig['email'] ?? '');
             $tel = trim($sig['telefono'] ?? '');
             $nombre = trim($sig['nombre_completo'] ?? 'Estimado(a)');
+            $isPrimaryPayer = ($idx === 0);
 
-            // 1. Envío por Correo Electrónico
+            // 1. Envío por Correo Electrónico (Look & Feel Spatial Vault V2 + Comprobante Voucher SII)
             if (!empty($email)) {
-                $asunto = "Pago Confirmado: Enlace para firmar tu {$docTitle} ({$vCode})";
-                $htmlBody = "
-                    <div style='font-family:Arial,sans-serif; color:#333333; line-height:1.6;'>
-                        <h2 style='color:#0F2A4A; margin-bottom:10px;'>¡Pago acreditado exitosamente!</h2>
-                        <p>Hola <strong>{$nombre}</strong>,</p>
-                        <p>Confirmamos la recepción del pago por <strong>$" . number_format($order['monto_total'], 0, ',', '.') . " CLP</strong> para la certificación y firma digital de tu trámite: <strong>{$docTitle}</strong> (Código: <strong>{$vCode}</strong>).</p>
-                        
-                        <div style='background:#F8FAFC; border-left:4px solid #10B981; padding:15px; margin:20px 0; border-radius:6px;'>
-                            <p style='margin:0; font-size:15px; font-weight:bold; color:#0F2A4A;'>¿Cerraste la ventana o se te apagó el dispositivo?</p>
-                            <p style='margin:5px 0 0; font-size:14px; color:#475569;'>No te preocupes. Tu trámite está 100% asegurado en nuestra plataforma. Puedes reanudar y estampar tu firma electrónica en cualquier momento haciendo clic en el siguiente botón:</p>
-                        </div>
+                $asunto = "Pago Confirmado y Comprobante: Enlace para firmar {$docTitle} ({$vCode})";
+                $opDisplay = $mpPayId !== '' ? htmlspecialchars($mpPayId) : htmlspecialchars($extRef);
+                $siiLegend = $isFactura
+                    ? "Solicitud de <strong style='color:#38BDF8;'>Factura Electrónica Afecta (DTE 33)</strong> registrada para RUT <strong>" . htmlspecialchars($order['billing_rut'] ?? '') . "</strong>. El documento tributario oficial SII será remitido al correo de facturación."
+                    : "Comprobante de pago electrónico procesado por <strong style='color:#FFFFFF;'>Mercado Pago Chile</strong> (<strong style='color:#34D399;'>Operación N° {$opDisplay}</strong>), <strong style='color:#34D399;'>válido legalmente como Boleta de Ventas y Servicios</strong> e informado al SII (Código 48 RCV) según <strong>Res. Ex. SII N° 176/2020</strong>.";
 
-                        <div style='text-align:center; margin:25px 0;'>
-                            <a href='{$signingUrl}' style='background:#0F2A4A; color:#FFFFFF; text-decoration:none; padding:12px 28px; border-radius:6px; font-weight:bold; display:inline-block; font-size:16px;'>
-                                ✍️ Continuar y Firmar Documento
-                            </a>
+                $voucherBlock = $isPrimaryPayer ? "
+                    <div style='background-color:#030816; border:1px solid #1E3A5F; border-left:4px solid #34D399; border-radius:12px; padding:16px 18px; margin:20px 0;'>
+                        <div style='font-size:11px; color:#34D399; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:8px;'>
+                            Comprobante de Pago Electrónico &bull; " . ($isFactura ? "DTE 33 SII" : "Voucher SII Res. Ex. 176/2020") . "
                         </div>
-
-                        <p style='font-size:13px; color:#64748B;'>También puedes verificar y dar seguimiento ingresando con tu código de validación <strong>{$vCode}</strong> en <a href='{$siteUrl}/verificar.php' style='color:#0F2A4A;'>sinnotario.cl/verificar.php</a>.</p>
-                        <hr style='border:none; border-top:1px solid #E2E8F0; margin:20px 0;'>
-                        <p style='font-size:12px; color:#94A3B8;'>SinNotario.cl &bull; Keystone Advisors SpA &bull; Certificación bajo Ley N° 19.799</p>
+                        <table border='0' cellpadding='0' cellspacing='0' width='100%' style='font-size:13px; color:#CBD5E1;'>
+                            <tr>
+                                <td style='padding:3px 0; color:#94A3B8;'>N° Operación Mercado Pago:</td>
+                                <td align='right' style='padding:3px 0; font-family:monospace; font-weight:800; color:#34D399;'>{$opDisplay}</td>
+                            </tr>
+                            <tr>
+                                <td style='padding:3px 0; color:#94A3B8;'>Orden Interna / Folio Doc:</td>
+                                <td align='right' style='padding:3px 0; font-family:monospace; color:#F8FAFC;'>" . htmlspecialchars($extRef) . " / " . htmlspecialchars($vCode) . "</td>
+                            </tr>
+                            <tr>
+                                <td style='padding:3px 0; color:#94A3B8;'>Neto / IVA (19%):</td>
+                                <td align='right' style='padding:3px 0; font-family:monospace; color:#CBD5E1;'>$" . number_format($montoNeto, 0, ',', '.') . " / $" . number_format($montoIva, 0, ',', '.') . " CLP</td>
+                            </tr>
+                            <tr>
+                                <td style='padding:6px 0 2px; border-top:1px solid #162B4D; font-weight:700; color:#FFFFFF;'>Total Pagado:</td>
+                                <td align='right' style='padding:6px 0 2px; border-top:1px solid #162B4D; font-family:monospace; font-weight:900; font-size:15px; color:#34D399;'>{$montoFmt} CLP</td>
+                            </tr>
+                        </table>
+                        <p style='margin:10px 0 0; font-size:11.5px; color:#94A3B8; line-height:1.5; border-top:1px dashed #1E293B; padding-top:8px;'>
+                            {$siiLegend}
+                        </p>
                     </div>
+                " : "";
+
+                $voucherCta = ($isPrimaryPayer && $extRef !== '') ? "
+                    <div style='text-align:center; margin:0 0 22px;'>
+                        <a href='{$voucherUrl}' style='background-color:#0F172A; border:1px solid #38BDF8; color:#7DD3FC; text-decoration:none; padding:9px 20px; border-radius:8px; font-weight:700; font-size:13px; display:inline-block;'>
+                            Ver / Imprimir Comprobante de Pago (PDF)
+                        </a>
+                    </div>
+                " : "";
+
+                $htmlBody = "
+                    <div style='margin-bottom:16px;'>
+                        <span style='display:inline-block; background-color:#063229; border:1px solid #10B981; color:#34D399; font-size:11px; font-weight:800; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
+                            Pago Electrónico Acreditado &bull; Enlace de Firma
+                        </span>
+                    </div>
+                    <p style='font-size:17px; color:#F8FAFC; margin:0 0 12px; font-weight:700;'>Hola <strong style='color:#FFFFFF;'>" . htmlspecialchars($nombre) . "</strong>,</p>
+                    <p style='font-size:14px; color:#CBD5E1; line-height:1.65; margin:0 0 16px;'>
+                        Confirmamos la acreditación del pago por <strong style='color:#34D399;'>{$montoFmt} CLP</strong> para la certificación y firma digital del documento <strong style='color:#FFFFFF;'>" . htmlspecialchars($docTitle) . "</strong> (Folio: <strong style='color:#38BDF8;'>" . htmlspecialchars($vCode) . "</strong>).
+                    </p>
+                    {$voucherBlock}
+                    <div style='background-color:#040B1A; border:1px solid #1E3A5F; border-left:4px solid #38BDF8; padding:14px 16px; margin:18px 0; border-radius:10px;'>
+                        <p style='margin:0; font-size:13.5px; font-weight:800; color:#F8FAFC;'>Tu trámite está 100% resguardado en Bóveda Criptográfica</p>
+                        <p style='margin:5px 0 0; font-size:13px; color:#CBD5E1; line-height:1.55;'>Puedes ingresar o reanudar el estampado de tu firma electrónica en cualquier momento desde el siguiente acceso seguro:</p>
+                    </div>
+
+                    <div style='text-align:center; margin:24px 0 14px;'>
+                        <a href='{$signingUrl}' style='background-color:#0284C7; background-image:linear-gradient(135deg, #0284C7 0%, #10B981 100%); color:#FFFFFF; text-decoration:none; padding:13px 28px; border-radius:10px; font-weight:800; display:inline-block; font-size:15px;'>
+                            Continuar y Firmar Documento
+                        </a>
+                    </div>
+                    {$voucherCta}
+                    <p style='font-size:12px; color:#94A3B8; margin:16px 0 0; border-top:1px solid #1E293B; padding-top:14px;'>
+                        Verificación pública permanente con el código <strong style='color:#F8FAFC;'>" . htmlspecialchars($vCode) . "</strong> en <a href='{$siteUrl}/verificar.php' style='color:#38BDF8;'>{$siteUrl}/verificar.php</a>.
+                    </p>
                 ";
                 MailService::send($email, $asunto, $htmlBody);
             }
 
             // 2. Envío por WhatsApp
             if (!empty($tel)) {
-                // Formatear teléfono internacional: si no tiene +, limpiar caracteres
                 $cleanTel = preg_replace('/[^0-9]/', '', $tel);
                 if (strlen($cleanTel) === 9 && substr($cleanTel, 0, 1) === '9') {
                     $cleanTel = '56' . $cleanTel;
                 }
-
-                $msgWs = "Hola *{$nombre}*, en SinNotario.cl confirmamos el pago de tu trámite: *{$docTitle}* (Folio: *{$vCode}*).\n\nPuedes continuar con la firma digital de inmediato en este enlace seguro:\n👉 {$signingUrl}\n\n_Tu documento cuenta con respaldo criptográfico bajo Ley N° 19.799._";
+                $mpLine = ($isPrimaryPayer && $mpPayId !== '') ? "\n🧾 Operación Mercado Pago N° *{$mpPayId}* (Comprobante SII: {$voucherUrl})" : "";
+                $msgWs = "Hola *{$nombre}*, en SinNotario.cl confirmamos el pago de tu trámite: *{$docTitle}* (Folio: *{$vCode}*).{$mpLine}\n\nPuedes continuar con la firma digital de inmediato en este enlace seguro:\n👉 {$signingUrl}\n\n_Tu documento cuenta con respaldo criptográfico bajo Ley N° 19.799._";
                 $ws->sendTextMessage($cleanTel, $msgWs, 'keystone-general', (int)$docId, $nombre, 'CONFIRMACION_PAGO_FIRMA');
             }
         }
@@ -960,41 +1037,71 @@ class MercadoPagoService {
                 if (empty($repNombre) || $repNombre === 'Representante Legal') $repNombre = trim("{$uC['nombre']} {$uC['apellido']}");
             }
         }
-        $montoTotalFmt = '$' . number_format($order['monto_total'], 0, ',', '.');
-        $siteUrl = 'https://sinnotario.cl';
+        $montoTotalInt = (int)$order['monto_total'];
+        $montoNetoInt = (int)($order['monto_neto'] ?: round($montoTotalInt / 1.19));
+        $montoIvaInt = max(0, $montoTotalInt - $montoNetoInt);
+        $montoTotalFmt = '$' . number_format($montoTotalInt, 0, ',', '.');
+        $siteUrl = self::resolveSiteUrl();
         $b2bUrl = "{$siteUrl}/empresas.php";
+        $extRef = $order['external_reference'] ?? '';
+        $mpPayId = trim((string)($order['mp_payment_id'] ?? ''));
+        $opDisplay = $mpPayId !== '' ? htmlspecialchars($mpPayId) : htmlspecialchars($extRef);
+        $voucherUrl = "{$siteUrl}/comprobante.php?ref=" . urlencode($extRef);
 
         require_once __DIR__ . '/MailService.php';
         require_once __DIR__ . '/WhatsAppService.php';
 
-        // 1. Envío por Correo Electrónico
+        // 1. Envío por Correo Electrónico (Look & Feel Spatial Vault V2 + Comprobante de Pago Electrónico)
         if (!empty($email)) {
-            $asunto = "Recarga Acreditada: Se han abonado {$firmasAcreditadas} firmas a {$razonSocial}";
+            $asunto = "Recarga Acreditada y Comprobante: Se han abonado {$firmasAcreditadas} firmas a {$razonSocial}";
             $htmlBody = "
-                <div style='font-family:Arial,sans-serif; color:#333333; line-height:1.6;'>
-                    <h2 style='color:#0F2A4A; margin-bottom:10px;'>¡Recarga B2B Acreditada Exitosamente!</h2>
-                    <p>Estimado(a) <strong>{$repNombre}</strong>,</p>
-                    <p>Confirmamos la recepción del pago por <strong>{$montoTotalFmt} CLP</strong> para la recarga de firmas digitales de <strong>{$razonSocial}</strong> (RUT: <strong>{$comp['rut']}</strong>).</p>
-                    
-                    <div style='background:#F8FAFC; border-left:4px solid #10B981; padding:15px; margin:20px 0; border-radius:6px;'>
-                        <p style='margin:0; font-size:15px; font-weight:bold; color:#0F2A4A;'>Detalle de la Bolsa de Firmas:</p>
-                        <p style='margin:5px 0 0; font-size:14px; color:#475569;'>
-                            • Firmas Acreditadas: <strong>+{$firmasAcreditadas} firmas</strong><br>
-                            • Saldo Total Disponible: <strong>{$nuevoSaldo} firmas</strong><br>
-                            • Modalidad: <strong>Prepago Corporativo (Ley N° 19.799)</strong>
-                        </p>
-                    </div>
-
-                    <div style='text-align:center; margin:25px 0;'>
-                        <a href='{$b2bUrl}' style='background:#0F2A4A; color:#FFFFFF; text-decoration:none; padding:12px 28px; border-radius:6px; font-weight:bold; display:inline-block; font-size:16px;'>
-                            🚀 Ir al Panel Corporativo de Empresas
-                        </a>
-                    </div>
-
-                    <p style='font-size:13px; color:#64748B;'>Ya puedes emitir contratos masivos vía nómina Excel/CSV y gestionar las carpetas digitales de tus colaboradores.</p>
-                    <hr style='border:none; border-top:1px solid #E2E8F0; margin:20px 0;'>
-                    <p style='font-size:12px; color:#94A3B8;'>SinNotario.cl &bull; Keystone Advisors SpA &bull; Soluciones Corporativas B2B</p>
+                <div style='margin-bottom:16px;'>
+                    <span style='display:inline-block; background-color:#063229; border:1px solid #10B981; color:#34D399; font-size:11px; font-weight:800; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
+                        Recarga B2B Acreditada &bull; Comprobante Electrónico
+                    </span>
                 </div>
+                <p style='font-size:17px; color:#F8FAFC; margin:0 0 12px; font-weight:700;'>Estimado(a) <strong style='color:#FFFFFF;'>" . htmlspecialchars($repNombre) . "</strong>,</p>
+                <p style='font-size:14px; color:#CBD5E1; line-height:1.65; margin:0 0 18px;'>
+                    Confirmamos la recepción del pago electrónico por <strong style='color:#34D399;'>{$montoTotalFmt} CLP</strong> para la recarga corporativa de firmas digitales de <strong style='color:#38BDF8;'>" . htmlspecialchars($razonSocial) . "</strong> (RUT: <strong style='color:#FFFFFF;'>" . htmlspecialchars($comp['rut']) . "</strong>).
+                </p>
+                
+                <div style='background-color:#030816; border:1px solid #1E3A5F; border-left:4px solid #34D399; padding:16px 18px; margin:20px 0; border-radius:12px;'>
+                    <div style='margin:0 0 8px; font-size:12px; font-weight:800; color:#34D399; text-transform:uppercase; letter-spacing:0.8px;'>Detalle de Bolsa &amp; Comprobante Mercado Pago</div>
+                    <table border='0' cellpadding='0' cellspacing='0' width='100%' style='font-size:13px; color:#CBD5E1;'>
+                        <tr>
+                            <td style='padding:3px 0; color:#94A3B8;'>N° Operación Mercado Pago:</td>
+                            <td align='right' style='padding:3px 0; font-family:monospace; font-weight:800; color:#34D399;'>{$opDisplay}</td>
+                        </tr>
+                        <tr>
+                            <td style='padding:3px 0; color:#94A3B8;'>Firmas Acreditadas / Nuevo Saldo:</td>
+                            <td align='right' style='padding:3px 0; font-weight:700; color:#FFFFFF;'>+{$firmasAcreditadas} firmas (Disponible: {$nuevoSaldo})</td>
+                        </tr>
+                        <tr>
+                            <td style='padding:3px 0; color:#94A3B8;'>Monto Neto / IVA (19%):</td>
+                            <td align='right' style='padding:3px 0; font-family:monospace; color:#CBD5E1;'>$" . number_format($montoNetoInt, 0, ',', '.') . " / $" . number_format($montoIvaInt, 0, ',', '.') . " CLP</td>
+                        </tr>
+                        <tr>
+                            <td style='padding:6px 0 2px; border-top:1px solid #162B4D; font-weight:700; color:#FFFFFF;'>Total Pagado:</td>
+                            <td align='right' style='padding:6px 0 2px; border-top:1px solid #162B4D; font-family:monospace; font-weight:900; font-size:15px; color:#34D399;'>{$montoTotalFmt} CLP</td>
+                        </tr>
+                    </table>
+                    <p style='margin:10px 0 0; font-size:11.5px; color:#94A3B8; line-height:1.5; border-top:1px dashed #1E293B; padding-top:8px;'>
+                        Transacción acreditada electrónicamente vía Mercado Pago Chile (Operación N° <strong style='color:#FFFFFF;'>{$opDisplay}</strong>). La <strong style='color:#38BDF8;'>Factura Electrónica Afecta (DTE 33)</strong> correspondiente a <strong style='color:#FFFFFF;'>" . htmlspecialchars($razonSocial) . "</strong> (RUT " . htmlspecialchars($comp['rut']) . ") será emitida a través del portal SII.
+                    </p>
+                </div>
+
+                <div style='text-align:center; margin:24px 0 14px;'>
+                    <a href='{$b2bUrl}' style='background-color:#0284C7; background-image:linear-gradient(135deg, #0284C7 0%, #10B981 100%); color:#FFFFFF; text-decoration:none; padding:12px 26px; border-radius:10px; font-weight:800; display:inline-block; font-size:14px; margin:4px;'>
+                        Ir al Panel Corporativo de Empresas
+                    </a>
+                    <a href='{$voucherUrl}' style='background-color:#0F172A; border:1px solid #38BDF8; color:#7DD3FC; text-decoration:none; padding:11px 22px; border-radius:10px; font-weight:700; display:inline-block; font-size:13px; margin:4px;'>
+                        Ver Comprobante de Pago (PDF)
+                    </a>
+                </div>
+
+                <p style='font-size:12.5px; color:#94A3B8; margin:16px 0 0; border-top:1px solid #1E293B; padding-top:14px;'>
+                    Ya puedes emitir contratos masivos vía nómina Excel/CSV y gestionar las carpetas digitales de tus colaboradores bajo la Ley N° 19.799.
+                </p>
             ";
             MailService::send($email, $asunto, $htmlBody);
         }
@@ -1035,7 +1142,7 @@ class MercadoPagoService {
         require_once __DIR__ . '/WhatsAppService.php';
 
         $ws = new WhatsAppService();
-        $siteUrl = 'https://sinnotario.cl';
+        $siteUrl = self::resolveSiteUrl();
         $montoFmt = '$' . number_format($order['monto_total'], 0, ',', '.');
         $resumeUrl = '';
         $destinatarioNombre = '';
@@ -1090,30 +1197,34 @@ class MercadoPagoService {
             $itemDesc = "la recarga de {$packName} para " . ($comp['razon_social'] ?? 'tu empresa');
             $resumeUrl = $checkoutUrl ?: "{$siteUrl}/empresas.php";
 
-            // 1. Envío Correo B2B Rescate
+            // 1. Envío Correo B2B Rescate (Spatial Vault V2)
             if (!empty($destinatarioEmail)) {
                 $asunto = "Rescata tu compra: Completa la activación de {$packName} en SinNotario.cl";
                 $htmlBody = "
-                    <div style='font-family:Arial,sans-serif; color:#333333; line-height:1.6;'>
-                        <h2 style='color:#0F2A4A; margin-bottom:10px;'>¿Tuviste problemas para completar tu pago?</h2>
-                        <p>Hola <strong>{$destinatarioNombre}</strong>,</p>
-                        <p>Notamos que iniciaste el proceso de compra de <strong>{$packName}</strong> por un monto de <strong>{$montoFmt} CLP</strong> para tu empresa.</p>
-                        
-                        <div style='background:#FFFBEB; border-left:4px solid #F59E0B; padding:15px; margin:20px 0; border-radius:6px;'>
-                            <p style='margin:0; font-size:15px; font-weight:bold; color:#92400E;'>Tu orden sigue reservada y lista para reanudar</p>
-                            <p style='margin:5px 0 0; font-size:14px; color:#78350F;'>Puedes retomar tu pago de forma 100% segura mediante Webpay, Débito, Tarjeta de Crédito en cuotas o Transferencia bancaria.</p>
-                        </div>
-
-                        <div style='text-align:center; margin:25px 0;'>
-                            <a href='{$resumeUrl}' style='background:#0F2A4A; color:#FFFFFF; text-decoration:none; padding:13px 30px; border-radius:6px; font-weight:bold; display:inline-block; font-size:16px;'>
-                                💳 Completar y Activar Firmas Ahora
-                            </a>
-                        </div>
-
-                        <p style='font-size:13px; color:#64748B;'>Si necesitas asistencia personalizada o prefieres pagar mediante Factura / Transferencia Directa, responde a este correo o contáctanos por WhatsApp al +56 9 8418 0479.</p>
-                        <hr style='border:none; border-top:1px solid #E2E8F0; margin:20px 0;'>
-                        <p style='font-size:12px; color:#94A3B8;'>SinNotario.cl &bull; Keystone Advisors SpA &bull; Certificación Digital Ley N° 19.799</p>
+                    <div style='margin-bottom:16px;'>
+                        <span style='display:inline-block; background-color:#2E1F05; border:1px solid #F59E0B; color:#FBBF24; font-size:11px; font-weight:800; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
+                            Orden Reservada &bull; Pendiente de Pago
+                        </span>
                     </div>
+                    <p style='font-size:17px; color:#F8FAFC; margin:0 0 12px; font-weight:700;'>Hola <strong style='color:#FFFFFF;'>" . htmlspecialchars($destinatarioNombre) . "</strong>,</p>
+                    <p style='font-size:14px; color:#CBD5E1; line-height:1.65; margin:0 0 16px;'>
+                        Notamos que iniciaste el proceso de activación de <strong style='color:#38BDF8;'>" . htmlspecialchars($packName) . "</strong> por <strong style='color:#FFFFFF;'>{$montoFmt} CLP</strong> para tu empresa.
+                    </p>
+                    
+                    <div style='background-color:#030816; border:1px solid #3B2F13; border-left:4px solid #F59E0B; padding:15px 18px; margin:20px 0; border-radius:10px;'>
+                        <p style='margin:0; font-size:14px; font-weight:800; color:#FBBF24;'>Tu bolsa de firmas sigue reservada y lista para activar</p>
+                        <p style='margin:6px 0 0; font-size:13px; color:#CBD5E1; line-height:1.55;'>Puedes retomar tu pago electrónico de forma 100% segura mediante Tarjeta de Débito, Crédito en cuotas o Saldo Mercado Pago.</p>
+                    </div>
+
+                    <div style='text-align:center; margin:26px 0;'>
+                        <a href='{$resumeUrl}' style='background-color:#0284C7; background-image:linear-gradient(135deg, #0284C7 0%, #10B981 100%); color:#FFFFFF; text-decoration:none; padding:13px 30px; border-radius:10px; font-weight:800; display:inline-block; font-size:15px;'>
+                            Completar Pago y Activar Firmas
+                        </a>
+                    </div>
+
+                    <p style='font-size:12px; color:#94A3B8; margin:16px 0 0; border-top:1px solid #1E293B; padding-top:14px;'>
+                        Si necesitas asistencia ejecutiva para tu empresa, responde a este correo o contáctanos por WhatsApp al +56 9 8418 0479.
+                    </p>
                 ";
                 MailService::send($destinatarioEmail, $asunto, $htmlBody);
             }
@@ -1155,28 +1266,34 @@ class MercadoPagoService {
                 $itemDesc = "la certificación de tu trámite: {$docTitle} (Folio: {$vCode})";
                 $resumeUrl = $checkoutUrl ?: "{$siteUrl}/redactar.php?slug={$doc['template_id']}";
 
-                // 1. Envío Correo Rescate Persona
+                // 1. Envío Correo Rescate Persona (Spatial Vault V2)
                 if (!empty($destinatarioEmail)) {
                     $asunto = "Rescata tu trámite: Completa la certificación de tu {$docTitle}";
                     $htmlBody = "
-                        <div style='font-family:Arial,sans-serif; color:#333333; line-height:1.6;'>
-                            <h2 style='color:#0F2A4A; margin-bottom:10px;'>¿Se cerró la ventana o no pudiste pagar?</h2>
-                            <p>Hola <strong>{$destinatarioNombre}</strong>,</p>
-                            <p>Tu borrador de <strong>{$docTitle}</strong> (Folio: <strong>{$vCode}</strong>) ya está redactado y resguardado en SinNotario.cl.</p>
-                            
-                            <div style='background:#FFFBEB; border-left:4px solid #F59E0B; padding:15px; margin:20px 0; border-radius:6px;'>
-                                <p style='margin:0; font-size:15px; font-weight:bold; color:#92400E;'>No necesitas redactar todo de nuevo</p>
-                                <p style='margin:5px 0 0; font-size:14px; color:#78350F;'>Puedes retomar tu pago de <strong>{$montoFmt} CLP</strong> en cualquier momento para habilitar de inmediato las firmas digitales con plena validez legal (Ley N° 19.799).</p>
-                            </div>
-
-                            <div style='text-align:center; margin:25px 0;'>
-                                <a href='{$resumeUrl}' style='background:#0F2A4A; color:#FFFFFF; text-decoration:none; padding:13px 30px; border-radius:6px; font-weight:bold; display:inline-block; font-size:16px;'>
-                                    ✍️ Reanudar Pago y Firmar
-                                </a>
-                            </div>
-
-                            <p style='font-size:13px; color:#64748B;'>También puedes verificar tu documento con el código <strong>{$vCode}</strong> en <a href='{$siteUrl}/verificar.php' style='color:#0F2A4A;'>sinnotario.cl/verificar.php</a>.</p>
+                        <div style='margin-bottom:16px;'>
+                            <span style='display:inline-block; background-color:#2E1F05; border:1px solid #F59E0B; color:#FBBF24; font-size:11px; font-weight:800; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
+                                Borrador Resguardado en Bóveda
+                            </span>
                         </div>
+                        <p style='font-size:17px; color:#F8FAFC; margin:0 0 12px; font-weight:700;'>Hola <strong style='color:#FFFFFF;'>" . htmlspecialchars($destinatarioNombre) . "</strong>,</p>
+                        <p style='font-size:14px; color:#CBD5E1; line-height:1.65; margin:0 0 16px;'>
+                            Tu borrador de <strong style='color:#FFFFFF;'>" . htmlspecialchars($docTitle) . "</strong> (Folio: <strong style='color:#38BDF8;'>" . htmlspecialchars($vCode) . "</strong>) ya está redactado y resguardado en SinNotario.cl.
+                        </p>
+                        
+                        <div style='background-color:#030816; border:1px solid #3B2F13; border-left:4px solid #F59E0B; padding:15px 18px; margin:20px 0; border-radius:10px;'>
+                            <p style='margin:0; font-size:14px; font-weight:800; color:#FBBF24;'>No necesitas redactar nada de nuevo</p>
+                            <p style='margin:6px 0 0; font-size:13px; color:#CBD5E1; line-height:1.55;'>Puedes retomar tu pago electrónico de <strong style='color:#FFFFFF;'>{$montoFmt} CLP</strong> en cualquier momento para habilitar las firmas digitales certificadas (Ley N° 19.799) y recibir tu comprobante válido ante el SII.</p>
+                        </div>
+
+                        <div style='text-align:center; margin:26px 0;'>
+                            <a href='{$resumeUrl}' style='background-color:#0284C7; background-image:linear-gradient(135deg, #0284C7 0%, #10B981 100%); color:#FFFFFF; text-decoration:none; padding:13px 30px; border-radius:10px; font-weight:800; display:inline-block; font-size:15px;'>
+                                Reanudar Pago y Firmar Documento
+                            </a>
+                        </div>
+
+                        <p style='font-size:12px; color:#94A3B8; margin:16px 0 0; border-top:1px solid #1E293B; padding-top:14px;'>
+                            También puedes consultar tu trámite con el código <strong style='color:#F8FAFC;'>" . htmlspecialchars($vCode) . "</strong> en <a href='{$siteUrl}/verificar.php' style='color:#38BDF8;'>{$siteUrl}/verificar.php</a>.
+                        </p>
                     ";
                     MailService::send($destinatarioEmail, $asunto, $htmlBody);
                 }

@@ -88,33 +88,53 @@ class MailService {
     }
 
     /**
-     * Enviar correo con enlace y código para restablecer contraseña
+     * Resuelve dinámicamente la URL base según el ambiente activo (DEV, QA o PROD)
+     */
+    public static function resolveSiteUrl(): string {
+        if (class_exists('AppUrl')) {
+            return rtrim(AppUrl::getBaseUrl(), '/');
+        }
+        if (!empty($_SERVER['HTTP_HOST'])) {
+            $host = strtolower(trim($_SERVER['HTTP_HOST']));
+            $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['SERVER_PORT'] ?? 80) == 443;
+            return ($isHttps ? 'https://' : 'http://') . $host;
+        }
+        return rtrim(getenv('APP_URL') ?: 'https://sinnotario.cl', '/');
+    }
+
+    /**
+     * Enviar correo con enlace y código para restablecer contraseña (Look & Feel Spatial Vault V2)
      */
     public static function sendPasswordReset($toEmail, $nombre, $resetLink, $tokenCode) {
         $subject = "Recuperación de Contraseña — SinNotario.cl";
         
         $body = '
-            <p style="font-size:16px; color:#1E293B; margin-bottom:16px;">
-                Hola <strong>' . htmlspecialchars($nombre) . '</strong>,
+            <div style="margin-bottom:18px;">
+                <span style="display:inline-block; background-color:#0B2545; border:1px solid #1E4976; color:#38BDF8; font-size:11px; font-weight:800; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;">
+                    Seguridad de Acceso &bull; Bóveda Digital
+                </span>
+            </div>
+            <p style="font-size:17px; color:#F8FAFC; margin:0 0 14px; font-weight:700;">
+                Hola <strong style="color:#FFFFFF;">' . htmlspecialchars($nombre) . '</strong>,
             </p>
-            <p style="font-size:14px; color:#475569; line-height:1.6; margin-bottom:20px;">
-                Hemos recibido una solicitud para restablecer la contraseña de tu cuenta en <strong>SinNotario.cl</strong>. Si realizaste esta solicitud, puedes crear una nueva clave haciendo clic en el siguiente botón:
+            <p style="font-size:14px; color:#CBD5E1; line-height:1.65; margin:0 0 22px;">
+                Hemos recibido una solicitud para restablecer la contraseña de tu cuenta en <strong style="color:#FFFFFF;">SinNotario.cl</strong>. Puedes definir una nueva clave segura haciendo clic en el siguiente botón:
             </p>
-            <div style="text-align:center; margin:30px 0;">
-                <a href="' . htmlspecialchars($resetLink) . '" style="background:#0066CC; color:#FFFFFF; text-decoration:none; padding:12px 28px; border-radius:8px; font-weight:700; font-size:15px; display:inline-block; box-shadow:0 4px 12px rgba(0,102,204,0.25);">
+            <div style="text-align:center; margin:28px 0;">
+                <a href="' . htmlspecialchars($resetLink) . '" style="background-color:#0284C7; background-image:linear-gradient(135deg, #0284C7 0%, #10B981 100%); color:#FFFFFF; text-decoration:none; padding:13px 30px; border-radius:10px; font-weight:800; font-size:15px; display:inline-block;">
                     Restablecer mi Contraseña
                 </a>
             </div>
-            <p style="font-size:13px; color:#64748B; line-height:1.5; margin-bottom:12px;">
-                O si prefieres, copia y pega el siguiente enlace directo en tu navegador:<br>
-                <a href="' . htmlspecialchars($resetLink) . '" style="color:#0066CC; word-break:break-all;">' . htmlspecialchars($resetLink) . '</a>
-            </p>
-            <div style="background:#F8FAFC; border:1px dashed #CBD5E1; border-radius:8px; padding:14px; margin-top:20px; text-align:center;">
-                <span style="font-size:12px; color:#64748B; display:block; margin-bottom:4px;">Tu código de seguridad temporal:</span>
-                <strong style="font-size:18px; letter-spacing:3px; color:#0F2A4A;">' . htmlspecialchars(substr($tokenCode, 0, 8)) . '</strong>
+            <div style="background-color:#030816; border:1px dashed #38BDF8; border-radius:12px; padding:16px; margin:22px 0; text-align:center;">
+                <span style="font-size:11px; color:#94A3B8; display:block; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.8px;">Código de seguridad temporal</span>
+                <strong style="font-size:22px; letter-spacing:4px; color:#38BDF8; font-family:monospace;">' . htmlspecialchars(substr($tokenCode, 0, 8)) . '</strong>
             </div>
-            <p style="font-size:12px; color:#94A3B8; line-height:1.5; margin-top:24px; border-top:1px solid #E2E8F0; padding-top:14px;">
-                ⚠️ Este enlace expirará en <strong>1 hora</strong> por motivos de seguridad. Si no solicitaste restablecer tu contraseña, puedes ignorar este correo de forma segura. Tu clave actual no sufrirá ningún cambio.
+            <p style="font-size:12px; color:#94A3B8; line-height:1.55; margin:0 0 14px;">
+                Si el botón no abre directamente, copia y pega este enlace en tu navegador:<br>
+                <a href="' . htmlspecialchars($resetLink) . '" style="color:#38BDF8; word-break:break-all;">' . htmlspecialchars($resetLink) . '</a>
+            </p>
+            <p style="font-size:12px; color:#64748B; line-height:1.55; margin:20px 0 0; border-top:1px solid #1E293B; padding-top:14px;">
+                Este enlace expirará en <strong style="color:#94A3B8;">1 hora</strong> por motivos de seguridad. Si no solicitaste restablecer tu contraseña, puedes ignorar este mensaje; tu clave actual permanecerá intacta.
             </p>
         ';
 
@@ -122,48 +142,49 @@ class MailService {
     }
 
     /**
-     * Enviar correo de bienvenida institucional para Empresas B2B con enlace al instructivo
+     * Enviar correo de bienvenida institucional para Empresas B2B (Look & Feel Spatial Vault V2)
      */
     public static function sendB2BWelcome($toEmail, $nombreRep, $razonSocial, $rutEmpresa) {
-        $subject = "¡Bienvenido a SinNotario Empresas! — Suite B2B Activada";
+        $subject = "Bienvenido a SinNotario Empresas — Suite B2B Activada";
+        $siteUrl = self::resolveSiteUrl();
         
         $body = '
-            <div style="text-align:center; margin-bottom:24px;">
-                <span style="background:#DCFCE7; color:#15803D; font-size:12px; font-weight:800; padding:4px 12px; border-radius:20px; text-transform:uppercase;">
-                    ✓ Cuenta Corporativa Prepago Activada
+            <div style="margin-bottom:18px;">
+                <span style="display:inline-block; background-color:#063229; border:1px solid #10B981; color:#34D399; font-size:11px; font-weight:800; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;">
+                    Suite Corporativa B2B Activada
                 </span>
             </div>
-            <p style="font-size:16px; color:#1E293B; margin-bottom:12px;">
-                Estimado(a) <strong>' . htmlspecialchars($nombreRep) . '</strong>,
+            <p style="font-size:17px; color:#F8FAFC; margin:0 0 12px; font-weight:700;">
+                Estimado(a) <strong style="color:#FFFFFF;">' . htmlspecialchars($nombreRep) . '</strong>,
             </p>
-            <p style="font-size:14px; color:#475569; line-height:1.6; margin-bottom:16px;">
-                Le damos una cordial bienvenida a la <strong>Suite Corporativa B2B de SinNotario.cl</strong> para <strong>' . htmlspecialchars($razonSocial) . '</strong> (RUT: ' . htmlspecialchars($rutEmpresa) . ').
+            <p style="font-size:14px; color:#CBD5E1; line-height:1.65; margin:0 0 14px;">
+                Le damos la bienvenida a la <strong style="color:#FFFFFF;">Bóveda Corporativa B2B de SinNotario.cl</strong> habilitada para <strong style="color:#38BDF8;">' . htmlspecialchars($razonSocial) . '</strong> (RUT: <strong style="color:#FFFFFF;">' . htmlspecialchars($rutEmpresa) . '</strong>).
             </p>
-            <p style="font-size:14px; color:#475569; line-height:1.6; margin-bottom:20px;">
-                Su empresa ya puede autogestionar la emisión y firma masiva de contratos bajo la <strong>Ley N° 19.799</strong> y la <strong>Ley N° 21.327 (Dirección del Trabajo)</strong>, sin amarras ni contratos forzosos mensuales: adquiere bolsas de firmas prepagadas con descuento y úsalas a tu propio ritmo.
+            <p style="font-size:14px; color:#CBD5E1; line-height:1.65; margin:0 0 20px;">
+                Su organización ya puede autogestionar la emisión y firma masiva de contratos laborales y comerciales bajo la <strong style="color:#FFFFFF;">Ley N° 19.799</strong> y la <strong style="color:#FFFFFF;">Ley N° 21.327 (Dirección del Trabajo)</strong>, con bolsas prepagadas sin vencimiento ni contratos forzosos.
             </p>
             
-            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:18px; margin:20px 0;">
-                <h4 style="margin:0 0 10px; color:#0F2A4A; font-size:14px; font-weight:800;">🚀 ¿Cómo comenzar a operar?</h4>
-                <ul style="margin:0; padding-left:20px; font-size:13px; color:#475569; line-height:1.7;">
-                    <li><strong>1. Carga Masiva:</strong> Sube tu planilla Excel/CSV y valida RUTs en 1 clic.</li>
-                    <li><strong>2. Plantillas Propias:</strong> Pega tu propio formato contractual con variables <code>{{NOMBRE}}</code>, <code>{{CARGO}}</code>, etc.</li>
-                    <li><strong>3. Firma Paralela:</strong> Firma todo el lote con una sola ClaveÚnica.</li>
-                    <li><strong>4. Libro Digital DT:</strong> Descarga la nómina codificada para el portal Mi DT.</li>
-                </ul>
+            <div style="background-color:#030816; border:1px solid #1E3A5F; border-left:4px solid #38BDF8; border-radius:12px; padding:18px; margin:20px 0;">
+                <div style="margin:0 0 10px; color:#F8FAFC; font-size:14px; font-weight:800;">Flujo Operativo en 4 Pasos</div>
+                <div style="font-size:13px; color:#CBD5E1; line-height:1.75;">
+                    &bull; <strong style="color:#FFFFFF;">1. Carga Masiva:</strong> Sube tu nómina CSV/Excel y valida RUTs automáticamente.<br>
+                    &bull; <strong style="color:#FFFFFF;">2. Plantillas Propias:</strong> Diseña o clona formatos legales con variables <code style="color:#38BDF8;">{{NOMBRE}}</code>, <code style="color:#38BDF8;">{{CARGO}}</code>.<br>
+                    &bull; <strong style="color:#FFFFFF;">3. Despacho Multicanal:</strong> Envío simultáneo de enlaces de firma por Email y WhatsApp.<br>
+                    &bull; <strong style="color:#FFFFFF;">4. Expediente Digital:</strong> Custodia criptográfica SHA-256 lista para fiscalización DT.
+                </div>
             </div>
 
-            <div style="text-align:center; margin:30px 0; display:flex; gap:12px; justify-content:center;">
-                <a href="https://sinnotario.cl/empresas.php" style="background:#0F2A4A; color:#FFFFFF; text-decoration:none; padding:12px 24px; border-radius:8px; font-weight:700; font-size:14px; display:inline-block;">
-                    Ir a Mi Portal Empresas
+            <div style="text-align:center; margin:28px 0;">
+                <a href="' . htmlspecialchars($siteUrl) . '/empresas.php" style="background-color:#0284C7; background-image:linear-gradient(135deg, #0284C7 0%, #10B981 100%); color:#FFFFFF; text-decoration:none; padding:12px 24px; border-radius:10px; font-weight:800; font-size:14px; display:inline-block; margin:4px;">
+                    Ingresar a Suite Empresas
                 </a>
-                <a href="https://sinnotario.cl/docs/manual-operativo-empresas.php" style="background:#D4AF37; color:#0A1C33; text-decoration:none; padding:12px 24px; border-radius:8px; font-weight:800; font-size:14px; display:inline-block;">
-                    📖 Descargar Instructivo Operativo (PDF)
+                <a href="' . htmlspecialchars($siteUrl) . '/docs/manual-operativo-empresas.php" style="background-color:#0F172A; border:1px solid #38BDF8; color:#7DD3FC; text-decoration:none; padding:11px 22px; border-radius:10px; font-weight:700; font-size:14px; display:inline-block; margin:4px;">
+                    Ver Manual Operativo B2B
                 </a>
             </div>
 
-            <p style="font-size:12px; color:#64748B; line-height:1.5; margin-top:20px; border-top:1px solid #E2E8F0; padding-top:14px;">
-                💡 <em>Soporte Corporativo:</em> Si necesitas asistencia para integrar la API o habilitar el WhatsApp oficial de tu empresa, puedes escribirnos directamente a <a href="mailto:contacto@sinnotario.cl" style="color:#0066CC;">contacto@sinnotario.cl</a> o vía WhatsApp al +56 9 8418 0479.
+            <p style="font-size:12px; color:#94A3B8; line-height:1.55; margin:20px 0 0; border-top:1px solid #1E293B; padding-top:14px;">
+                Soporte Corporativo: Si necesitas asistencia ejecutiva, escríbenos a <a href="mailto:contacto@sinnotario.cl" style="color:#38BDF8;">contacto@sinnotario.cl</a> o vía WhatsApp al +56 9 8418 0479.
             </p>
         ';
 
@@ -171,7 +192,7 @@ class MailService {
     }
 
     /**
-     * Plantilla base corporativa HTML responsiva
+     * Plantilla base corporativa HTML responsiva (Estética Spatial Vault V2)
      */
     private static function wrapTemplate($title, $contentHtml) {
         $cleanPreheader = preg_replace('/[\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}]/u', '', strip_tags($title));
@@ -181,31 +202,36 @@ class MailService {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>' . htmlspecialchars($cleanPreheader) . '</title>
+    <meta name="color-scheme" content="dark light">
+    <title>' . $cleanPreheader . '</title>
 </head>
-<body style="margin:0; padding:0; background-color:#F1F5F9; font-family:-apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
-    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#F1F5F9; padding:30px 15px;">
+<body style="margin:0; padding:0; background-color:#030816; color:#F8FAFC; font-family:\'Inter\', -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, Helvetica, Arial, sans-serif;">
+    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#030816; padding:34px 14px;">
         <tr>
             <td align="center">
-                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px; background-color:#FFFFFF; border-radius:12px; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,0.06); border:1px solid #E2E8F0;">
-                    <!-- Cabecera -->
+                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width:580px; background-color:#071126; border-radius:16px; overflow:hidden; border:1px solid #1E3A5F; box-shadow:0 20px 50px rgba(0,0,0,0.55);">
+                    <!-- Barra Superior Luminosa Spatial Vault -->
                     <tr>
-                        <td align="center" style="background:#0F2A4A; padding:24px 20px;">
-                            <span style="color:#FFFFFF; font-size:22px; font-weight:800; letter-spacing:-0.5px;">Sin<span style="color:#60A5FA;">Notario</span>.cl</span>
-                            <span style="display:block; color:#94A3B8; font-size:11px; margin-top:4px; text-transform:uppercase; letter-spacing:1px;">LegalTech &bull; Firma Electrónica Ley 19.799</span>
+                        <td style="height:4px; background-color:#0EA5E9; background-image:linear-gradient(90deg, #38BDF8 0%, #34D399 100%); font-size:0; line-height:0;">&nbsp;</td>
+                    </tr>
+                    <!-- Cabecera Bóveda -->
+                    <tr>
+                        <td align="center" style="background-color:#040B1A; padding:26px 24px 22px; border-bottom:1px solid #162B4D;">
+                            <span style="color:#FFFFFF; font-size:24px; font-weight:900; letter-spacing:-0.6px;">Sin<span style="color:#38BDF8;">Notario</span>.cl</span>
+                            <span style="display:block; color:#94A3B8; font-size:11px; margin-top:6px; text-transform:uppercase; letter-spacing:1.4px; font-weight:600;">Bóveda Legal Criptográfica &bull; Ley N° 19.799</span>
                         </td>
                     </tr>
-                    <!-- Cuerpo -->
+                    <!-- Cuerpo del Mensaje -->
                     <tr>
-                        <td style="padding:32px 28px;">
+                        <td style="padding:32px 28px; color:#CBD5E1; font-size:14px; line-height:1.65;">
                             ' . $contentHtml . '
                         </td>
                     </tr>
-                    <!-- Pie de página -->
+                    <!-- Pie Institucional -->
                     <tr>
-                        <td align="center" style="background:#F8FAFC; border-top:1px solid #E2E8F0; padding:20px; font-size:11px; color:#94A3B8; line-height:1.5;">
-                            SinNotario.cl &bull; Keystone Advisors SpA<br>
-                            Plataforma de Firma Electrónica Avanzada y Contratos Legales Inteligentes.<br>
+                        <td align="center" style="background-color:#030816; border-top:1px solid #162B4D; padding:20px 24px; font-size:11px; color:#64748B; line-height:1.6;">
+                            <strong style="color:#94A3B8;">SinNotario.cl &bull; Keystone Advisors SpA</strong> (RUT 78.089.686-8)<br>
+                            Infraestructura de Firma Electrónica y Custodia Criptográfica SHA-256.<br>
                             Santiago de Chile &bull; Todos los derechos reservados.
                         </td>
                     </tr>
