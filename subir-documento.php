@@ -1431,6 +1431,23 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
                     </div>
                     <?php endif; ?>
 
+                    <!-- SOL-0499: Banner de recuperación automática al volver atrás desde pasarela (bfcache) -->
+                    <div id="subirCheckoutRecoveryBanner" style="display:none; background:rgba(15,23,42,0.92); border:1.5px solid rgba(56,189,248,0.55); border-left:4px solid #38BDF8; border-radius:14px; padding:1.05rem 1.2rem; margin-bottom:1.25rem; box-shadow:0 8px 24px rgba(0,0,0,0.35);">
+                        <div style="display:flex; align-items:flex-start; gap:0.85rem;">
+                            <div style="width:36px; height:36px; border-radius:10px; background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.4); display:flex; align-items:center; justify-content:center; color:#38BDF8; flex-shrink:0; margin-top:2px;">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div style="flex:1; font-size:0.86rem; color:#E2E8F0; line-height:1.5;">
+                                <div style="font-weight:800; color:#FFFFFF; font-size:0.93rem; margin-bottom:3px;">
+                                    ¿No se completó el pago en la pasarela? Tu PDF ya está sellado y resguardado
+                                </div>
+                                <div>
+                                    Tu documento (<strong id="subirRecoveryFolio" style="color:#34D399; font-family:monospace;">SN-PENDIENTE</strong>) sigue en bóveda y tus firmantes no se perdieron. Puedes cambiar entre <strong>Comprobante / Factura</strong> o presionar <strong>Reintentar Pago Seguro</strong> sin volver a subir el archivo.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; padding-top:1.25rem; border-top:1px solid rgba(255,255,255,0.14);">
                         <button type="button" class="sn-btn-outline" onclick="goToStep(2)">
                             <i class="fas fa-arrow-left"></i> Modificar Firmantes
@@ -1530,6 +1547,9 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
             }
 
             currentUploadedFile = file;
+            if (typeof invalidateSubirPendingDraft === 'function') {
+                invalidateSubirPendingDraft();
+            }
 
             // UI
             document.getElementById('fileNameDisplay').innerText = file.name;
@@ -1566,6 +1586,9 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
         function clearLoadedFile() {
             currentUploadedFile = null;
             currentCalculatedHash = '';
+            if (typeof invalidateSubirPendingDraft === 'function') {
+                invalidateSubirPendingDraft();
+            }
             document.getElementById('fileUploadInput').value = '';
             document.getElementById('fileLoadedDetails').style.display = 'none';
             document.getElementById('btnNextToStep2').disabled = true;
@@ -1784,6 +1807,9 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
             }
 
             updatePricingCalculation();
+            if (typeof invalidateSubirPendingDraft === 'function') {
+                invalidateSubirPendingDraft();
+            }
         }
 
         function updatePricingCalculation() {
@@ -1878,6 +1904,10 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
             }
 
             // Si intenta avanzar del Paso 2 al Paso 3, validar firmantes, emails y teléfonos
+            if (step < 3 && typeof invalidateSubirPendingDraft === 'function') {
+                invalidateSubirPendingDraft();
+            }
+
             if (step === 3) {
                 const boxes = document.querySelectorAll('.signer-box');
                 let hasErrors = false;
@@ -2028,6 +2058,10 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
                 } else {
                     el.className = 'step-item';
                 }
+            }
+
+            if (step < 3 && typeof invalidateSubirPendingDraft === 'function') {
+                invalidateSubirPendingDraft();
             }
 
             if (step === 3) {
@@ -2290,6 +2324,118 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
             }
         }
 
+        // SOL-0499: Estado idempotente anti-duplicados y auto-recuperación bfcache post-pasarela
+        let pendingSubirDraft = null; // { docId, vCode, tipoFirma }
+        let isSubirRedirectingToGateway = false;
+
+        function invalidateSubirPendingDraft() {
+            pendingSubirDraft = null;
+            isSubirRedirectingToGateway = false;
+            const banner = document.getElementById('subirCheckoutRecoveryBanner');
+            if (banner) banner.style.display = 'none';
+            const btn = document.getElementById('btnSubmitFinalOrder');
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Emitir y Enviar a Firmar';
+            }
+        }
+
+        function showSubirCheckoutRecoveryBanner(vCode) {
+            const banner = document.getElementById('subirCheckoutRecoveryBanner');
+            const folioEl = document.getElementById('subirRecoveryFolio');
+            if (folioEl && vCode) {
+                folioEl.textContent = 'Folio ' + vCode;
+            }
+            if (banner) {
+                banner.style.display = 'block';
+            }
+            const btn = document.getElementById('btnSubmitFinalOrder');
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-redo-alt"></i> Reintentar Pago Seguro';
+            }
+        }
+
+        function recoverSubirCheckoutFromBfcache(ev) {
+            const btn = document.getElementById('btnSubmitFinalOrder');
+            const isFromBfcache = Boolean(ev && ev.persisted);
+            if (!isFromBfcache && !isSubirRedirectingToGateway) {
+                return;
+            }
+            if (pendingSubirDraft && pendingSubirDraft.docId) {
+                isSubirRedirectingToGateway = false;
+                showSubirCheckoutRecoveryBanner(pendingSubirDraft.vCode);
+            } else if (btn && btn.disabled) {
+                isSubirRedirectingToGateway = false;
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Emitir y Enviar a Firmar';
+            }
+        }
+
+        window.addEventListener('pageshow', recoverSubirCheckoutFromBfcache);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && isSubirRedirectingToGateway) {
+                setTimeout(() => {
+                    if (document.visibilityState === 'visible' && isSubirRedirectingToGateway) {
+                        recoverSubirCheckoutFromBfcache({ persisted: true });
+                    }
+                }, 450);
+            }
+        });
+
+        async function dispatchSubirGatewayPayment(docId, vCode, btn) {
+            const chosenGw = document.querySelector('input[name="subir_gateway"]:checked')?.value || 'MERCADO_PAGO';
+            const billingType = document.querySelector('input[name="subir_billing_type"]:checked')?.value || 'boleta';
+
+            const payPayload = {
+                document_id: docId,
+                gateway: chosenGw,
+                billing_doc_type: billingType,
+                billing_rut: document.getElementById('subir_billing_rut')?.value || '',
+                billing_razon_social: document.getElementById('subir_billing_razon_social')?.value || '',
+                billing_giro: document.getElementById('subir_billing_giro')?.value || '',
+                billing_direccion: document.getElementById('subir_billing_direccion')?.value || '',
+                billing_comuna: document.getElementById('subir_billing_comuna')?.value || '',
+                billing_ciudad: document.getElementById('subir_billing_ciudad')?.value || '',
+                billing_email: document.getElementById('subir_billing_email')?.value || ''
+            };
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Conectando con pasarela segura...';
+            try {
+                const payRes = await fetch('api/index.php?action=pay_document', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payPayload)
+                });
+                const payJson = await payRes.json();
+
+                if (payJson.success && payJson.data) {
+                    if (payJson.data.init_point) {
+                        isSubirRedirectingToGateway = true;
+                        window.location.href = payJson.data.init_point;
+                        return;
+                    } else if (payJson.data.payment_url) {
+                        isSubirRedirectingToGateway = true;
+                        window.location.href = payJson.data.payment_url;
+                        return;
+                    }
+                } else if (payJson && payJson.success === false && payJson.error) {
+                    alert('No se pudo iniciar la pasarela de pago: ' + payJson.error);
+                    showSubirCheckoutRecoveryBanner(vCode);
+                    return;
+                }
+            } catch (ePay) {
+                console.warn("Pasarela no configurada aún o error de red en pay_document:", ePay);
+                alert('Error de conexión con la pasarela de pago. Tu PDF (' + vCode + ') sigue sellado; puedes reintentar.');
+                showSubirCheckoutRecoveryBanner(vCode);
+                return;
+            }
+
+            alert(`¡Documento sellado exitosamente!\n\nCódigo de Verificación: ${vCode}\nLos enlaces de firma digital han sido preparados y quedarán disponibles para despacho.`);
+            window.location.href = `verificar.php?code=${encodeURIComponent(vCode)}`;
+        }
+
         async function submitCustomDocument() {
             if (!currentUploadedFile) {
                 alert('Debes seleccionar un archivo PDF.');
@@ -2305,6 +2451,14 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
             }
 
             const btn = document.getElementById('btnSubmitFinalOrder');
+            const chosenTipoFirma = document.querySelector('input[name="subir_tipo_firma"]:checked')?.value || 'FES';
+
+            // SOL-0499: Si el PDF ya fue sellado en este paso y no cambiaron firmantes ni tipo de firma, reintentar pago idempotentemente
+            if (pendingSubirDraft && pendingSubirDraft.docId && pendingSubirDraft.tipoFirma === chosenTipoFirma) {
+                await dispatchSubirGatewayPayment(pendingSubirDraft.docId, pendingSubirDraft.vCode, btn);
+                return;
+            }
+
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sellando en Cloudflare R2...';
 
@@ -2315,8 +2469,6 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
                 reader.onload = async function () {
                     const base64Data = reader.result.split(',')[1];
                     const docTitle = document.getElementById('customDocTitle').value.trim() || currentUploadedFile.name;
-
-                    const chosenTipoFirma = document.querySelector('input[name="subir_tipo_firma"]:checked')?.value || 'FES';
 
                     const payload = {
                         action: 'upload_custom_document',
@@ -2340,61 +2492,18 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
                     if (json.success && json.data) {
                         const docId = json.data.document_id;
                         const vCode = json.data.codigo_verificacion;
-                        const chosenGw = document.querySelector('input[name="subir_gateway"]:checked')?.value || 'MERCADO_PAGO';
-                        const billingType = document.querySelector('input[name="subir_billing_type"]:checked')?.value || 'boleta';
-
-                        const payPayload = {
-                            document_id: docId,
-                            gateway: chosenGw,
-                            billing_doc_type: billingType,
-                            billing_rut: document.getElementById('subir_billing_rut')?.value || '',
-                            billing_razon_social: document.getElementById('subir_billing_razon_social')?.value || '',
-                            billing_giro: document.getElementById('subir_billing_giro')?.value || '',
-                            billing_direccion: document.getElementById('subir_billing_direccion')?.value || '',
-                            billing_comuna: document.getElementById('subir_billing_comuna')?.value || '',
-                            billing_ciudad: document.getElementById('subir_billing_ciudad')?.value || '',
-                            billing_email: document.getElementById('subir_billing_email')?.value || ''
-                        };
-
-                        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Conectando con pasarela segura...';
-                        try {
-                            const payRes = await fetch('api/index.php?action=pay_document', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify(payPayload)
-                            });
-                            const payJson = await payRes.json();
-
-                            if (payJson.success && payJson.data) {
-                                if (payJson.data.init_point) {
-                                    window.location.href = payJson.data.init_point;
-                                    return;
-                                } else if (payJson.data.payment_url) {
-                                    window.location.href = payJson.data.payment_url;
-                                    return;
-                                }
-                            } else if (payJson && payJson.success === false && payJson.error) {
-                                alert('No se pudo iniciar la pasarela de pago: ' + payJson.error);
-                                btn.disabled = false;
-                                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Emitir y Despachar a Firmantes';
-                                return;
-                            }
-                        } catch (ePay) {
-                            console.warn("Pasarela no configurada aún, pasando a verificación directa:", ePay);
-                        }
-
-                        alert(`¡Documento sellado exitosamente!\n\nCódigo de Verificación: ${vCode}\nLos enlaces de firma digital han sido preparados y quedarán disponibles para despacho.`);
-                        window.location.href = `verificar.php?code=${encodeURIComponent(vCode)}`;
+                        pendingSubirDraft = { docId: docId, vCode: vCode, tipoFirma: chosenTipoFirma };
+                        await dispatchSubirGatewayPayment(docId, vCode, btn);
                     } else {
                         alert('Error al procesar el documento: ' + (json.error || 'Respuesta inválida del servidor'));
                         btn.disabled = false;
-                        btn.innerHTML = '<i class="fas fa-paper-plane"></i> Emitir y Despachar a Firmantes';
+                        btn.innerHTML = '<i class="fas fa-paper-plane"></i> Emitir y Enviar a Firmar';
                     }
                 };
             } catch (err) {
                 alert('Error al enviar el archivo: ' + err.message);
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Emitir y Despachar a Firmantes';
+                btn.innerHTML = '<i class="fas fa-paper-plane"></i> Emitir y Enviar a Firmar';
             }
         }
     </script>
