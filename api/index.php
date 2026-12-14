@@ -1084,6 +1084,13 @@ try {
                 ");
                 $stmtSig->execute([$doc['id']]);
                 $doc['signers'] = $stmtSig->fetchAll(PDO::FETCH_ASSOC);
+
+                // SOL-0502: Vincular orden pagada (si existe) para acceso directo a Comprobante SII desde Mi Bóveda
+                $stOrd = $pdo->prepare("SELECT external_reference, mp_payment_id FROM payment_orders WHERE document_id = ? AND estado IN ('PAGADO', 'APROBADO', 'CONCILIADO') ORDER BY id DESC LIMIT 1");
+                $stOrd->execute([$doc['id']]);
+                $ordRow = $stOrd->fetch(PDO::FETCH_ASSOC);
+                $doc['paid_order_ref'] = $ordRow['external_reference'] ?? null;
+                $doc['mp_payment_id'] = $ordRow['mp_payment_id'] ?? null;
             }
 
             jsonResponse(true, [
