@@ -2288,9 +2288,19 @@ if ($externalRef || $orderIdParam) {
             </div>
             <?php endif; ?>
 
-            <div style="background:rgba(4,10,24,0.85); border:1px solid rgba(186,230,253,0.22); border-radius:12px; padding:0.95rem 1.1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.5rem; font-size:0.86rem;">
+            <div style="background:rgba(4,10,24,0.85); border:1px solid rgba(186,230,253,0.22); border-radius:12px; padding:0.95rem 1.1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.25rem; font-size:0.86rem;">
                 <span style="color:#CBD5E1;"><i class="fas fa-file-invoice-dollar" style="color:#34D399;"></i> Comprobante electrónico inmediato (Op. Mercado Pago) + Factura Electrónica afecta a IVA (DTE 33 SII).</span>
                 <span style="font-family:var(--font-display); font-weight:800; color:#FFFFFF; font-size:1rem;" id="checkoutTotalDisplay">$207.655 CLP (IVA incl.)</span>
+            </div>
+
+            <!-- SOL-0499: Banner de recuperación automática al volver atrás desde pasarela (bfcache) -->
+            <div id="b2bCheckoutRecoveryBanner" style="display:none; background:rgba(15,23,42,0.94); border:1.5px solid rgba(56,189,248,0.55); border-left:4px solid #38BDF8; border-radius:12px; padding:0.9rem 1.05rem; margin-bottom:1.25rem; font-size:0.84rem; color:#E2E8F0; line-height:1.45;">
+                <div style="font-weight:800; color:#FFFFFF; margin-bottom:2px;">
+                    <i class="fas fa-shield-alt" style="color:#38BDF8;"></i> ¿No se completó el pago en la pasarela?
+                </div>
+                <div>
+                    No se realizó ningún cargo a tu empresa. Puedes cambiar la bolsa o pasarela seleccionada y presionar <strong>Reintentar Pago Seguro</strong>.
+                </div>
             </div>
 
             <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
@@ -2643,10 +2653,16 @@ if ($externalRef || $orderIdParam) {
             const isFea = preselectedPack.indexOf('FEA') !== -1;
             switchModalPackLine(isFea ? 'FEA' : 'FES');
             selectCheckoutPack(preselectedPack);
+            if (typeof resetB2BCheckoutButtonState === 'function') {
+                resetB2BCheckoutButtonState(false);
+            }
             document.getElementById('rechargeModal').style.display = 'flex';
         }
 
         function closeRechargeModal() {
+            if (typeof resetB2BCheckoutButtonState === 'function') {
+                resetB2BCheckoutButtonState(false);
+            }
             document.getElementById('rechargeModal').style.display = 'none';
         }
 
@@ -2717,6 +2733,43 @@ if ($externalRef || $orderIdParam) {
             openRechargeModal(packType);
         }
 
+        // SOL-0499: Recuperación bfcache en checkout B2B de bolsas de firmas
+        let isB2BRedirectingToGateway = false;
+
+        function resetB2BCheckoutButtonState(showRecoveryBanner) {
+            isB2BRedirectingToGateway = false;
+            const btn = document.getElementById('btnConfirmCheckout');
+            const banner = document.getElementById('b2bCheckoutRecoveryBanner');
+            if (banner) {
+                banner.style.display = showRecoveryBanner ? 'block' : 'none';
+            }
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = showRecoveryBanner
+                    ? '<i class="fas fa-redo-alt"></i> Reintentar Pago Seguro'
+                    : '<i class="fas fa-lock"></i> Continuar al Pago Seguro';
+            }
+        }
+
+        window.addEventListener('pageshow', (ev) => {
+            const btn = document.getElementById('btnConfirmCheckout');
+            if ((ev && ev.persisted) || isB2BRedirectingToGateway) {
+                if (isB2BRedirectingToGateway || (btn && btn.disabled)) {
+                    resetB2BCheckoutButtonState(true);
+                }
+            }
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && isB2BRedirectingToGateway) {
+                setTimeout(() => {
+                    if (document.visibilityState === 'visible' && isB2BRedirectingToGateway) {
+                        resetB2BCheckoutButtonState(true);
+                    }
+                }, 450);
+            }
+        });
+
         async function executePackCheckout() {
             if (!currentCompany || !currentCompany.id) {
                 alert("Identificando empresa...");
@@ -2724,7 +2777,6 @@ if ($externalRef || $orderIdParam) {
             }
 
             const btn = document.getElementById('btnConfirmCheckout');
-            const originalText = btn.innerHTML;
             btn.disabled = true;
             btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Conectando con pasarela segura...`;
 
@@ -2742,27 +2794,34 @@ if ($externalRef || $orderIdParam) {
                 if (json.success) {
                     if (json.data && json.data.init_point) {
                         // Redirigir a Mercado Pago
+                        isB2BRedirectingToGateway = true;
                         window.location.href = json.data.init_point;
+                        return;
                     } else if (json.data && json.data.payment_url) {
                         // Redirigir a Khipu
+                        isB2BRedirectingToGateway = true;
                         window.location.href = json.data.payment_url;
+                        return;
                     } else if (json.data && json.data.saldo_nuevo !== undefined) {
                         // Modo simulador demo sin credenciales configuradas aún
+                        resetB2BCheckoutButtonState(false);
                         alert(`✅ ¡Recarga Exitosa (Modo Simulación)!\n\n${json.data.message}\nNuevo Saldo: ${json.data.saldo_nuevo} firmas.`);
                         closeRechargeModal();
                         loadCompanyProfile();
+                        return;
                     } else {
+                        resetB2BCheckoutButtonState(false);
                         alert(json.data.message || "Orden de compra generada exitosamente.");
                         closeRechargeModal();
+                        return;
                     }
                 } else {
                     alert("Error en recarga: " + (json.error || 'No se pudo iniciar el pago'));
+                    resetB2BCheckoutButtonState(true);
                 }
             } catch (e) {
                 alert("Error de comunicación con la pasarela de pagos: " + e.message);
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = originalText;
+                resetB2BCheckoutButtonState(true);
             }
         }
 

@@ -1721,6 +1721,23 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                         </label>
                     </div>
 
+                    <!-- SOL-0499: Banner de recuperación automática al volver atrás desde pasarela (bfcache) -->
+                    <div id="redactarCheckoutRecoveryBanner" style="display:none; background:rgba(15,23,42,0.92); border:1.5px solid rgba(56,189,248,0.55); border-left:4px solid #38BDF8; border-radius:14px; padding:1.05rem 1.2rem; margin-bottom:1.25rem; box-shadow:0 8px 24px rgba(0,0,0,0.35);">
+                        <div style="display:flex; align-items:flex-start; gap:0.85rem;">
+                            <div style="width:36px; height:36px; border-radius:10px; background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.4); display:flex; align-items:center; justify-content:center; color:#38BDF8; flex-shrink:0; margin-top:2px;">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div style="flex:1; font-size:0.86rem; color:#E2E8F0; line-height:1.5;">
+                                <div style="font-weight:800; color:#FFFFFF; font-size:0.93rem; margin-bottom:3px;">
+                                    ¿No se completó el pago en la pasarela? Tus datos están resguardados
+                                </div>
+                                <div>
+                                    Tu borrador criptográfico (<strong id="redactarRecoveryFolio" style="color:#34D399; font-family:monospace;">SN-PENDIENTE</strong>) ya quedó guardado y no perdiste tu redacción. Puedes ajustar tu opción de <strong>Comprobante / Factura</strong> o presionar <strong>Reintentar Pago Seguro</strong> para continuar sin duplicar el documento.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="wizard-actions">
                         <button type="button" class="btn-cta btn-secondary-vault" onclick="prevUniversalStep(3)">
                             <i class="fas fa-arrow-left"></i> Volver
@@ -1955,6 +1972,9 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
             if (el) el.remove();
             redactarExtraSigners = redactarExtraSigners.filter(s => s.id !== id);
             updateRedactarPricing();
+            if (typeof invalidateRedactarPendingDraft === 'function') {
+                invalidateRedactarPendingDraft();
+            }
         }
 
         function changeExtraSignerDocType(id) {
@@ -1999,6 +2019,9 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
             }
 
             updateRedactarPricing();
+            if (typeof invalidateRedactarPendingDraft === 'function') {
+                invalidateRedactarPendingDraft();
+            }
         }
 
         function updateRedactarPricing() {
@@ -5351,6 +5374,9 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
             }
 
             currentStep = step;
+            if (step < 4 && typeof invalidateRedactarPendingDraft === 'function') {
+                invalidateRedactarPendingDraft();
+            }
             window.scrollTo({ top: 80, behavior: 'smooth' });
         }
 
@@ -5387,6 +5413,118 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
             }
         }
 
+        // SOL-0499: Estado idempotente anti-duplicados y auto-recuperación bfcache post-pasarela
+        let pendingRedactarDraft = null; // { docId, vCode, tipoFirma }
+        let isRedactarRedirectingToGateway = false;
+
+        function invalidateRedactarPendingDraft() {
+            pendingRedactarDraft = null;
+            isRedactarRedirectingToGateway = false;
+            const banner = document.getElementById('redactarCheckoutRecoveryBanner');
+            if (banner) banner.style.display = 'none';
+            const btn = document.getElementById('btnEmitirUniversal');
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-shield-alt"></i> Emitir Documento y Firmar <i class="fas fa-arrow-right"></i>';
+            }
+        }
+
+        function showRedactarCheckoutRecoveryBanner(vCode) {
+            const banner = document.getElementById('redactarCheckoutRecoveryBanner');
+            const folioEl = document.getElementById('redactarRecoveryFolio');
+            if (folioEl && vCode) {
+                folioEl.textContent = 'Folio ' + vCode;
+            }
+            if (banner) {
+                banner.style.display = 'block';
+            }
+            const btn = document.getElementById('btnEmitirUniversal');
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-redo-alt"></i> Reintentar Pago Seguro <i class="fas fa-arrow-right"></i>';
+            }
+        }
+
+        function recoverRedactarCheckoutFromBfcache(ev) {
+            const btn = document.getElementById('btnEmitirUniversal');
+            const isFromBfcache = Boolean(ev && ev.persisted);
+            if (!isFromBfcache && !isRedactarRedirectingToGateway) {
+                return;
+            }
+            if (pendingRedactarDraft && pendingRedactarDraft.docId) {
+                isRedactarRedirectingToGateway = false;
+                showRedactarCheckoutRecoveryBanner(pendingRedactarDraft.vCode);
+            } else if (btn && btn.disabled) {
+                isRedactarRedirectingToGateway = false;
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-shield-alt"></i> Emitir Documento y Firmar <i class="fas fa-arrow-right"></i>';
+            }
+        }
+
+        window.addEventListener('pageshow', recoverRedactarCheckoutFromBfcache);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && isRedactarRedirectingToGateway) {
+                setTimeout(() => {
+                    if (document.visibilityState === 'visible' && isRedactarRedirectingToGateway) {
+                        recoverRedactarCheckoutFromBfcache({ persisted: true });
+                    }
+                }, 450);
+            }
+        });
+
+        async function dispatchRedactarGatewayPayment(docId, vCode, btn) {
+            const chosenGw = document.querySelector('input[name="retail_gateway"]:checked')?.value || 'MERCADO_PAGO';
+            const billingType = document.querySelector('input[name="retail_billing_type"]:checked')?.value || 'boleta';
+
+            const payPayload = {
+                document_id: docId,
+                gateway: chosenGw,
+                billing_doc_type: billingType,
+                billing_rut: document.getElementById('billing_rut')?.value || '',
+                billing_razon_social: document.getElementById('billing_razon_social')?.value || '',
+                billing_giro: document.getElementById('billing_giro')?.value || '',
+                billing_direccion: document.getElementById('billing_direccion')?.value || '',
+                billing_comuna: document.getElementById('billing_comuna')?.value || '',
+                billing_ciudad: document.getElementById('billing_ciudad')?.value || '',
+                billing_email: document.getElementById('billing_email')?.value || ''
+            };
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Conectando con pasarela segura...';
+            try {
+                const payRes = await fetch('api/index.php?action=pay_document', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payPayload)
+                });
+                const payJson = await payRes.json();
+
+                if (payJson.success && payJson.data) {
+                    if (payJson.data.init_point) {
+                        isRedactarRedirectingToGateway = true;
+                        window.location.href = payJson.data.init_point;
+                        return;
+                    } else if (payJson.data.payment_url) {
+                        isRedactarRedirectingToGateway = true;
+                        window.location.href = payJson.data.payment_url;
+                        return;
+                    }
+                } else if (payJson && payJson.success === false && payJson.error) {
+                    alert('No se pudo iniciar la pasarela de pago: ' + payJson.error);
+                    showRedactarCheckoutRecoveryBanner(vCode);
+                    return;
+                }
+            } catch (ePay) {
+                console.warn("Pasarela no configurada aún o error de red en pay_document:", ePay);
+                alert('Error de conexión con la pasarela de pago. Tu documento (' + vCode + ') sigue guardado; puedes reintentar.');
+                showRedactarCheckoutRecoveryBanner(vCode);
+                return;
+            }
+
+            alert(`¡Borrador Creado con Éxito!\n\nDocumento: ${CURRENT_TEMPLATE.nombre}\nCódigo Único: ${vCode}\n\nLos enlaces de firma han sido preparados.`);
+            window.location.href = `verificar.php?code=${encodeURIComponent(vCode)}`;
+        }
+
         async function emitirUniversalFinal() {
             const chkTerminos = document.getElementById('chk_terminos');
             if (!chkTerminos || !chkTerminos.checked) {
@@ -5395,6 +5533,14 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
             }
 
             const btn = document.getElementById('btnEmitirUniversal');
+            const chosenTipoFirma = document.querySelector('input[name="tipo_firma_choice"]:checked')?.value || 'FES';
+
+            // SOL-0499: Si el borrador ya fue emitido en este paso y no cambiaron datos ni tipo de firma, reintentar pago idempotentemente
+            if (pendingRedactarDraft && pendingRedactarDraft.docId && pendingRedactarDraft.tipoFirma === chosenTipoFirma) {
+                await dispatchRedactarGatewayPayment(pendingRedactarDraft.docId, pendingRedactarDraft.vCode, btn);
+                return;
+            }
+
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generando borrador criptográfico...';
 
@@ -5459,8 +5605,6 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                     });
                 }
             });
-
-            const chosenTipoFirma = document.querySelector('input[name="tipo_firma_choice"]:checked')?.value || 'FES';
 
             const payload = {
                 template_slug: CURRENT_TEMPLATE.slug,
@@ -5538,63 +5682,17 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                 if (json.success && json.data) {
                     const docId = json.data.document_id;
                     const vCode = json.data.codigo_verificacion;
-                    const chosenGw = document.querySelector('input[name="retail_gateway"]:checked')?.value || 'MERCADO_PAGO';
-                    const billingType = document.querySelector('input[name="retail_billing_type"]:checked')?.value || 'boleta';
-
-                    const payPayload = {
-                        document_id: docId,
-                        gateway: chosenGw,
-                        billing_doc_type: billingType,
-                        billing_rut: document.getElementById('billing_rut')?.value || '',
-                        billing_razon_social: document.getElementById('billing_razon_social')?.value || '',
-                        billing_giro: document.getElementById('billing_giro')?.value || '',
-                        billing_direccion: document.getElementById('billing_direccion')?.value || '',
-                        billing_comuna: document.getElementById('billing_comuna')?.value || '',
-                        billing_ciudad: document.getElementById('billing_ciudad')?.value || '',
-                        billing_email: document.getElementById('billing_email')?.value || ''
-                    };
-
-                    // Iniciar pago automático hacia la pasarela elegida
-                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Conectando con pasarela segura...';
-                    try {
-                        const payRes = await fetch('api/index.php?action=pay_document', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payPayload)
-                        });
-                        const payJson = await payRes.json();
-
-                        if (payJson.success && payJson.data) {
-                            if (payJson.data.init_point) {
-                                // Redirección a Mercado Pago
-                                window.location.href = payJson.data.init_point;
-                                return;
-                            } else if (payJson.data.payment_url) {
-                                // Redirección a Khipu
-                                window.location.href = payJson.data.payment_url;
-                                return;
-                            }
-                        } else if (payJson && payJson.success === false && payJson.error) {
-                            alert('No se pudo iniciar la pasarela de pago: ' + payJson.error);
-                            btn.disabled = false;
-                            btn.innerHTML = '<i class="fas fa-shield-alt"></i> Emitir Documento y Despachar <i class="fas fa-arrow-right"></i>';
-                            return;
-                        }
-                    } catch (ePay) {
-                        console.warn("Pasarela no configurada aún, pasando a verificación directa:", ePay);
-                    }
-
-                    alert(`¡Borrador Creado con Éxito!\n\nDocumento: ${CURRENT_TEMPLATE.nombre}\nCódigo Único: ${vCode}\n\nLos enlaces de firma han sido preparados.`);
-                    window.location.href = `verificar.php?code=${encodeURIComponent(vCode)}`;
+                    pendingRedactarDraft = { docId: docId, vCode: vCode, tipoFirma: chosenTipoFirma };
+                    await dispatchRedactarGatewayPayment(docId, vCode, btn);
                 } else {
                     alert('Error al generar borrador: ' + (json.error || 'Error en servidor'));
                     btn.disabled = false;
-                    btn.innerHTML = '<i class="fas fa-shield-alt"></i> Emitir Documento y Despachar <i class="fas fa-arrow-right"></i>';
+                    btn.innerHTML = '<i class="fas fa-shield-alt"></i> Emitir Documento y Firmar <i class="fas fa-arrow-right"></i>';
                 }
             } catch (err) {
                 alert('Error de conexión al emitir el documento.');
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-shield-alt"></i> Emitir Documento y Despachar <i class="fas fa-arrow-right"></i>';
+                btn.innerHTML = '<i class="fas fa-shield-alt"></i> Emitir Documento y Firmar <i class="fas fa-arrow-right"></i>';
             }
         }
     </script>
