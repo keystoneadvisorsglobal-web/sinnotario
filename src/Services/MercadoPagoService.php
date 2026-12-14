@@ -10,6 +10,7 @@ class MercadoPagoService {
     private string $accessToken;
     private string $publicKey;
     private bool $isSandbox;
+    private string $sandboxBuyerEmail;
 
     public function __construct() {
         $pdo = Database::getInstance();
@@ -18,6 +19,7 @@ class MercadoPagoService {
 
         $this->isSandbox = ($settings['mp_mode'] ?? 'production') === 'sandbox';
         $this->enabled = ($settings['mp_enabled'] ?? '1') === '1';
+        $this->sandboxBuyerEmail = trim($settings['mp_sandbox_buyer_email'] ?? 'test_user_8484486429645028104@testuser.com');
 
         // Selección inteligente según ambiente activo
         if ($this->isSandbox) {
@@ -41,6 +43,23 @@ class MercadoPagoService {
 
     public function getPublicKey(): string {
         return $this->publicKey;
+    }
+
+    /**
+     * En modo Sandbox de Mercado Pago, evita enviar correos de cuentas reales en payer.email
+     * (que provocan el bloqueo "Una de las partes con la que intentas hacer el pago es de prueba"),
+     * sustituyéndolo solo hacia la pasarela por un Comprador de Prueba MLC (@testuser.com) oficial,
+     * mientras SinNotario conserva el email real en BD para enviar comprobantes y enlaces de firma (SOL-0498).
+     */
+    private function resolveGatewayPayerEmail(string $realEmail): string {
+        $clean = trim($realEmail);
+        if (!$this->isSandbox) {
+            return $clean !== '' ? $clean : 'contacto@sinnotario.cl';
+        }
+        if ($clean !== '' && str_ends_with(strtolower($clean), '@testuser.com')) {
+            return $clean;
+        }
+        return $this->sandboxBuyerEmail ?: 'test_user_8484486429645028104@testuser.com';
     }
 
     /**
@@ -269,7 +288,7 @@ class MercadoPagoService {
             'payer' => [
                 'name' => $firstName,
                 'surname' => $lastName,
-                'email' => $companyData['rep_legal_email'] ?: ($companyData['email'] ?: 'contacto@empresa.cl'),
+                'email' => $this->resolveGatewayPayerEmail((string)($companyData['rep_legal_email'] ?: ($companyData['email'] ?: 'contacto@empresa.cl'))),
                 'phone' => [
                     'area_code' => $areaCode,
                     'number' => $phoneNumber
@@ -391,7 +410,7 @@ class MercadoPagoService {
                 ]
             ],
             'payer' => [
-                'email' => $companyData['rep_legal_email'] ?: ($companyData['email'] ?: 'contacto@keystoneadvisors.cl'),
+                'email' => $this->resolveGatewayPayerEmail((string)($companyData['rep_legal_email'] ?: ($companyData['email'] ?: 'contacto@keystoneadvisors.cl'))),
                 'first_name' => $firstName,
                 'last_name' => $lastName,
                 'phone' => [
@@ -541,7 +560,7 @@ class MercadoPagoService {
             'payer' => [
                 'name' => $firstName,
                 'surname' => $lastName,
-                'email' => $payerEmail,
+                'email' => $this->resolveGatewayPayerEmail((string)$payerEmail),
                 'phone' => [
                     'area_code' => $areaCode,
                     'number' => $phoneNumber
@@ -687,7 +706,7 @@ class MercadoPagoService {
                 ]
             ],
             'payer' => [
-                'email' => $payerEmail,
+                'email' => $this->resolveGatewayPayerEmail((string)$payerEmail),
                 'first_name' => $firstName,
                 'last_name' => $lastName,
                 'phone' => [
@@ -769,17 +788,28 @@ class MercadoPagoService {
 
         $pdo->beginTransaction();
         try {
+            // SOL-0498: Si el payload proviene de Orders API (/v1/orders), extraer el reference_id numérico oficial del pago MP
+            $resolvedMpId = $paymentId;
+            if (!empty($rawPayload['transactions']['payments'][0])) {
+                $firstPay = $rawPayload['transactions']['payments'][0];
+                if (!empty($firstPay['reference_id'])) {
+                    $resolvedMpId = (string)$firstPay['reference_id'];
+                } elseif (!empty($firstPay['id']) && (empty($resolvedMpId) || str_starts_with((string)$resolvedMpId, 'ORD'))) {
+                    $resolvedMpId = (string)$firstPay['id'];
+                }
+            }
+
             // Actualizar estado de orden a PAGADO (nomenclatura financiera oficial)
             $stmtUpd = $pdo->prepare("
                 UPDATE payment_orders
                 SET estado = 'PAGADO', mp_payment_id = COALESCE(?, mp_payment_id), raw_response = ?, updated_at = datetime('now')
                 WHERE id = ?
             ");
-            $stmtUpd->execute([$paymentId, json_encode($rawPayload, JSON_UNESCAPED_UNICODE), $order['id']]);
+            $stmtUpd->execute([$resolvedMpId, json_encode($rawPayload, JSON_UNESCAPED_UNICODE), $order['id']]);
 
             // Hidratar en memoria el ID de pago de Mercado Pago para que correos y comprobantes lo incluyan (SOL-0494)
-            if (!empty($paymentId)) {
-                $order['mp_payment_id'] = $paymentId;
+            if (!empty($resolvedMpId)) {
+                $order['mp_payment_id'] = $resolvedMpId;
             }
             $order['estado'] = 'PAGADO';
 
