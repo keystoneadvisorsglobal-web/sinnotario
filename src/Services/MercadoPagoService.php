@@ -56,7 +56,7 @@ class MercadoPagoService {
         if (!$this->isSandbox) {
             return $clean !== '' ? $clean : 'contacto@sinnotario.cl';
         }
-        if ($clean !== '' && str_ends_with(strtolower($clean), '@testuser.com')) {
+        if ($clean !== '' && substr(strtolower($clean), -13) === '@testuser.com') {
             return $clean;
         }
         return $this->sandboxBuyerEmail ?: 'test_user_8484486429645028104@testuser.com';
@@ -794,7 +794,7 @@ class MercadoPagoService {
                 $firstPay = $rawPayload['transactions']['payments'][0];
                 if (!empty($firstPay['reference_id'])) {
                     $resolvedMpId = (string)$firstPay['reference_id'];
-                } elseif (!empty($firstPay['id']) && (empty($resolvedMpId) || str_starts_with((string)$resolvedMpId, 'ORD'))) {
+                } elseif (!empty($firstPay['id']) && (empty($resolvedMpId) || strpos((string)$resolvedMpId, 'ORD') === 0)) {
                     $resolvedMpId = (string)$firstPay['id'];
                 }
             }
