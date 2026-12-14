@@ -379,25 +379,115 @@ if ($order) {
             gap: 0.5rem;
         }
 
-        /* Modo Impresión Limpio en Papel Blanco (Guardar como PDF) */
+        /* Modo Impresión Limpio en Papel Blanco — Calibrado a 1 Sola Página (SOL-0500) */
+        @page {
+            size: auto;
+            margin: 10mm 12mm;
+        }
         @media print {
-            html, body { background: #FFFFFF !important; color: #0F172A !important; }
+            html, body {
+                background: #FFFFFF !important;
+                color: #0F172A !important;
+                min-height: auto !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
             .sn-vault-backdrop, .sn-topbar { display: none !important; }
-            .sn-wrap { padding: 0 !important; max-width: 100% !important; }
+            .sn-wrap {
+                padding: 0 !important;
+                margin: 0 auto !important;
+                max-width: 100% !important;
+            }
             .sn-voucher-card {
                 background: #FFFFFF !important;
-                border: 1px solid #CBD5E1 !important;
+                border: 1.5px solid #CBD5E1 !important;
+                border-radius: 14px !important;
                 box-shadow: none !important;
+                backdrop-filter: none !important;
+                color: #0F172A !important;
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+            .sn-voucher-header {
+                background: #F8FAFC !important;
+                border-bottom: 2px solid #0F172A !important;
+                padding: 1.15rem 1.45rem !important;
+                gap: 0.85rem !important;
+            }
+            .sn-header-brand { color: #0F172A !important; font-size: 1.25rem !important; }
+            .sn-header-brand span { color: #0284C7 !important; }
+            .sn-header-emisor { color: #1E293B !important; }
+            .sn-header-meta { color: #475569 !important; }
+            .sn-voucher-header h1, .sn-box-val, .sn-table td, .sn-tot-row.grand, .sn-item-title, .sn-tx-date strong {
                 color: #0F172A !important;
             }
-            .sn-voucher-header { background: #F8FAFC !important; border-bottom: 2px solid #0F172A !important; }
-            .sn-voucher-header h1, .sn-box-val, .sn-table td, .sn-tot-row.grand { color: #0F172A !important; }
-            .sn-sii-stamp { background: #FFFFFF !important; border-color: #0F172A !important; }
+            .sn-tot-row.grand span:last-child { color: #047857 !important; }
+            .sn-sii-stamp {
+                background: #FFFFFF !important;
+                border-color: #0F172A !important;
+                padding: 0.6rem 0.9rem !important;
+                min-width: 225px !important;
+            }
             .sn-sii-stamp .rut, .sn-sii-stamp .tipo, .sn-sii-stamp .op { color: #0F172A !important; }
-            .sn-box, .sn-totals { background: #F8FAFC !important; border-color: #CBD5E1 !important; }
-            .sn-box-label, .sn-box-sub, .sn-tot-row, .sn-table th { color: #475569 !important; background: transparent !important; }
-            .sn-legal-notice { background: #F8FAFC !important; border-color: #64748B !important; color: #1E293B !important; }
-            .sn-footer { background: #F8FAFC !important; color: #475569 !important; border-top: 1px solid #CBD5E1 !important; }
+            .sn-voucher-body { padding: 1.15rem 1.45rem !important; }
+            .sn-status-row { margin-bottom: 0.85rem !important; }
+            .sn-status-pill {
+                background: #ECFDF5 !important;
+                color: #047857 !important;
+                border-color: #10B981 !important;
+            }
+            .sn-tx-date { color: #475569 !important; }
+            .sn-grid-2 {
+                grid-template-columns: 1fr 1fr !important;
+                gap: 0.75rem !important;
+                margin-bottom: 0.9rem !important;
+            }
+            .sn-box {
+                background: #F8FAFC !important;
+                border-color: #CBD5E1 !important;
+                padding: 0.72rem 0.9rem !important;
+            }
+            .sn-box-sub strong { color: #047857 !important; }
+            .sn-table { margin: 0.75rem 0 !important; }
+            .sn-table th {
+                color: #334155 !important;
+                background: #F1F5F9 !important;
+                padding: 0.5rem 0.75rem !important;
+                border-bottom: 1px solid #CBD5E1 !important;
+            }
+            .sn-table td {
+                padding: 0.65rem 0.75rem !important;
+                border-bottom: 1px solid #E2E8F0 !important;
+            }
+            .sn-item-sub { color: #475569 !important; }
+            .sn-totals {
+                background: #F8FAFC !important;
+                border-color: #CBD5E1 !important;
+                padding: 0.7rem 0.95rem !important;
+                max-width: 290px !important;
+            }
+            .sn-tot-row { margin-bottom: 0.3rem !important; font-size: 0.82rem !important; }
+            .sn-tot-row.grand { padding-top: 0.45rem !important; margin-top: 0.4rem !important; font-size: 1.05rem !important; }
+            .sn-box-label, .sn-box-sub, .sn-tot-row { color: #475569 !important; }
+            .sn-legal-notice {
+                margin-top: 0.9rem !important;
+                padding: 0.75rem 0.95rem !important;
+                background: #F8FAFC !important;
+                border-color: #94A3B8 !important;
+                color: #1E293B !important;
+                font-size: 0.76rem !important;
+                line-height: 1.42 !important;
+            }
+            .sn-footer {
+                padding: 0.65rem 1.45rem !important;
+                background: #F8FAFC !important;
+                color: #475569 !important;
+                border-top: 1px solid #CBD5E1 !important;
+                font-size: 0.72rem !important;
+            }
         }
     </style>
 </head>
@@ -434,13 +524,13 @@ if ($order) {
             <div class="sn-voucher-card">
                 <div class="sn-voucher-header">
                     <div>
-                        <div style="font-family: var(--font-display); font-size: 1.35rem; font-weight: 900; color: #FFFFFF; letter-spacing: -0.02em;">
+                        <div class="sn-header-brand" style="font-family: var(--font-display); font-size: 1.35rem; font-weight: 900; color: #FFFFFF; letter-spacing: -0.02em;">
                             Sin<span style="color: #38BDF8;">Notario</span>.cl
                         </div>
-                        <div style="font-size: 0.9rem; font-weight: 700; color: #E2E8F0; margin-top: 4px;">
+                        <div class="sn-header-emisor" style="font-size: 0.9rem; font-weight: 700; color: #E2E8F0; margin-top: 4px;">
                             <?= htmlspecialchars($emisorRazon) ?>
                         </div>
-                        <div style="font-size: 0.8rem; color: #94A3B8; margin-top: 2px;">
+                        <div class="sn-header-meta" style="font-size: 0.8rem; color: #94A3B8; margin-top: 2px;">
                             Servicios Tecnológicos LegalTech y Certificación Digital Ley N° 19.799<br>
                             Santiago de Chile &bull; contacto@sinnotario.cl
                         </div>
@@ -466,14 +556,14 @@ if ($order) {
                 </div>
 
                 <div class="sn-voucher-body">
-                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.35rem;">
+                    <div class="sn-status-row" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.35rem;">
                         <div>
-                            <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; <?= $isPaid ? 'background: rgba(16, 185, 129, 0.16); color: #34D399; border: 1px solid rgba(52, 211, 153, 0.35);' : 'background: rgba(245, 158, 11, 0.16); color: #FBBF24; border: 1px solid rgba(251, 191, 36, 0.35);' ?>">
+                            <span class="sn-status-pill" style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; <?= $isPaid ? 'background: rgba(16, 185, 129, 0.16); color: #34D399; border: 1px solid rgba(52, 211, 153, 0.35);' : 'background: rgba(245, 158, 11, 0.16); color: #FBBF24; border: 1px solid rgba(251, 191, 36, 0.35);' ?>">
                                 <i class="fas <?= $isPaid ? 'fa-check-circle' : 'fa-clock' ?>"></i>
                                 <?= $isPaid ? 'Pago Electrónico Acreditado' : 'Estado: ' . htmlspecialchars($order['estado']) ?>
                             </span>
                         </div>
-                        <div style="font-size: 0.82rem; color: #94A3B8;">
+                        <div class="sn-tx-date" style="font-size: 0.82rem; color: #94A3B8;">
                             Fecha de Transacción: <strong style="color: #E2E8F0;"><?= htmlspecialchars($fechaPago) ?> UTC</strong>
                         </div>
                     </div>
@@ -510,8 +600,8 @@ if ($order) {
                         <tbody>
                             <tr>
                                 <td>
-                                    <div style="font-weight: 700; color: #FFFFFF;"><?= htmlspecialchars($conceptoTitulo) ?></div>
-                                    <div style="font-size: 0.8rem; color: #94A3B8; margin-top: 3px;"><?= htmlspecialchars($conceptoSub) ?></div>
+                                    <div class="sn-item-title" style="font-weight: 700; color: #FFFFFF;"><?= htmlspecialchars($conceptoTitulo) ?></div>
+                                    <div class="sn-item-sub" style="font-size: 0.8rem; color: #94A3B8; margin-top: 3px;"><?= htmlspecialchars($conceptoSub) ?></div>
                                 </td>
                                 <td style="text-align: center; font-weight: 600;">1</td>
                                 <td style="text-align: right; font-weight: 800; font-family: monospace; font-size: 0.98rem;">
