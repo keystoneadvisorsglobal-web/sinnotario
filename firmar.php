@@ -291,12 +291,40 @@ if (!empty($code)) {
             $isB2BOrPayroll = !empty($document['origen']) && in_array(strtoupper($document['origen']), ['B2B', 'EMPRESAS', 'NOMINA', 'SIMULACION']);
             $isDirectCheckoutReturn = ($paymentStatus === 'success' || !empty($_GET['collection_id']) || !empty($_GET['order_id']));
             $paidOrderDoc = null;
+            $lastUnpaidOrderDoc = null;
             if (!$isB2BOrPayroll && !empty($document['id'])) {
                 $stOrdDoc = $pdo->prepare("SELECT external_reference, mp_payment_id, billing_doc_type FROM payment_orders WHERE document_id = ? AND estado IN ('PAGADO', 'APROBADO', 'CONCILIADO') ORDER BY id DESC LIMIT 1");
                 $stOrdDoc->execute([$document['id']]);
                 $paidOrderDoc = $stOrdDoc->fetch(PDO::FETCH_ASSOC) ?: null;
+
+                if (!$paidOrderDoc && ($document['estado_pago'] ?? '') !== 'PAGADO') {
+                    $stUnpaid = $pdo->prepare("SELECT pasarela, billing_doc_type, billing_rut, billing_razon_social, billing_giro, billing_direccion, billing_comuna, billing_ciudad, billing_email FROM payment_orders WHERE document_id = ? ORDER BY id DESC LIMIT 1");
+                    $stUnpaid->execute([$document['id']]);
+                    $lastUnpaidOrderDoc = $stUnpaid->fetch(PDO::FETCH_ASSOC) ?: null;
+                }
             }
+            $isFailedOrPendingReturn = !$isB2BOrPayroll && (($document['estado_pago'] ?? '') !== 'PAGADO') && in_array($paymentStatus, ['failure', 'rejected', 'cancelled', 'pending', 'in_process'], true);
             ?>
+            <?php if ($isFailedOrPendingReturn): ?>
+                <div style="background: <?= in_array($paymentStatus, ['pending', 'in_process'], true) ? '#FFFBEB' : '#FEF2F2' ?>; border: 2px solid <?= in_array($paymentStatus, ['pending', 'in_process'], true) ? '#F59E0B' : '#EF4444' ?>; border-radius: 12px; padding: 1.25rem 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+                    <div style="display: flex; align-items: center; gap: 0.9rem; flex: 1; min-width: 260px;">
+                        <div style="background: <?= in_array($paymentStatus, ['pending', 'in_process'], true) ? '#F59E0B' : '#EF4444' ?>; color: #FFFFFF; width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0;">
+                            <i class="fas <?= in_array($paymentStatus, ['pending', 'in_process'], true) ? 'fa-clock' : 'fa-exclamation-triangle' ?>"></i>
+                        </div>
+                        <div>
+                            <h3 style="margin: 0 0 4px; color: <?= in_array($paymentStatus, ['pending', 'in_process'], true) ? '#92400E' : '#991B1B' ?>; font-size: 1.08rem; font-weight: 800;">
+                                <?= in_array($paymentStatus, ['pending', 'in_process'], true) ? 'Pago en Proceso de Verificación' : 'El pago en la pasarela no pudo completarse' ?>
+                            </h3>
+                            <p style="margin: 0; color: <?= in_array($paymentStatus, ['pending', 'in_process'], true) ? '#B45309' : '#B91C1C' ?>; font-size: 0.87rem; line-height: 1.45;">
+                                Tu documento (Folio <strong><?= htmlspecialchars($document['codigo_verificacion']) ?></strong>) está guardado y seguro en bóveda. Puedes reintentar el pago ahora mismo sin volver a redactar tus datos.
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" id="btnRetryFirmarPayment" onclick="retryDocumentPaymentFromFirmar()" style="background: #0F2A4A; color: #FFFFFF; border: none; padding: 10px 18px; border-radius: 8px; font-size: 0.88rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; box-shadow: 0 4px 10px rgba(15,42,74,0.2);">
+                        <i class="fas fa-redo-alt"></i> Reintentar Pago Ahora
+                    </button>
+                </div>
+            <?php endif; ?>
             <?php if (!$isB2BOrPayroll && $isDirectCheckoutReturn && ($document['estado_pago'] === 'PAGADO' || $paymentStatus === 'success')): ?>
                 <div class="badge-success-banner" style="justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
                     <div style="display: flex; align-items: center; gap: 0.85rem;">
@@ -568,6 +596,55 @@ if (!empty($code)) {
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-check"></i> Confirmar y Firmar';
             }
+        }
+
+        // SOL-0499: Reintentar pago desde firmar.php ante retorno failure/pending + recuperación bfcache
+        let isFirmarRedirectingToGateway = false;
+        const FIRMAR_RETRY_PAYLOAD = <?= json_encode([
+            'document_id' => isset($document['id']) ? (int)$document['id'] : 0,
+            'gateway' => !empty($lastUnpaidOrderDoc['pasarela']) ? $lastUnpaidOrderDoc['pasarela'] : 'MERCADO_PAGO',
+            'billing_doc_type' => !empty($lastUnpaidOrderDoc['billing_doc_type']) ? $lastUnpaidOrderDoc['billing_doc_type'] : 'boleta',
+            'billing_rut' => $lastUnpaidOrderDoc['billing_rut'] ?? '',
+            'billing_razon_social' => $lastUnpaidOrderDoc['billing_razon_social'] ?? '',
+            'billing_giro' => $lastUnpaidOrderDoc['billing_giro'] ?? '',
+            'billing_direccion' => $lastUnpaidOrderDoc['billing_direccion'] ?? '',
+            'billing_comuna' => $lastUnpaidOrderDoc['billing_comuna'] ?? '',
+            'billing_ciudad' => $lastUnpaidOrderDoc['billing_ciudad'] ?? '',
+            'billing_email' => $lastUnpaidOrderDoc['billing_email'] ?? '',
+        ]) ?>;
+
+        window.addEventListener('pageshow', (ev) => {
+            const btn = document.getElementById('btnRetryFirmarPayment');
+            if (btn && ((ev && ev.persisted) || isFirmarRedirectingToGateway)) {
+                isFirmarRedirectingToGateway = false;
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-redo-alt"></i> Reintentar Pago Ahora';
+            }
+        });
+
+        async function retryDocumentPaymentFromFirmar() {
+            const btn = document.getElementById('btnRetryFirmarPayment');
+            if (!btn || !FIRMAR_RETRY_PAYLOAD.document_id) return;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Conectando con pasarela...';
+            try {
+                const res = await fetch('api/index.php?action=pay_document', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(FIRMAR_RETRY_PAYLOAD)
+                });
+                const json = await res.json();
+                if (json.success && json.data && (json.data.init_point || json.data.payment_url)) {
+                    isFirmarRedirectingToGateway = true;
+                    window.location.href = json.data.init_point || json.data.payment_url;
+                    return;
+                }
+                alert('No se pudo iniciar la pasarela: ' + (json.error || 'Intenta nuevamente'));
+            } catch (e) {
+                alert('Error de conexión con la pasarela de pago.');
+            }
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-redo-alt"></i> Reintentar Pago Ahora';
         }
     </script>
 </body>
