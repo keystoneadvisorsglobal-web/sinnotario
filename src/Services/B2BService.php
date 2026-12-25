@@ -822,14 +822,21 @@ class B2BService {
         $slug = trim($slug);
         $sigBilateral = "\n\nFIRMAS DE LAS PARTES Y FECHA DE SUSCRIPCIÓN\n" .
             "En comprobante y señal de íntegra aceptación, las partes suscriben electrónicamente el presente instrumento en {{CIUDAD_FIRMA}}, con fecha {{FECHA_FIRMA}}, quedando custodiado con sello criptográfico SHA-256 bajo la Ley N° 19.799.\n\n" .
-            "________________________________________          ________________________________________\n" .
-            "{{EMPRESA_RAZON_SOCIAL}}                           {{NOMBRE}}\n" .
-            "Rep. Legal: {{REPRESENTANTE_LEGAL}}                 RUT: {{RUT}}\n" .
-            "RUT Empresa: {{EMPRESA_RUT}}                        Fecha de firma: {{FECHA_FIRMA}}\n" .
+            "FIRMA EMPLEADOR / MANDANTE / EMPRESA:\n" .
+            "________________________________________\n" .
+            "{{EMPRESA_RAZON_SOCIAL}}\n" .
+            "Rep. Legal: {{REPRESENTANTE_LEGAL}}\n" .
+            "RUT Empresa: {{EMPRESA_RUT}}\n" .
+            "Fecha de firma: {{FECHA_FIRMA}}\n\n" .
+            "FIRMA TRABAJADOR / PRESTADOR / CONTRAPARTE:\n" .
+            "________________________________________\n" .
+            "{{NOMBRE}}\n" .
+            "RUT: {{RUT}}\n" .
             "Fecha de firma: {{FECHA_FIRMA}}";
 
         $sigUnilateral = "\n\nFIRMA DEL DECLARANTE Y FECHA DE SUSCRIPCIÓN\n" .
             "En señal de veracidad y plena conformidad legal, suscribe electrónicamente el presente instrumento en {{CIUDAD_FIRMA}}, con fecha {{FECHA_FIRMA}}, bajo custodia criptográfica Ley N° 19.799.\n\n" .
+            "FIRMA DEL DECLARANTE / TITULAR:\n" .
             "________________________________________\n" .
             "{{NOMBRE}}\n" .
             "RUT: {{RUT}}\n" .

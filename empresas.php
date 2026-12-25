@@ -3132,15 +3132,54 @@ if ($externalRef || $orderIdParam) {
                 .replace(/\{\{\s*CIUDAD_FIRMA\s*\}\}/gi, 'Santiago de Chile')
                 .replace(/\{\{\s*FECHA_FIRMA\s*\}\}/gi, todayEs);
 
-            // Escapar HTML si es texto plano (las plantillas propias Quill pueden traer HTML básico)
+            // Separar bloque de firmas si viene en texto plano para renderizarlo en grilla CSS profesional 2 columnas
             const looksLikeHtml = /<[a-z][\s\S]*>/i.test(populated);
+            let bodyPart = populated;
+            let sigHtmlBlock = '';
+            if (!looksLikeHtml) {
+                const sigMatch = populated.match(/\n+(FIRMAS DE LAS PARTES Y FECHA DE SUSCRIPCIÓN|FIRMA DEL DECLARANTE Y FECHA DE SUSCRIPCIÓN)[\s\S]*$/);
+                if (sigMatch) {
+                    bodyPart = populated.slice(0, sigMatch.index);
+                    const isUnilateralSig = sigMatch[1].indexOf('DECLARANTE') !== -1;
+                    sigHtmlBlock = `
+                        <div style="margin-top:2rem; padding-top:1.25rem; border-top:1px dashed #CBD5E1; font-family:Inter, sans-serif;">
+                            <div style="font-size:0.78rem; font-weight:800; color:#0F2A4A; text-transform:uppercase; letter-spacing:0.6px; margin-bottom:0.4rem;">
+                                ${sigMatch[1]}
+                            </div>
+                            <p style="font-size:0.82rem; color:#475569; margin:0 0 1.5rem; line-height:1.5;">
+                                En comprobante y señal de íntegra aceptación, las partes suscriben electrónicamente el presente instrumento en <strong>Santiago de Chile</strong>, con fecha <strong>${todayEs}</strong>, quedando custodiado con sello criptográfico SHA-256 bajo la Ley N° 19.799.
+                            </p>
+                            <div style="display:grid; grid-template-columns: ${isUnilateralSig ? '1fr' : '1fr 1fr'}; gap:2rem; text-align:center;">
+                                ${isUnilateralSig ? '' : `
+                                <div style="padding-top:1.75rem;">
+                                    <div style="border-top:1.5px solid #0F2A4A; width:85%; margin:0 auto 0.5rem;"></div>
+                                    <div style="font-size:0.7rem; font-weight:800; color:#0284C7; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:2px;">Firma Empleador / Empresa</div>
+                                    <div style="font-size:0.85rem; font-weight:700; color:#0F2A4A;">${compName}</div>
+                                    <div style="font-size:0.76rem; color:#475569;">Rep. Legal: ${repName}</div>
+                                    <div style="font-size:0.74rem; color:#64748B;">RUT: ${compRut}</div>
+                                    <div style="font-size:0.72rem; color:#94A3B8; margin-top:3px;">Fecha de firma: ${todayEs}</div>
+                                </div>
+                                `}
+                                <div style="padding-top:1.75rem;">
+                                    <div style="border-top:1.5px solid #0F2A4A; width:85%; margin:0 auto 0.5rem;"></div>
+                                    <div style="font-size:0.7rem; font-weight:800; color:#059669; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:2px;">${isUnilateralSig ? 'Firma del Declarante' : 'Firma Trabajador / Prestador / Contraparte'}</div>
+                                    <div style="font-size:0.85rem; font-weight:700; color:#0F2A4A;"><span style="background:#E0F2FE; color:#0369A1; border:1px solid #BAE6FD; padding:1px 6px; border-radius:4px; font-family:ui-monospace, monospace; font-size:0.85em;">{{NOMBRE}}</span></div>
+                                    <div style="font-size:0.76rem; color:#475569; margin-top:3px;">RUT: <span style="background:#E0F2FE; color:#0369A1; border:1px solid #BAE6FD; padding:1px 6px; border-radius:4px; font-family:ui-monospace, monospace; font-size:0.85em;">{{RUT}}</span></div>
+                                    <div style="font-size:0.72rem; color:#94A3B8; margin-top:3px;">Fecha de firma: ${todayEs}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
             let renderedHtml = looksLikeHtml
-                ? populated
-                : populated
+                ? bodyPart
+                : bodyPart
                     .replace(/&/g, '&amp;')
                     .replace(/</g, '&lt;')
                     .replace(/>/g, '&gt;')
-                    .replace(/^((?:PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO|SEXTO|SÉPTIMO|OCTAVO|NOVENO|DÉCIMO|FIRMAS DE LAS PARTES[^\n]*|FIRMA DEL DECLARANTE[^\n]*):?.*)$/gm, '<strong style="color:#0F2A4A; display:inline-block; margin-top:0.5rem;">$1</strong>')
+                    .replace(/^((?:PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO|SEXTO|SÉPTIMO|OCTAVO|NOVENO|DÉCIMO):?.*)$/gm, '<strong style="color:#0F2A4A; display:inline-block; margin-top:0.5rem;">$1</strong>')
                     .replace(/\n/g, '<br>');
 
             // Resaltar variables pendientes de nómina CSV {{VARIABLE}}
@@ -3155,7 +3194,7 @@ if ($externalRef || $orderIdParam) {
                     </div>
                     <span style="background:#ECFDF5; color:#065F46; border:1px solid #A7F3D0; padding:3px 10px; border-radius:999px; font-size:0.72rem; font-weight:800;">BORRADOR DE PLANTILLA B2B</span>
                 </div>
-                <div style="font-size:0.93rem; line-height:1.7; color:#1E293B;">${renderedHtml}</div>
+                <div style="font-size:0.93rem; line-height:1.7; color:#1E293B;">${renderedHtml}${sigHtmlBlock}</div>
             `;
         }
 
