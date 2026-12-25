@@ -350,6 +350,47 @@ class Database {
                 FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE SET NULL
             );");
 
+            // SOL-0503: Tabla de Sesiones de Orquestación FirmaYa Business API — Firma Spot v140.0.0
+            $this->pdo->exec("CREATE TABLE IF NOT EXISTS firmaya_spot_sessions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                session_token VARCHAR(64) NOT NULL UNIQUE,
+                document_id INTEGER NOT NULL,
+                signer_id INTEGER NOT NULL,
+                rut_formatted VARCHAR(20) NOT NULL,
+                email VARCHAR(150),
+                skin VARCHAR(60) DEFAULT 'bpo_spot',
+                signup_url TEXT,
+                group_id VARCHAR(80),
+                mxml_id VARCHAR(80),
+                sign_url TEXT,
+                cve_enabled INTEGER DEFAULT 0,
+                is_simulated INTEGER DEFAULT 0,
+                status VARCHAR(30) DEFAULT 'INVITED', -- INVITED, ENROLLED, SIGN_READY, SIGNED, CANCELLED, EXPIRED, ERROR
+                error_message TEXT,
+                raw_invitation_json TEXT,
+                raw_group_json TEXT,
+                raw_massive_json TEXT,
+                raw_callback_json TEXT,
+                enrolled_at DATETIME,
+                window_expires_at DATETIME,
+                signed_at DATETIME,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (document_id) REFERENCES documents(id) ON DELETE CASCADE,
+                FOREIGN KEY (signer_id) REFERENCES document_signers(id) ON DELETE CASCADE
+            );
+            CREATE INDEX IF NOT EXISTS idx_firmaya_spot_rut ON firmaya_spot_sessions (rut_formatted);
+            CREATE INDEX IF NOT EXISTS idx_firmaya_spot_mxml ON firmaya_spot_sessions (mxml_id);
+            CREATE INDEX IF NOT EXISTS idx_firmaya_spot_group ON firmaya_spot_sessions (group_id);
+            ");
+
+            // Valores por defecto para parámetros FirmaYa Spot v140.0.0 y FES BpoWsFes-0.1
+            $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_skin', 'bpo_spot');");
+            $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_validations', 'email');");
+            $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_enable_cve', '0');");
+            $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_fes_config_id_sandbox', '027');");
+            $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_fes_config_id_production', '027');");
+
         } catch (Exception $e) {
             error_log("Database migration warning: " . $e->getMessage());
         }

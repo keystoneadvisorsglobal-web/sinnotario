@@ -337,12 +337,18 @@ if (isset($_POST['save_integrations_settings'])) {
         $stmtDefProv->execute([trim($_POST['signing_provider_default'])]);
     }
 
+    $firmayaEnableCve = isset($_POST['firmaya_enable_cve']) && $_POST['firmaya_enable_cve'] === '1' ? '1' : '0';
+    $stmtFyCve = $pdo->prepare("INSERT INTO system_settings (key, value, updated_at) VALUES ('firmaya_enable_cve', ?, CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP");
+    $stmtFyCve->execute([$firmayaEnableCve]);
+
     $firmayaFields = [
         'firmaya_mode',
-        'firmaya_fea_url_production', 'firmaya_fea_key_production', 'firmaya_fea_secret_production',
-        'firmaya_fea_url_sandbox', 'firmaya_fea_key_sandbox', 'firmaya_fea_secret_sandbox',
-        'firmaya_fes_url_production', 'firmaya_fes_user_production', 'firmaya_fes_pass_production',
-        'firmaya_fes_url_sandbox', 'firmaya_fes_user_sandbox', 'firmaya_fes_pass_sandbox'
+        'firmaya_skin',
+        'firmaya_validations',
+        'firmaya_fea_url_production', 'firmaya_fea_token_production', 'firmaya_fea_key_production', 'firmaya_fea_secret_production',
+        'firmaya_fea_url_sandbox', 'firmaya_fea_token_sandbox', 'firmaya_fea_key_sandbox', 'firmaya_fea_secret_sandbox',
+        'firmaya_fes_url_production', 'firmaya_fes_token_production', 'firmaya_fes_config_id_production', 'firmaya_fes_user_production', 'firmaya_fes_pass_production',
+        'firmaya_fes_url_sandbox', 'firmaya_fes_token_sandbox', 'firmaya_fes_config_id_sandbox', 'firmaya_fes_user_sandbox', 'firmaya_fes_pass_sandbox'
     ];
     $stmtFyFields = $pdo->prepare("INSERT INTO system_settings (key, value, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP");
     foreach ($firmayaFields as $ff) {
@@ -2564,22 +2570,32 @@ function resolvePaymentMethodDetail(array $ord): array {
                             </div>
                         </div>
 
-                        <!-- MODULO DE INTEGRACION DE FIRMA ELECTRONICA MULTI-PROVEEDOR (FIRMAYA / IDOK) -->
+                        <!-- MODULO DE INTEGRACION DE FIRMA ELECTRONICA MULTI-PROVEEDOR (FIRMAYA / IDOK v140.0.0 — SOL-0503) -->
                         <?php
-                            $isFyActive = ($sysSettings['firmaya_enabled'] ?? '0') === '1';
+                            $isFyActive = ($sysSettings['firmaya_enabled'] ?? '1') === '1';
                             $fyMode = $sysSettings['firmaya_mode'] ?? 'sandbox';
                             $signingDefault = $sysSettings['signing_provider_default'] ?? 'idok_firmaya';
-                            $hasFeaCreds = !empty($sysSettings["firmaya_fea_key_{$fyMode}"] ?? '');
-                            $hasFesCreds = !empty($sysSettings["firmaya_fes_user_{$fyMode}"] ?? '');
+                            $fySkin = $sysSettings['firmaya_skin'] ?? 'bpo_spot';
+                            $fyValidations = $sysSettings['firmaya_validations'] ?? 'email';
+                            $fyEnableCve = ($sysSettings['firmaya_enable_cve'] ?? '0') === '1';
+                            $activeHostAdmin = (!empty($_SERVER['HTTP_HOST']))
+                                ? (((!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ((int)($_SERVER['SERVER_PORT'] ?? 80) === 443) ? 'https://' : 'http://') . $_SERVER['HTTP_HOST'])
+                                : 'https://sinnotario.cl';
+                            $firmayaWebhookUrl = $activeHostAdmin . '/api/index.php?action=firmaya_callback';
+                            $firmayaBridgeUrl  = $activeHostAdmin . '/firmaya-spot-return.php';
+                            $feaTokenProdVal = $sysSettings['firmaya_fea_token_production'] ?? ($sysSettings['firmaya_fea_key_production'] ?? '');
+                            $feaTokenSandVal = $sysSettings['firmaya_fea_token_sandbox'] ?? ($sysSettings['firmaya_fea_key_sandbox'] ?? '');
+                            $fesTokenProdVal = $sysSettings['firmaya_fes_token_production'] ?? ($sysSettings['firmaya_fes_pass_production'] ?? '');
+                            $fesTokenSandVal = $sysSettings['firmaya_fes_token_sandbox'] ?? ($sysSettings['firmaya_fes_pass_sandbox'] ?? '');
                         ?>
                         <div style="margin-top:1.5rem; padding-top:1.5rem; border-top:1px dashed #CBD5E1;">
                             <div style="margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
                                 <div>
                                     <label style="font-weight:700; color:#0F2A4A; display:flex; align-items:center; gap:0.4rem; font-size:1.05rem;">
-                                        <i class="fas fa-signature" style="color:#059669;"></i> Motor de Firma Electrónica: FirmaYa / Idok (FEA Spot & FES)
+                                        <i class="fas fa-signature" style="color:#059669;"></i> Motor de Firma Electrónica: FirmaYa / IDOK (Spot API v140.0.0 &amp; FES BpoWsFes-0.1)
                                     </label>
                                     <p style="font-size:0.78rem; color:#64748B; margin:0.15rem 0 0;">
-                                        Integración desacoplada con Idok para Firma Avanzada Spot (ClaveÚnica / VIMP de 1 uso) y Firma Simple BPO. Arquitectura extensible multi-proveedor.
+                                        Integración oficial homologada con <code>firmaya.idok.cl/api_docs_spot.html</code> (ClaveÚnica + VIMP + PIN 2 caracteres, ventana 10 min) y FES X.509 con Time Stamping.
                                     </p>
                                 </div>
                                 <div style="display:flex; align-items:center; gap:0.75rem;">
@@ -2593,73 +2609,111 @@ function resolvePaymentMethodDetail(array $ord): array {
                                 </div>
                             </div>
 
+                            <!-- Ficha Técnica de Datos a Compartir con el Equipo de Integración IDOK / FirmaYa -->
+                            <div style="background:#EFF6FF; border:1px solid #BFDBFE; border-radius:8px; padding:0.85rem 1rem; margin-bottom:1rem; font-size:0.8rem; color:#1E3A8A; line-height:1.55;">
+                                <div style="font-weight:800; margin-bottom:4px;"><i class="fas fa-network-wired"></i> Parámetros Técnicos de SinNotario para entregar a IDOK / FirmaYa:</div>
+                                &bull; <strong>IP Pública del Servidor para Whitelist (Obligatorio en FEA Spot y FES):</strong> <code style="background:#DBEAFE; padding:2px 6px; border-radius:4px; font-weight:800;">156.67.72.209</code><br>
+                                &bull; <strong>Webhook Callback URL (Paso 5 — POST <code>{id, rut}</code>):</strong> <code style="background:#DBEAFE; padding:2px 6px; border-radius:4px;"><?= htmlspecialchars($firmayaWebhookUrl) ?></code><br>
+                                &bull; <strong>Puente de Retorno Enrolamiento / Post-Firma (auto-enviado en API):</strong> <code style="background:#DBEAFE; padding:2px 6px; border-radius:4px;"><?= htmlspecialchars($firmayaBridgeUrl) ?></code>
+                            </div>
+
                             <!-- Selector de Modo Sandbox / Producción y Proveedor Predeterminado -->
                             <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:0.75rem 1rem; margin-bottom:1rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
                                 <div style="display:flex; align-items:center; gap:10px;">
                                     <span style="font-size:0.85rem; font-weight:800; color:#0F2A4A;"><i class="fas fa-toggle-on" style="color:#059669;"></i> Entorno Activo:</span>
                                     <select name="firmaya_mode" class="form-control" style="display:inline-block; width:auto; font-weight:700; padding:4px 10px; font-size:0.85rem;">
-                                        <option value="production" <?= $fyMode === 'production' ? 'selected' : '' ?>>🚀 Producción Oficial (FirmaYa Idok)</option>
-                                        <option value="sandbox" <?= $fyMode === 'sandbox' ? 'selected' : '' ?>>🧪 Sandbox / Certificación (Simulador Idok)</option>
+                                        <option value="production" <?= $fyMode === 'production' ? 'selected' : '' ?>>🚀 Producción Oficial (FirmaYa IDOK)</option>
+                                        <option value="sandbox" <?= $fyMode === 'sandbox' ? 'selected' : '' ?>>🧪 Sandbox / Staging Certificación</option>
                                     </select>
                                 </div>
                                 <div style="display:flex; align-items:center; gap:10px;">
                                     <span style="font-size:0.85rem; font-weight:800; color:#0F2A4A;"><i class="fas fa-sliders-h" style="color:#2563EB;"></i> Proveedor Activo:</span>
                                     <select name="signing_provider_default" class="form-control" style="display:inline-block; width:auto; font-weight:700; padding:4px 10px; font-size:0.85rem;">
-                                        <option value="idok_firmaya" <?= $signingDefault === 'idok_firmaya' ? 'selected' : '' ?>>FirmaYa / Idok (FEA ClaveÚnica & FES)</option>
+                                        <option value="idok_firmaya" <?= $signingDefault === 'idok_firmaya' ? 'selected' : '' ?>>FirmaYa / IDOK (FEA Spot v140 &amp; FES)</option>
                                         <option value="keystone_vault" <?= $signingDefault === 'keystone_vault' ? 'selected' : '' ?>>Keystone Vault (Firma Criptográfica R2 Nativa)</option>
                                     </select>
                                 </div>
                             </div>
 
-                            <!-- Bloque 1: Credenciales FEA Spot (Firma Avanzada de Un Solo Uso) -->
+                            <!-- Bloque 1: Credenciales FEA Spot v140.0.0 (Authorization: Bearer + Skin + Validations) -->
                             <div style="border:1px solid #E2E8F0; border-radius:8px; padding:1rem; margin-bottom:1rem; background:#FFFFFF;">
-                                <div style="font-size:0.85rem; font-weight:800; color:#D97706; margin-bottom:0.75rem; display:flex; align-items:center; justify-content:space-between;">
+                                <div style="font-size:0.85rem; font-weight:800; color:#D97706; margin-bottom:0.75rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
                                     <span style="display:flex; align-items:center; gap:6px;">
-                                        <i class="fas fa-award"></i> Credenciales FEA Spot (ClaveÚnica + VIMP REST API)
+                                        <i class="fas fa-award"></i> Credenciales FEA Spot v140.0.0 (ClaveÚnica + VIMP + PIN 2 Caracteres)
                                     </span>
-                                    <span style="font-size:0.72rem; color:#64748B;">Doc: https://firmaya.idok.cl/api_docs_spot.html</span>
+                                    <span style="font-size:0.72rem; color:#64748B;">Header: <code>Authorization: Bearer &lt;token&gt;</code> &bull; Si el token está vacío opera en Modo Emulador Guiado</span>
                                 </div>
-                                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:1rem;">
-                                    <div class="form-group" style="grid-column:span 2;">
-                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">API Key (Producción)</label>
-                                        <input type="text" name="firmaya_fea_key_production" class="form-control" placeholder="IDOK-PROD-FEA-KEY-..." value="<?= htmlspecialchars($sysSettings['firmaya_fea_key_production'] ?? '') ?>">
-                                    </div>
-                                    <div class="form-group" style="grid-column:span 2;">
-                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">API Secret (Producción)</label>
-                                        <input type="password" name="firmaya_fea_secret_production" class="form-control" placeholder="••••••••••••••••••••" value="<?= htmlspecialchars($sysSettings['firmaya_fea_secret_production'] ?? '') ?>">
+                                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:0.9rem;">
+                                    <div class="form-group">
+                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">Base URL FEA Spot (Producción)</label>
+                                        <input type="text" name="firmaya_fea_url_production" class="form-control" placeholder="https://firmaya.idok.cl/api/" value="<?= htmlspecialchars($sysSettings['firmaya_fea_url_production'] ?? 'https://firmaya.idok.cl/api/') ?>">
                                     </div>
                                     <div class="form-group">
-                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">API Key (Sandbox / Certificación)</label>
-                                        <input type="text" name="firmaya_fea_key_sandbox" class="form-control" placeholder="IDOK-TEST-FEA-KEY-..." value="<?= htmlspecialchars($sysSettings['firmaya_fea_key_sandbox'] ?? '') ?>">
+                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">Bearer Token de Integración FEA (Producción)</label>
+                                        <input type="password" name="firmaya_fea_token_production" class="form-control" placeholder="eyJhbGciOi... (Bearer Token Empresa)" value="<?= htmlspecialchars($feaTokenProdVal) ?>">
                                     </div>
                                     <div class="form-group">
-                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">API Secret (Sandbox / Certificación)</label>
-                                        <input type="password" name="firmaya_fea_secret_sandbox" class="form-control" placeholder="••••••••••••••••••••" value="<?= htmlspecialchars($sysSettings['firmaya_fea_secret_sandbox'] ?? '') ?>">
+                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">Base URL FEA Spot (Staging / Sandbox)</label>
+                                        <input type="text" name="firmaya_fea_url_sandbox" class="form-control" placeholder="https://firmaya.idok.cl/api/" value="<?= htmlspecialchars($sysSettings['firmaya_fea_url_sandbox'] ?? 'https://firmaya.idok.cl/api/') ?>">
                                     </div>
+                                    <div class="form-group">
+                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">Bearer Token de Integración FEA (Staging / Sandbox)</label>
+                                        <input type="password" name="firmaya_fea_token_sandbox" class="form-control" placeholder="Dejar vacío para usar Emulador Guiado E2E" value="<?= htmlspecialchars($feaTokenSandVal) ?>">
+                                    </div>
+                                    <div class="form-group">
+                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">Skin Obligatorio Spot (<code>skin</code>)</label>
+                                        <input type="text" name="firmaya_skin" class="form-control" placeholder="bpo_spot" value="<?= htmlspecialchars($fySkin) ?>">
+                                    </div>
+                                    <div class="form-group">
+                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">Validaciones No Editables (<code>validations</code>)</label>
+                                        <select name="firmaya_validations" class="form-control">
+                                            <option value="email" <?= $fyValidations === 'email' ? 'selected' : '' ?>>["email"] (Bloquear edición de correo)</option>
+                                            <option value="none" <?= ($fyValidations === '' || $fyValidations === 'none') ? 'selected' : '' ?>>[] (Sin bloqueo de campos adicionales)</option>
+                                            <option value="email,birthdate" <?= $fyValidations === 'email,birthdate' ? 'selected' : '' ?>>["email", "birthdate"]</option>
+                                            <option value="email,birthdate,serie" <?= $fyValidations === 'email,birthdate,serie' ? 'selected' : '' ?>>["email", "birthdate", "serie"]</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div style="margin-top:0.75rem;">
+                                    <label style="display:inline-flex; align-items:center; gap:7px; font-size:0.8rem; font-weight:600; color:#334155; cursor:pointer;">
+                                        <input type="checkbox" name="firmaya_enable_cve" value="1" <?= $fyEnableCve ? 'checked' : '' ?> style="accent-color:#D97706;">
+                                        Habilitar consulta pública por CVE en el validador externo de FirmaYa (<code>corp/mxmls/turn_on_cve_verification</code> — 6.1.13)
+                                    </label>
                                 </div>
                             </div>
 
-                            <!-- Bloque 2: Credenciales FES WebService (Firma Simple BPO M2M) -->
+                            <!-- Bloque 2: Credenciales FES WebService BpoWsFes-0.1 (Firma Simple X.509 con Time Stamping) -->
                             <div style="border:1px solid #E2E8F0; border-radius:8px; padding:1rem; background:#F8FAFC;">
-                                <div style="font-size:0.85rem; font-weight:800; color:#059669; margin-bottom:0.75rem; display:flex; align-items:center; gap:6px;">
-                                    <i class="fas fa-file-signature"></i> Credenciales FES BPO WebService (Firma Simple Machine-to-Machine)
+                                <div style="font-size:0.85rem; font-weight:800; color:#059669; margin-bottom:0.75rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+                                    <span style="display:flex; align-items:center; gap:6px;">
+                                        <i class="fas fa-file-signature"></i> Credenciales FES BPO-WebService v1.1 (<code>BpoWsFes-0.1/bpoRequest/sign</code>)
+                                    </span>
+                                    <span style="font-size:0.72rem; color:#64748B;">Header: <code>Authorization: &lt;token&gt;</code> + <code>config_id</code></span>
                                 </div>
-                                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:1rem;">
+                                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:0.9rem;">
                                     <div class="form-group">
-                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">Usuario BPO (Producción)</label>
-                                        <input type="text" name="firmaya_fes_user_production" class="form-control" placeholder="keystone_bpo_prod" value="<?= htmlspecialchars($sysSettings['firmaya_fes_user_production'] ?? '') ?>">
+                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">Base URL FES (Producción)</label>
+                                        <input type="text" name="firmaya_fes_url_production" class="form-control" placeholder="https://fes-api-prod.idok.cl:8080/BpoWsFes-0.1/bpoRequest" value="<?= htmlspecialchars($sysSettings['firmaya_fes_url_production'] ?? 'https://fes-api-prod.idok.cl:8080/BpoWsFes-0.1/bpoRequest') ?>">
                                     </div>
                                     <div class="form-group">
-                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">Contraseña BPO (Producción)</label>
-                                        <input type="password" name="firmaya_fes_pass_production" class="form-control" placeholder="••••••••••••" value="<?= htmlspecialchars($sysSettings['firmaya_fes_pass_production'] ?? '') ?>">
+                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">Token Authorization FES (Producción)</label>
+                                        <input type="password" name="firmaya_fes_token_production" class="form-control" placeholder="Token FES Producción" value="<?= htmlspecialchars($fesTokenProdVal) ?>">
                                     </div>
                                     <div class="form-group">
-                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">Usuario BPO (Sandbox)</label>
-                                        <input type="text" name="firmaya_fes_user_sandbox" class="form-control" placeholder="keystone_bpo_test" value="<?= htmlspecialchars($sysSettings['firmaya_fes_user_sandbox'] ?? '') ?>">
+                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;"><code>config_id</code> FES (Producción)</label>
+                                        <input type="text" name="firmaya_fes_config_id_production" class="form-control" placeholder="027" value="<?= htmlspecialchars($sysSettings['firmaya_fes_config_id_production'] ?? '027') ?>">
                                     </div>
                                     <div class="form-group">
-                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">Contraseña BPO (Sandbox)</label>
-                                        <input type="password" name="firmaya_fes_pass_sandbox" class="form-control" placeholder="••••••••••••" value="<?= htmlspecialchars($sysSettings['firmaya_fes_pass_sandbox'] ?? '') ?>">
+                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">Base URL FES (QA / Certificación)</label>
+                                        <input type="text" name="firmaya_fes_url_sandbox" class="form-control" placeholder="https://wspx.idok.cl:8080/BpoWsFes-0.1/bpoRequest" value="<?= htmlspecialchars($sysSettings['firmaya_fes_url_sandbox'] ?? 'https://wspx.idok.cl:8080/BpoWsFes-0.1/bpoRequest') ?>">
+                                    </div>
+                                    <div class="form-group">
+                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">Token Authorization FES (QA)</label>
+                                        <input type="password" name="firmaya_fes_token_sandbox" class="form-control" placeholder="Dejar vacío para Emulador Sandbox" value="<?= htmlspecialchars($fesTokenSandVal) ?>">
+                                    </div>
+                                    <div class="form-group">
+                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;"><code>config_id</code> FES (QA)</label>
+                                        <input type="text" name="firmaya_fes_config_id_sandbox" class="form-control" placeholder="027" value="<?= htmlspecialchars($sysSettings['firmaya_fes_config_id_sandbox'] ?? '027') ?>">
                                     </div>
                                 </div>
                             </div>

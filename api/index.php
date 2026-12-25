@@ -731,7 +731,7 @@ try {
             jsonResponse(true, ['message' => 'Tarifas y precios actualizados exitosamente']);
             break;
 
-        // 9B. Estampar Firma de Compareciente con Orquestador Multi-Proveedor (FirmaYa / Idok / Keystone Vault)
+        // 9B. Estampar Firma de Compareciente con Orquestador Multi-Proveedor (FirmaYa Spot v140.0.0 / FES BPO / Keystone Vault — SOL-0503)
         case 'sign_document_signer':
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
                 jsonResponse(false, null, 'Método no permitido', 405);
@@ -760,99 +760,173 @@ try {
                 jsonResponse(true, ['already_signed' => true, 'message' => 'El compareciente ya se encuentra firmado.']);
             }
 
-            $now = date('Y-m-d H:i:s');
+            $docId = (int)$signer['document_id'];
             $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
             $ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
-            $tipoFirma = $signer['tipo_firma'] ?: 'FES';
+            $tipoFirma = strtoupper(trim((string)($signer['tipo_firma'] ?: 'FES')));
 
-            // Invocar el Orquestador Multi-Proveedor de Firma
             require_once __DIR__ . '/../src/Services/Signing/SigningManager.php';
+            require_once __DIR__ . '/../src/Services/Signing/SignatureFinalizerService.php';
             $signingMgr = new \Services\Signing\SigningManager();
 
-            // Descargar el PDF base de Cloudflare R2 o compilarlo en memoria
-            require_once __DIR__ . '/../src/Services/DocumentPdfService.php';
-            $r2 = new StorageR2Adapter();
-            $pdfBinary = '';
-            if (!empty($signer['pdf_r2_key'])) {
-                $pdfBinary = $r2->downloadDocument($signer['pdf_r2_key']);
-            }
-            if (empty($pdfBinary)) {
-                // Fallback: regenerar documento
-                $vaultRes = DocumentPdfService::generateAndVaultDocument((int)$signer['document_id']);
-                if (!empty($vaultRes['r2_key'])) {
-                    $pdfBinary = $r2->downloadDocument($vaultRes['r2_key']);
-                }
-            }
+            $pdfBinary = \Services\Signing\SignatureFinalizerService::fetchCurrentDocumentPdf($docId, $signer['pdf_r2_key'] ?? null);
 
-            $isHttpsHost = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['SERVER_PORT'] ?? 80) == 443;
+            $isHttpsHost = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ((int)($_SERVER['SERVER_PORT'] ?? 80) === 443);
             $curHost = !empty($_SERVER['HTTP_HOST']) ? (($isHttpsHost ? 'https://' : 'http://') . $_SERVER['HTTP_HOST']) : 'https://sinnotario.cl';
+
             $signResult = $signingMgr->processSigner(
-                (int)$signer['document_id'],
+                $docId,
                 $signer,
-                $pdfBinary ?: 'PDF_PLACEHOLDER',
+                $pdfBinary ?: '%PDF-1.4',
                 $tipoFirma,
-                ['redirect_url' => "{$curHost}/firmar.php?code={$signer['codigo_verificacion']}"]
+                [
+                    'base_url'     => $curHost,
+                    'redirect_url' => "{$curHost}/firmar.php?code={$signer['codigo_verificacion']}",
+                    'serie'        => $payload['serie'] ?? '',
+                    'birthdate'    => $payload['birthdate'] ?? ''
+                ]
             );
 
-            // Actualizar estado de firma del compareciente
-            $metodoRegistrado = ($tipoFirma === 'FEA') ? 'FEA_CLAVEUNICA_IDOK' : 'FES_FIRMAYA';
-            $stmtUpd = $pdo->prepare("
-                UPDATE document_signers 
-                SET estado_firma = 'FIRMADO',
-                    metodo_firma = ?,
-                    fecha_firma = ?,
-                    ip_firma = ?,
-                    user_agent_firma = ?,
-                    evidencia_firma = ?,
-                    updated_at = ?
-                WHERE id = ?
-            ");
-            $stmtUpd->execute([
+            // CASO A: Flujo Asíncrono Regulatorio FEA Spot v140.0.0 (Requiere redirección a signup_url en FirmaYa)
+            if (!empty($signResult['requires_redirect']) && !empty($signResult['signup_url'])) {
+                $pdo->prepare("UPDATE document_signers SET estado_firma = 'EN_PROCESO_FEA', metodo_firma = 'FEA_CLAVEUNICA_SPOT' WHERE id = ? AND estado_firma != 'FIRMADO'")
+                    ->execute([$signerId]);
+
+                jsonResponse(true, [
+                    'signer_id' => $signerId,
+                    'document_id' => $docId,
+                    'requires_redirect' => true,
+                    'simulated' => !empty($signResult['simulated']),
+                    'estado_firma' => 'EN_PROCESO_FEA',
+                    'metodo_firma' => 'FEA_CLAVEUNICA_SPOT',
+                    'provider' => $signResult['provider'] ?? 'idok_firmaya',
+                    'session_token' => $signResult['session_token'] ?? null,
+                    'transaction_id' => $signResult['transaction_id'] ?? null,
+                    'signup_url' => $signResult['signup_url'],
+                    'auth_url' => $signResult['signup_url'],
+                    'message' => $signResult['message'] ?? 'Redirigiendo a enrolamiento ClaveÚnica + VIMP en FirmaYa.'
+                ]);
+            }
+
+            // CASO B: Firma Síncrona M2M (FES BpoWsFes-0.1 con Time Stamping X.509 o Keystone Vault)
+            $providerPdf = (!empty($signResult['signed_pdf']) && empty($signResult['simulated'])) ? $signResult['signed_pdf'] : null;
+            unset($signResult['signed_pdf']); // No almacenar binario crudo dentro del JSON de evidencia_firma
+
+            $metodoRegistrado = $signResult['metodo_firma'] ?? (($tipoFirma === 'FEA') ? 'FEA_KEYSTONE_SIM' : 'FES_FIRMAYA');
+
+            $finalInfo = \Services\Signing\SignatureFinalizerService::completeSignerSignature(
+                $signerId,
                 $metodoRegistrado,
-                $now,
+                $signResult,
+                $providerPdf,
                 $ip,
-                $ua,
-                json_encode($signResult, JSON_UNESCAPED_UNICODE),
-                $now,
-                $signerId
-            ]);
-
-            // Deducción automática de inventario y monitoreo de stock al 30%
-            require_once __DIR__ . '/../src/Services/StockAlertService.php';
-            try {
-                StockAlertService::consumeSignature($tipoFirma, 1, $docId);
-            } catch (\Throwable $eStock) {
-                error_log("Error deduciendo stock de firma: " . $eStock->getMessage());
-            }
-
-            // Comprobar si todos los comparecientes completaron sus firmas
-            $docId = (int)$signer['document_id'];
-            $stmtCheckAll = $pdo->prepare("SELECT COUNT(*) FROM document_signers WHERE document_id = ? AND estado_firma != 'FIRMADO'");
-            $stmtCheckAll->execute([$docId]);
-            $pendientes = (int)$stmtCheckAll->fetchColumn();
-
-            if ($pendientes === 0) {
-                // Todos firmaron: actualizar documento a COMPLETADO y re-generar PDF oficial sellado
-                $stmtDocComp = $pdo->prepare("UPDATE documents SET estado = 'COMPLETADO', updated_at = ? WHERE id = ?");
-                $stmtDocComp->execute([$now, $docId]);
-
-                try {
-                    DocumentPdfService::generateAndVaultDocument($docId);
-                } catch (\Throwable $ePdf) {
-                    error_log("Error actualizando PDF final sellado: " . $ePdf->getMessage());
-                }
-            }
+                $ua
+            );
 
             jsonResponse(true, [
                 'signer_id' => $signerId,
                 'document_id' => $docId,
+                'requires_redirect' => false,
                 'estado_firma' => 'FIRMADO',
                 'metodo_firma' => $metodoRegistrado,
                 'provider' => $signResult['provider'] ?? 'idok_firmaya',
                 'transaction_id' => $signResult['transaction_id'] ?? null,
-                'auth_url' => $signResult['auth_url'] ?? null,
-                'documento_completado' => ($pendientes === 0),
-                'message' => 'Firma electrónica estampada exitosamente a través del motor de integración.'
+                'documento_completado' => $finalInfo['documento_completado'],
+                'message' => $signResult['message'] ?? 'Firma electrónica estampada exitosamente.'
+            ]);
+            break;
+
+        // 9C. Webhook Callback Push Oficial desde FirmaYa Business API Spot v140.0.0 (Sección 6.2 — Paso 5 y 6)
+        // Recibe POST JSON: { "id": "<mxml_id>", "rut": "12345678-9" }
+        case 'firmaya_callback':
+        case 'webhook_firmaya_spot':
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                jsonResponse(false, null, 'Método no permitido. Callback espera HTTP POST.', 405);
+            }
+
+            $rawBody = file_get_contents('php://input');
+            $cbData = json_decode((string)$rawBody, true);
+            $mxmlId = trim((string)($cbData['id'] ?? ($cbData['mxml_id'] ?? '')));
+            $rawRut = trim((string)($cbData['rut'] ?? ''));
+
+            if ($mxmlId === '' || $rawRut === '') {
+                jsonResponse(false, null, 'Parámetros requeridos en callback: id (mxml_id) y rut.', 422);
+            }
+
+            require_once __DIR__ . '/../src/Services/Signing/IdokFirmaYaProvider.php';
+            require_once __DIR__ . '/../src/Services/Signing/SignatureFinalizerService.php';
+
+            $normRut = \Services\Signing\IdokFirmaYaProvider::formatRutForFirmaYa($rawRut);
+
+            // 1. Localizar la sesión Spot activa por mxml_id exacto o por RUT reciente
+            $stSpot = $pdo->prepare("
+                SELECT * FROM firmaya_spot_sessions
+                WHERE mxml_id = ?
+                   OR (rut_formatted = ? AND status IN ('SIGN_READY', 'ENROLLED', 'INVITED', 'SIGNED'))
+                ORDER BY CASE WHEN mxml_id = ? THEN 0 ELSE 1 END, id DESC
+                LIMIT 1
+            ");
+            $stSpot->execute([$mxmlId, $normRut, $mxmlId]);
+            $spotRow = $stSpot->fetch(PDO::FETCH_ASSOC);
+
+            if (!$spotRow) {
+                error_log("FirmaYa Callback: no se encontró sesión Spot para mxml_id={$mxmlId} rut={$normRut}");
+                jsonResponse(false, null, 'Sesión Spot no localizada para el mxml_id/RUT informado.', 404);
+            }
+
+            $fyProvider = new \Services\Signing\IdokFirmaYaProvider();
+            $downloadedPdf = null;
+            $cveAllowed = false;
+
+            // 2. Paso 6: Descargar PDF firmado (pdf64) desde POST corp/groups/download_document
+            if ((int)($spotRow['is_simulated'] ?? 0) === 0 && $fyProvider->isConfiguredFEA()) {
+                $downloadedPdf = $fyProvider->downloadSpotDocument($mxmlId);
+
+                if ($fyProvider->isCveEnabled()) {
+                    try {
+                        $cveResp = $fyProvider->setSpotCveVerification($mxmlId, true);
+                        $cveAllowed = !empty($cveResp['cve_verification_allowed']);
+                    } catch (\Throwable $eCveCb) {
+                        error_log("Aviso CVE en callback FirmaYa mxml_id={$mxmlId}: " . $eCveCb->getMessage());
+                    }
+                }
+            }
+
+            $pdo->prepare("
+                UPDATE firmaya_spot_sessions
+                SET mxml_id = ?,
+                    status = 'SIGNED',
+                    cve_enabled = CASE WHEN ? = 1 THEN 1 ELSE cve_enabled END,
+                    raw_callback_json = ?,
+                    signed_at = COALESCE(signed_at, CURRENT_TIMESTAMP),
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+            ")->execute([$mxmlId, $cveAllowed ? 1 : 0, (string)$rawBody, (int)$spotRow['id']]);
+
+            $cbFinal = \Services\Signing\SignatureFinalizerService::completeSignerSignature(
+                (int)$spotRow['signer_id'],
+                'FEA_CLAVEUNICA_SPOT',
+                [
+                    'simulated' => (bool)$spotRow['is_simulated'],
+                    'provider' => 'idok_firmaya',
+                    'api_version' => '140.0.0',
+                    'source' => 'firmaya_webhook_callback',
+                    'group_id' => $spotRow['group_id'],
+                    'mxml_id' => $mxmlId,
+                    'rut' => $normRut,
+                    'cve_verification_allowed' => $cveAllowed
+                ],
+                $downloadedPdf,
+                $_SERVER['REMOTE_ADDR'] ?? 'firmaya-webhook',
+                $_SERVER['HTTP_USER_AGENT'] ?? 'FirmaYa-Webhook'
+            );
+
+            jsonResponse(true, [
+                'received' => true,
+                'mxml_id' => $mxmlId,
+                'rut' => $normRut,
+                'document_id' => $cbFinal['document_id'],
+                'documento_completado' => $cbFinal['documento_completado']
             ]);
             break;
 

@@ -820,7 +820,35 @@ $allSignersCompleted = ($totalSignersCount > 0 && $signedSignersCount === $total
                 }
             }
             $isFailedOrPendingReturn = !$isB2BOrPayroll && (($document['estado_pago'] ?? '') !== 'PAGADO') && in_array($paymentStatus, ['failure', 'rejected', 'cancelled', 'pending', 'in_process'], true);
+            $spotStatusParam = isset($_GET['spot_status']) ? trim((string)$_GET['spot_status']) : '';
+            $isFeaDoc = strtoupper((string)($document['tipo_firma'] ?? 'FES')) === 'FEA';
             ?>
+
+            <?php if ($spotStatusParam === 'signed'): ?>
+                <div class="badge-success-banner">
+                    <div style="display: flex; align-items: center; gap: 1rem; flex: 1;">
+                        <div class="badge-icon"><i class="fas fa-award"></i></div>
+                        <div>
+                            <h3 style="margin: 0 0 4px; font-family: var(--font-display); color: #FFFFFF; font-size: 1.15rem; font-weight: 900;">
+                                ¡Firma Electrónica Avanzada (FEA) Estampada!
+                            </h3>
+                            <p style="margin: 0; color: #D1FAE5; font-size: 0.88rem; line-height: 1.48;">
+                                Tu identidad ClaveÚnica + VIMP fue certificada y el instrumento PDF quedó sellado criptográficamente en Bóveda Cloudflare R2.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            <?php elseif ($spotStatusParam === 'cancelled' || $spotStatusParam === 'error'): ?>
+                <div style="background: linear-gradient(135deg, rgba(54, 34, 6, 0.94) 0%, rgba(20, 14, 6, 0.96) 100%); border: 1.5px solid rgba(251, 191, 36, 0.55); border-left: 5px solid #F59E0B; border-radius: 18px; padding: 1.25rem 1.55rem; margin-bottom: 1.75rem; display: flex; align-items: center; gap: 1rem;">
+                    <div style="background: rgba(245, 158, 11, 0.22); border: 1px solid rgba(251, 191, 36, 0.5); color: #FCD34D; width: 46px; height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0;">
+                        <i class="fas fa-rotate-left"></i>
+                    </div>
+                    <div style="font-size: 0.88rem; color: #CBD5E1; line-height: 1.5;">
+                        <strong style="color: #FFFFFF; font-size: 1rem;">El proceso de enrolamiento o firma FEA Spot no se completó</strong><br>
+                        Si cancelaste o transcurrió la ventana de 10 minutos del certificado efímero, simplemente presiona <strong>Firmar Ahora</strong> para iniciar una nueva sesión con ClaveÚnica.
+                    </div>
+                </div>
+            <?php endif; ?>
 
             <?php if ($isFailedOrPendingReturn): ?>
                 <?php $isPendingState = in_array($paymentStatus, ['pending', 'in_process'], true); ?>
@@ -968,8 +996,14 @@ $allSignersCompleted = ($totalSignersCount > 0 && $signedSignersCount === $total
                                         <i class="fas fa-check-circle"></i> FIRMADO
                                     </span>
                                 <?php else: ?>
+                                    <?php if (($s['estado_firma'] ?? '') === 'EN_PROCESO_FEA'): ?>
+                                        <span style="background: rgba(245, 158, 11, 0.16); color: #FDE68A; border: 1px solid rgba(251, 191, 36, 0.42); font-weight: 800; font-size: 0.75rem; padding: 6px 11px; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px;">
+                                            <i class="fas fa-stopwatch"></i> En proceso ClaveÚnica (10 min)
+                                        </span>
+                                    <?php endif; ?>
                                     <button type="button" class="btn-sign-now" onclick="openSignatureModal('<?= htmlspecialchars($s['id']) ?>', '<?= htmlspecialchars(addslashes($s['nombre_completo'])) ?>', '<?= htmlspecialchars($s['rut'] ?: $s['numero_identificacion']) ?>')">
-                                        <i class="fas fa-pen-fancy"></i> Firmar Ahora
+                                        <i class="fas <?= $isFeaDoc ? 'fa-award' : 'fa-pen-fancy' ?>"></i>
+                                        <?= (($s['estado_firma'] ?? '') === 'EN_PROCESO_FEA') ? 'Reanudar / Reintentar FEA' : ($isFeaDoc ? 'Firmar con ClaveÚnica (FEA)' : 'Firmar Ahora') ?>
                                     </button>
 
                                     <?php if (!empty($s['telefono'])): ?>
@@ -1081,6 +1115,16 @@ $allSignersCompleted = ($totalSignersCount > 0 && $signedSignersCount === $total
                 Estás a punto de suscribir electrónicamente este instrumento como <strong id="modalSignerName" style="color: #FFFFFF;">-</strong> (ID/RUT: <span id="modalSignerRut" style="color: #7DD3FC; font-family: monospace;">-</span>) conforme a la <strong style="color: #FFFFFF;">Ley N° 19.799</strong> de Firma Electrónica en Chile.
             </p>
 
+            <?php if (!empty($isFeaDoc)): ?>
+                <div style="background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(251, 191, 36, 0.45); border-radius: 12px; padding: 1rem 1.15rem; margin-bottom: 1rem; font-size: 0.84rem; color: #FEF3C7; line-height: 1.52;">
+                    <div style="font-weight: 800; color: #FDE68A; margin-bottom: 4px;">
+                        <i class="fas fa-key" style="color: #FBBF24;"></i> Importante — Flujo Oficial ClaveÚnica + PIN de 2 Caracteres:
+                    </div>
+                    1. Serás redirigido a la plataforma acreditada <strong>FirmaYa / IDOK</strong> para autenticarte con <strong>ClaveÚnica</strong> y preguntas de identidad (VIMP).<br>
+                    2. Crearás un <strong>PIN de 2 caracteres alfanuméricos</strong> (ej. <code>A7</code>). <strong>Recuérdalo</strong>: dispondrás de una ventana de <strong>10 minutos</strong> para ingresarlo en la pantalla siguiente y aplicar tu Firma Electrónica Avanzada (sin OTP).
+                </div>
+            <?php endif; ?>
+
             <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 12px; padding: 1rem 1.15rem; margin-bottom: 1.5rem; font-size: 0.84rem; color: #D1FAE5; line-height: 1.5;">
                 <i class="fas fa-lock" style="color: #34D399;"></i> Tu firma estampará sello de tiempo criptográfico, huella SHA-256 inmutable y custodia cifrada en Bóveda Cloudflare R2 con código QR verificable públicamente.
             </div>
@@ -1090,7 +1134,8 @@ $allSignersCompleted = ($totalSignersCount > 0 && $signedSignersCount === $total
                     Cancelar
                 </button>
                 <button type="button" id="btnConfirmSign" onclick="executeSign()" class="btn-sign-now">
-                    <i class="fas fa-check"></i> Confirmar y Firmar
+                    <i class="fas <?= !empty($isFeaDoc) ? 'fa-arrow-up-right-from-square' : 'fa-check' ?>"></i>
+                    <?= !empty($isFeaDoc) ? 'Ir a ClaveÚnica y Firmar (FEA)' : 'Confirmar y Firmar' ?>
                 </button>
             </div>
         </div>
@@ -1122,11 +1167,31 @@ $allSignersCompleted = ($totalSignersCount > 0 && $signedSignersCount === $total
             currentSignerId = null;
         }
 
+        const IS_FEA_DOCUMENT = <?= !empty($isFeaDoc) ? 'true' : 'false' ?>;
+        let isRedirectingToFirmaYaSpot = false;
+
+        window.addEventListener('pageshow', (ev) => {
+            const btnSign = document.getElementById('btnConfirmSign');
+            if (btnSign && ((ev && ev.persisted) || isRedirectingToFirmaYaSpot)) {
+                isRedirectingToFirmaYaSpot = false;
+                btnSign.disabled = false;
+                btnSign.innerHTML = IS_FEA_DOCUMENT
+                    ? '<i class="fas fa-arrow-up-right-from-square"></i> Ir a ClaveÚnica y Firmar (FEA)'
+                    : '<i class="fas fa-check"></i> Confirmar y Firmar';
+            }
+        });
+
         async function executeSign() {
             if (!currentSignerId) return;
             const btn = document.getElementById('btnConfirmSign');
+            const defaultBtnHtml = IS_FEA_DOCUMENT
+                ? '<i class="fas fa-arrow-up-right-from-square"></i> Ir a ClaveÚnica y Firmar (FEA)'
+                : '<i class="fas fa-check"></i> Confirmar y Firmar';
+
             btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Estampando Firma...';
+            btn.innerHTML = IS_FEA_DOCUMENT
+                ? '<i class="fas fa-spinner fa-spin"></i> Conectando con FirmaYa / ClaveÚnica...'
+                : '<i class="fas fa-spinner fa-spin"></i> Estampando Firma...';
 
             try {
                 const res = await fetch('api/index.php?action=sign_document_signer', {
@@ -1136,17 +1201,23 @@ $allSignersCompleted = ($totalSignersCount > 0 && $signedSignersCount === $total
                 });
                 const data = await res.json();
                 if (data.success) {
+                    const redirectTarget = (data.data && (data.data.signup_url || data.data.auth_url)) ? (data.data.signup_url || data.data.auth_url) : null;
+                    if (data.data && data.data.requires_redirect && redirectTarget) {
+                        isRedirectingToFirmaYaSpot = true;
+                        window.location.href = redirectTarget;
+                        return;
+                    }
                     alert('¡Firma electrónica estampada exitosamente!');
                     window.location.reload();
                 } else {
-                    alert('Error: ' + (data.error || 'No se pudo estampar la firma.'));
+                    alert('Error: ' + (data.error || 'No se pudo iniciar o estampar la firma.'));
                     btn.disabled = false;
-                    btn.innerHTML = '<i class="fas fa-check"></i> Confirmar y Firmar';
+                    btn.innerHTML = defaultBtnHtml;
                 }
             } catch (err) {
-                alert('Error de conexión al firmar el documento.');
+                alert('Error de conexión al procesar la firma del documento.');
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-check"></i> Confirmar y Firmar';
+                btn.innerHTML = defaultBtnHtml;
             }
         }
 
