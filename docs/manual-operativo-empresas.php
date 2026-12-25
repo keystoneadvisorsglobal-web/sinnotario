@@ -778,20 +778,20 @@ require_once __DIR__ . '/../config/app.php';
             <div class="step-box">
                 <div class="step-box-header">
                     <span class="step-num">1</span>
-                    <strong>Smart Bulk &amp; Emisión Masiva</strong>
+                    <strong>Smart Bulk &amp; Emisión Masiva (CSV Específico por Plantilla)</strong>
                 </div>
                 <p>
-                    Descarga la planilla modelo en CSV, completa los datos de tus colaboradores (Nombre, RUT, Email, Teléfono, Cargo, Sueldo) y arrástrala. El motor validará el algoritmo Módulo 11 de cada RUT automáticamente.
+                    <strong>Importante:</strong> Cada tipo de documento requiere columnas distintas en su planilla CSV/Excel. Selecciona primero la plantilla en <em>"1. Selecciona la Plantilla para Emisión Masiva"</em> y presiona <strong>"Descargar Planilla Modelo (.csv)"</strong> para obtener el formato exacto con las columnas de esa plantilla (todas comparten <code>nombre, rut, email, telefono</code> y añaden las variables propias del contrato). Al subirla, el motor valida el algoritmo Módulo 11 de cada RUT automáticamente.
                 </p>
             </div>
 
             <div class="step-box">
                 <div class="step-box-header">
                     <span class="step-num">2</span>
-                    <strong>Firma en 1 Clic del Representante Legal</strong>
+                    <strong>Firma en 1 Clic del Representante Legal (FES o FEA ClaveÚnica)</strong>
                 </div>
                 <p>
-                    El representante legal no necesita firmar documento por documento: presiona <em>"Firmar Lote con 1 Clic"</em> y el motor estampa la firma del empleador (FEA) sobre todo el lote en paralelo, generando los contratos con hash criptográfico SHA-256 e iniciando la convocatoria para los trabajadores.
+                    El representante legal no necesita firmar documento por documento: presiona <em>"Firmar Lote con 1 Clic"</em>. Si el lote es <strong>Simple (FES)</strong>, la firma del empleador se estampa automáticamente en todo el lote; si es <strong>Avanzada ClaveÚnica (FEA Spot)</strong>, el gerente realiza <strong>1 solo enrolamiento y 1 solo ingreso de PIN de 2 caracteres</strong> para firmar todos los contratos del lote simultáneamente, quedando custodiados con hash SHA-256 antes de convocar a los trabajadores.
                 </p>
             </div>
 
@@ -808,62 +808,159 @@ require_once __DIR__ . '/../config/app.php';
             <div class="step-box">
                 <div class="step-box-header">
                     <span class="step-num">4</span>
-                    <strong>Mis Plantillas Propias (Variables Dinámicas)</strong>
+                    <strong>Mis Plantillas Propias (Variables Dinámicas a la Medida)</strong>
                 </div>
                 <p>
-                    Si tu empresa tiene su propio contrato redactado por sus abogados, ve a la pestaña <em>"2. Mis Plantillas Propias"</em>, pega tu texto y reemplaza los campos variables con <code>{{NOMBRE}}</code>, <code>{{RUT}}</code>, <code>{{CARGO}}</code>, <code>{{SUELDO}}</code>. El sistema armará tu planilla Excel a la medida exacta de tu formato.
+                    Si tu empresa tiene su propio contrato redactado por sus abogados, ve a la pestaña <em>"2. Mis Plantillas Propias"</em>, clona una plantilla oficial o crea una nueva con el editor enriquecido e inserta variables como <code>{{NOMBRE}}</code>, <code>{{RUT}}</code>, <code>{{CARGO}}</code>, <code>{{SUELDO}}</code>. Al descargar su CSV modelo, el sistema generará una columna exacta por cada variable que hayas definido.
                 </p>
             </div>
 
             <div class="step-box">
                 <div class="step-box-header">
                     <span class="step-num">5</span>
-                    <strong>Expediente Digital del Trabajador</strong>
+                    <strong>Expediente Digital del Trabajador y WhatsApp Propio</strong>
                 </div>
                 <p>
-                    En la pestaña <em>"3. Expediente del Trabajador"</em> puedes buscar a cualquier colaborador por RUT o nombre para ver su carpeta digital completa: contrato primitivo, anexos de 40 Horas, comprobantes y finiquitos bajo custodia digital.
+                    En la pestaña <em>"3. Expediente del Trabajador"</em> puedes buscar a cualquier colaborador por RUT o nombre para ver su carpeta digital completa (contratos, anexos, pactos, ODI y finiquitos). En <em>"4. WhatsApp Oficial"</em> puedes vincular el número corporativo de tu empresa por QR.
                 </p>
             </div>
 
-            <h2><i class="fas fa-tags"></i> 2. Tarifario de Bolsas Prepagadas con Descuento</h2>
+            <h2><i class="fas fa-file-csv"></i> 2. Diccionario de Columnas CSV / Excel por Plantilla</h2>
+            <p style="font-size:0.88rem; color:#CBD5E1; margin-bottom:1rem;">
+                Selecciona una plantilla para ver exactamente qué columnas debe tener tu archivo CSV/Excel al emitir en masa (los campos de empresa <code>{{EMPRESA_RAZON_SOCIAL}}</code>, <code>{{EMPRESA_RUT}}</code> y <code>{{REPRESENTANTE_LEGAL}}</code> se completan automáticamente desde tu perfil):
+            </p>
+            <?php
+            $csvGuideTemplates = [
+                'contrato-individual-trabajo' => ['Contrato Individual de Trabajo', 'nombre, rut, email, telefono, cargo, sueldo', 'Contrato indefinido 40h (Ley 21.561) y Ley Karin.'],
+                'finiquito-laboral-mutuo-acuerdo' => ['Finiquito Laboral por Mutuo Acuerdo', 'nombre, rut, email, telefono, cargo, fecha_ingreso, fecha_egreso, monto_total_finiquito', 'Incluye liquidación de haberes y mención Art. 177 CdT.'],
+                'prestacion-servicios-honorarios' => ['Prestación de Servicios Profesionales / Honorarios', 'nombre, rut, email, telefono, servicio_descripcion, honorario_mensual_bruto, fecha_inicio', 'Contrato civil Art. 2006 CC con BHE Ley 21.133.'],
+                'acuerdo-confidencialidad-nda' => ['Acuerdo de Confidencialidad (NDA)', 'nombre, rut, email, telefono, cargo, finalidad_reunion', 'Reserva técnica/comercial con cláusula penal Art. 1542 CC.'],
+                'contrato-arriendo-ley-21461' => ['Contrato de Arriendo Ley N° 21.461', 'nombre, rut, email, telefono, direccion_inmueble, canon_arriendo_mensual, meses_garantia', 'Arriendo habitacional con procedimiento monitorio.'],
+                'anexo-modificacion-contrato' => ['Anexo Modificación de Contrato (Art. 11 CdT)', 'nombre, rut, email, telefono, fecha_contrato_original, fecha_vigencia, detalle_modificacion', 'Cambio de sueldo, jornada, cargo o funciones.'],
+                'pacto-horas-extraordinarias' => ['Pacto Trimestral Horas Extras (Art. 32 CdT)', 'nombre, rut, email, telefono, motivo_horas_extra, horas_max_dia, fecha_inicio, fecha_termino', 'Máximo 2 horas/día con recargo legal 50%, vigencia 3 meses.'],
+                'comprobante-feriado-legal' => ['Comprobante Feriado Legal / Vacaciones', 'nombre, rut, email, telefono, dias_habiles, fecha_salida, fecha_retorno, saldo_pendiente', 'Otorgamiento formal Art. 67 CdT y DS N° 969.'],
+                'carta-amonestacion-laboral' => ['Carta de Amonestación Laboral (Art. 154 CdT)', 'nombre, rut, email, telefono, fecha_hechos, hechos_amonestacion, norma_infringida', 'Notificación formal de incumplimiento reglamentario.'],
+                'anexo-teletrabajo-ley-21220' => ['Anexo de Teletrabajo (Ley N° 21.220)', 'nombre, rut, email, telefono, distribucion_teletrabajo, lugar_teletrabajo, asignacion_teletrabajo, desconexion_horas', 'Incluye asignación de conectividad y desconexión ≥12h.'],
+                'constancia-odi-riesgos-ds44' => ['Constancia ODI Riesgos Laborales (DS N° 44)', 'nombre, rut, email, telefono, cargo, riesgos_identificados, epp_entregados', 'Obligación de informar riesgos y entrega de EPP.'],
+                'acta-entrega-activos-ti' => ['Acta Entrega Activos TI / Corporativos', 'nombre, rut, email, telefono, detalle_activos, valor_referencial', 'Notebooks, celulares, tarjetas de acceso y herramientas.'],
+                'consentimiento-datos-personales' => ['Consentimiento Datos Personales (Ley 21.719)', 'nombre, rut, email, telefono, categorias_datos, finalidad_datos', 'Autorización informada con derechos ARCO-P vigentes.'],
+                'acuerdo-sla-dpa' => ['Acuerdo SLA y Protección de Datos (DPA)', 'nombre, rut, email, telefono, disponibilidad_sla, penalidad_sla, alcance_dpa', 'Niveles de servicio B2B y encargo de tratamiento de datos.'],
+                'declaracion-conflicto-intereses-compliance' => ['Declaración Conflicto de Intereses y Compliance', 'nombre, rut, email, telefono, modelo_prevencion, declaracion_vinculos', 'Adhesión Leyes N° 20.393 y N° 21.595 (Delitos Económicos).'],
+                'compraventa-bienes-muebles' => ['Compraventa de Bienes Muebles B2B', 'nombre, rut, email, telefono, detalle_bienes, precio_total, garantia_bienes', 'Transferencia mercantil con detalle de garantía.'],
+                'orden-compra-aceptacion-comercial' => ['Orden de Compra y Aceptación Comercial', 'nombre, rut, email, telefono, numero_oc, alcance_propuesta, monto_total, plazo_entrega', 'Aceptación vinculante Art. 97 Código de Comercio.'],
+            ];
+            $requestedSlug = trim((string)($_GET['slug'] ?? ''));
+            ?>
+            <div style="margin-bottom:1rem;">
+                <select id="manualTplFilter" onchange="filterManualCsvTable(this.value)" style="width:100%; max-width:480px; padding:9px 12px; border-radius:10px; border:1px solid rgba(56,189,248,0.4); background:#071126; color:#F8FAFC; font-size:0.88rem; font-weight:600;">
+                    <option value="">Mostrar todas las plantillas (17 formatos oficiales)</option>
+                    <?php foreach ($csvGuideTemplates as $tSlug => $tInfo): ?>
+                        <option value="<?= htmlspecialchars($tSlug) ?>" <?= $requestedSlug === $tSlug ? 'selected' : '' ?>><?= htmlspecialchars($tInfo[0]) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="table-vault-wrap">
+                <table id="manualCsvTable">
+                    <thead>
+                        <tr>
+                            <th>Plantilla</th>
+                            <th>Columnas Exactas del CSV / Excel</th>
+                            <th>Alcance Operativo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($csvGuideTemplates as $tSlug => $tInfo): ?>
+                        <tr class="manual-csv-row" data-slug="<?= htmlspecialchars($tSlug) ?>" style="<?= ($requestedSlug !== '' && $requestedSlug !== $tSlug) ? 'display:none;' : '' ?>">
+                            <td><strong style="color:#FFFFFF;"><?= htmlspecialchars($tInfo[0]) ?></strong><br><code style="font-size:0.74rem; color:#7DD3FC;"><?= htmlspecialchars($tSlug) ?></code></td>
+                            <td><code style="font-size:0.78rem; color:#6EE7B7; word-break:break-word;"><?= htmlspecialchars($tInfo[1]) ?></code></td>
+                            <td style="font-size:0.82rem; color:#CBD5E1;"><?= htmlspecialchars($tInfo[2]) ?></td>
+                        </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+            <script>
+            function filterManualCsvTable(slug) {
+                document.querySelectorAll('.manual-csv-row').forEach(function(tr) {
+                    tr.style.display = (!slug || tr.getAttribute('data-slug') === slug) ? '' : 'none';
+                });
+            }
+            </script>
+
+            <h2><i class="fas fa-tags"></i> 3. Tarifario de Bolsas Prepagadas con Descuento (Sin Mensualidad)</h2>
             <div class="table-vault-wrap">
                 <table>
                     <thead>
                         <tr>
                             <th>Bolsa / Pack</th>
-                            <th>Firmas Incluidas</th>
+                            <th>Tipo de Firma</th>
                             <th>Valor Unitario (+ IVA)</th>
-                            <th>Total Prepago</th>
-                            <th>Ahorro vs Tarifa Retail</th>
+                            <th>Total Prepago (+ IVA)</th>
+                            <th>Uso Recomendado</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td><strong style="color:#FFFFFF;">Pack 50</strong></td>
-                            <td>50 firmas</td>
-                            <td>$3.490 CLP</td>
-                            <td>$174.500 CLP</td>
-                            <td style="color:#BAE6FD; font-weight:600;">30% de ahorro</td>
-                        </tr>
-                        <tr class="popular-row">
-                            <td><strong style="color:#6EE7B7;">Pack 200 (Popular)</strong></td>
-                            <td><strong>200 firmas</strong></td>
-                            <td><strong>$2.790 CLP</strong></td>
-                            <td><strong>$558.000 CLP</strong></td>
-                            <td><strong style="color:#6EE7B7;">45% de ahorro</strong></td>
+                            <td><strong style="color:#FFFFFF;">Starter FES 10</strong></td>
+                            <td>Firma Simple (FES)</td>
+                            <td>$1.990 CLP</td>
+                            <td>$19.900 CLP</td>
+                            <td style="color:#BAE6FD;">Piloto y primeros documentos</td>
                         </tr>
                         <tr>
-                            <td><strong style="color:#FFFFFF;">Pack 500 Enterprise</strong></td>
-                            <td>500+ firmas</td>
+                            <td><strong style="color:#FFFFFF;">Pack FES 50</strong></td>
+                            <td>Firma Simple (FES)</td>
+                            <td>$1.690 CLP</td>
+                            <td>$84.500 CLP</td>
+                            <td style="color:#BAE6FD;">Anexos, ODI y constancias (40% ahorro)</td>
+                        </tr>
+                        <tr class="popular-row">
+                            <td><strong style="color:#6EE7B7;">Pack FES 200 (Popular)</strong></td>
+                            <td>Firma Simple (FES)</td>
+                            <td><strong>$1.290 CLP</strong></td>
+                            <td><strong>$258.000 CLP</strong></td>
+                            <td><strong style="color:#6EE7B7;">Nómina masiva (55% ahorro)</strong></td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color:#FFFFFF;">Pack FES 500</strong></td>
+                            <td>Firma Simple (FES)</td>
+                            <td>$990 CLP</td>
+                            <td>$495.000 CLP</td>
+                            <td style="color:#BAE6FD;">Escala corporativa mínima</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color:#FFFFFF;">Starter FEA 10</strong></td>
+                            <td>Avanzada ClaveÚnica (FEA)</td>
+                            <td>$3.990 CLP</td>
+                            <td>$39.900 CLP</td>
+                            <td style="color:#7DD3FC;">Contratos y finiquitos puntuales</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color:#FFFFFF;">Pack FEA 50</strong></td>
+                            <td>Avanzada ClaveÚnica (FEA)</td>
+                            <td>$3.490 CLP</td>
+                            <td>$174.500 CLP</td>
+                            <td style="color:#7DD3FC;">30% de ahorro en FEA</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color:#FFFFFF;">Pack FEA 200</strong></td>
+                            <td>Avanzada ClaveÚnica (FEA)</td>
+                            <td>$2.790 CLP</td>
+                            <td>$558.000 CLP</td>
+                            <td style="color:#7DD3FC;">45% de ahorro para contratos de trabajo</td>
+                        </tr>
+                        <tr>
+                            <td><strong style="color:#FFFFFF;">Pack FEA 500 Enterprise</strong></td>
+                            <td>Avanzada ClaveÚnica (FEA)</td>
                             <td>$1.990 CLP</td>
                             <td>$995.000 CLP</td>
-                            <td style="color:#BAE6FD; font-weight:600;">Tarifa preferencial mayorista</td>
+                            <td style="color:#7DD3FC;">Tarifa mínima FEA garantizada</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
 
-            <h2><i class="fas fa-headset"></i> 3. Soporte y Atención Corporativa</h2>
+            <h2><i class="fas fa-headset"></i> 4. Soporte y Atención Corporativa</h2>
             <div class="support-vault-box">
                 Para asistencia en la configuración de la instancia de WhatsApp de tu empresa o consultas operativas:<br>
                 • Correo de Operaciones: <strong>contacto@sinnotario.cl</strong><br>
