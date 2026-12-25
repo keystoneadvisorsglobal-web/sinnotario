@@ -1640,8 +1640,11 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                         </div>
 
                         <div id="wrapBillingFacturaFields" style="display:none; background:rgba(7,17,38,0.9); border:1px solid rgba(125,211,252,0.3); border-radius:12px; padding:1.1rem;">
-                            <div style="font-size:0.85rem; font-weight:800; color:#7DD3FC; margin-bottom:0.85rem;">
+                            <div style="font-size:0.85rem; font-weight:800; color:#7DD3FC; margin-bottom:0.75rem;">
                                 <i class="fas fa-building"></i> Datos Tributarios de Facturación
+                            </div>
+                            <div style="background:rgba(245,158,11,0.12); border:1px solid rgba(251,191,36,0.45); border-left:4px solid #F59E0B; border-radius:8px; padding:0.7rem 0.9rem; margin-bottom:0.9rem; font-size:0.8rem; color:#FEF3C7; line-height:1.45;">
+                                <i class="fas fa-calendar-alt" style="color:#FBBF24;"></i> <strong>Política de Cierre Tributario:</strong> Todas las compras con solicitud de Factura Electrónica (DTE 33) realizadas desde el <strong>día 27 de cada mes</strong> serán emitidas con fecha del <strong>mes siguiente</strong>.
                             </div>
                             <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.8rem;">
                                 <div>

@@ -1868,7 +1868,7 @@ function resolvePaymentMethodDetail(array $ord): array {
                                 Motor de Cierre Tributario Mensual para Contador — <?= htmlspecialchars($closureBounds['label']) ?>
                             </h3>
                             <p style="font-size:0.8rem; color:#475569; margin:4px 0 0; line-height:1.45;">
-                                Extrae al <strong>día 25</strong> todas las Facturas (DTE 33) y Boletas manuales por transferencia (DTE 39) que deben emitirse antes de fin de mes, y luego revisa el <strong>Delta (26 al cierre)</strong> para cuadrar el monto exacto a rebajar del <strong>Código 48 (Vouchers Mercado Pago)</strong> en el F29.
+                                Extrae al <strong>día 25</strong> todas las Facturas (DTE 33) y Boletas manuales por transferencia (DTE 39) que deben emitirse antes de fin de mes, y luego revisa el <strong>Delta (26 al cierre)</strong> para cuadrar el monto exacto a rebajar del <strong>Código 48 (Vouchers Mercado Pago)</strong> en el F29. <span style="color:#B45309; font-weight:700;">(Política: facturas solicitadas desde el día 27 se emiten con fecha del mes siguiente).</span>
                             </p>
                         </div>
 
