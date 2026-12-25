@@ -946,7 +946,7 @@ class MercadoPagoService {
                 $asunto = "Pago Confirmado y Comprobante: Enlace para firmar {$docTitle} ({$vCode})";
                 $opDisplay = $mpPayId !== '' ? htmlspecialchars($mpPayId) : htmlspecialchars($extRef);
                 $siiLegend = $isFactura
-                    ? "Solicitud de <strong style='color:#38BDF8;'>Factura Electrónica Afecta (DTE 33)</strong> registrada para RUT <strong>" . htmlspecialchars($order['billing_rut'] ?? '') . "</strong>. El documento tributario oficial SII será remitido al correo de facturación."
+                    ? "Solicitud de <strong style='color:#38BDF8;'>Factura Electrónica Afecta (DTE 33)</strong> registrada para RUT <strong>" . htmlspecialchars($order['billing_rut'] ?? '') . "</strong>. El documento tributario oficial SII será remitido al correo de facturación. <span style='color:#FBBF24;'>(Nota: compras realizadas desde el día 27 de cada mes se facturan con fecha del mes siguiente).</span>"
                     : "Comprobante de pago electrónico procesado por <strong style='color:#FFFFFF;'>Mercado Pago Chile</strong> (<strong style='color:#34D399;'>Operación N° {$opDisplay}</strong>), <strong style='color:#34D399;'>válido legalmente como Boleta de Ventas y Servicios</strong> e informado al SII (Código 48 RCV) según <strong>Res. Ex. SII N° 176/2020</strong>.";
 
                 $voucherBlock = $isPrimaryPayer ? "
@@ -1116,7 +1116,7 @@ class MercadoPagoService {
                         </tr>
                     </table>
                     <p style='margin:10px 0 0; font-size:11.5px; color:#94A3B8; line-height:1.5; border-top:1px dashed #1E293B; padding-top:8px;'>
-                        Transacción acreditada electrónicamente vía Mercado Pago Chile (Operación N° <strong style='color:#FFFFFF;'>{$opDisplay}</strong>). La <strong style='color:#38BDF8;'>Factura Electrónica Afecta (DTE 33)</strong> correspondiente a <strong style='color:#FFFFFF;'>" . htmlspecialchars($razonSocial) . "</strong> (RUT " . htmlspecialchars($comp['rut']) . ") será emitida a través del portal SII.
+                        Transacción acreditada electrónicamente vía Mercado Pago Chile (Operación N° <strong style='color:#FFFFFF;'>{$opDisplay}</strong>). La <strong style='color:#38BDF8;'>Factura Electrónica Afecta (DTE 33)</strong> correspondiente a <strong style='color:#FFFFFF;'>" . htmlspecialchars($razonSocial) . "</strong> (RUT " . htmlspecialchars($comp['rut']) . ") será emitida a través del portal SII. <span style='color:#FBBF24;'>(Aviso: compras realizadas desde el día 27 de cada mes serán facturadas con fecha del mes siguiente).</span>
                     </p>
                 </div>
 

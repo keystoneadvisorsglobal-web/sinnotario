@@ -1182,7 +1182,7 @@ if ($externalRef || $orderIdParam) {
                             <i class="fas fa-file-invoice-dollar"></i>
                         </div>
                         <h4 style="font-family:var(--font-display); font-size:1.1rem; font-weight:800; color:#FFFFFF; margin:0 0 0.5rem;">Factura Electrónica con IVA</h4>
-                        <p style="font-size:0.9rem; color:#CBD5E1; margin:0; line-height:1.55;">Emisión inmediata de Factura Afecta DTE 33 para aprovechar el 100% del gasto tributario e IVA crédito fiscal.</p>
+                        <p style="font-size:0.9rem; color:#CBD5E1; margin:0; line-height:1.55;">Emisión de Factura Afecta DTE 33 para aprovechar el 100% del gasto tributario e IVA crédito fiscal (compras desde el día 27 se facturan con fecha del mes siguiente).</p>
                     </div>
                 </div>
             </div>
@@ -2288,9 +2288,12 @@ if ($externalRef || $orderIdParam) {
             </div>
             <?php endif; ?>
 
-            <div style="background:rgba(4,10,24,0.85); border:1px solid rgba(186,230,253,0.22); border-radius:12px; padding:0.95rem 1.1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.25rem; font-size:0.86rem;">
+            <div style="background:rgba(4,10,24,0.85); border:1px solid rgba(186,230,253,0.22); border-radius:12px; padding:0.95rem 1.1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem; font-size:0.86rem;">
                 <span style="color:#CBD5E1;"><i class="fas fa-file-invoice-dollar" style="color:#34D399;"></i> Comprobante electrónico inmediato (Op. Mercado Pago) + Factura Electrónica afecta a IVA (DTE 33 SII).</span>
                 <span style="font-family:var(--font-display); font-weight:800; color:#FFFFFF; font-size:1rem;" id="checkoutTotalDisplay">$207.655 CLP (IVA incl.)</span>
+            </div>
+            <div style="background:rgba(245,158,11,0.12); border:1px solid rgba(251,191,36,0.45); border-left:4px solid #F59E0B; border-radius:10px; padding:0.75rem 1rem; margin-bottom:1.25rem; font-size:0.81rem; color:#FEF3C7; line-height:1.45;">
+                <i class="fas fa-calendar-alt" style="color:#FBBF24;"></i> <strong>Aviso de Facturación Mensual:</strong> Todas las compras realizadas desde el <strong>día 27 de cada mes</strong> serán facturadas (DTE 33) con fecha del <strong>mes siguiente</strong>.
             </div>
 
             <!-- SOL-0499: Banner de recuperación automática al volver atrás desde pasarela (bfcache) -->

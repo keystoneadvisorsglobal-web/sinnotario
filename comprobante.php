@@ -634,6 +634,9 @@ if ($order) {
                             <?php else: ?>
                                 <strong><i class="fas fa-file-invoice-dollar" style="color: #38BDF8;"></i> COMPROBANTE DE PAGO ELECTRÓNICO — SOLICITUD DE FACTURA AFECTA (DTE 33):</strong><br>
                                 Este documento certifica la recepción conforme de su pago electrónico vía Mercado Pago (Operación N° <strong><?= htmlspecialchars($mpPaymentId ?: $order['external_reference']) ?></strong>). La <strong>Factura Electrónica Afecta (Código 33 SII)</strong> solicitada para el RUT <strong><?= htmlspecialchars($clienteRut) ?></strong> (<?= htmlspecialchars($clienteNombre) ?>) es emitida directamente a través del portal del Servicio de Impuestos Internos y despachada a <strong><?= htmlspecialchars($clienteEmail) ?></strong>.
+                                <div style="margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(148,163,184,0.35); color: #F59E0B; font-size: 0.78rem;">
+                                    <strong>Nota de Cierre Tributario:</strong> Todas las compras con solicitud de factura realizadas desde el <strong>día 27 de cada mes</strong> serán emitidas con fecha del <strong>mes siguiente</strong>.
+                                </div>
                             <?php endif; ?>
                         <?php else: ?>
                             <strong><i class="fas fa-shield-alt" style="color: #34D399;"></i> VALIDEZ TRIBUTARIA SII — VOUCHER VÁLIDO COMO BOLETA DE VENTAS Y SERVICIOS:</strong><br>
