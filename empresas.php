@@ -3101,15 +3101,19 @@ if ($externalRef || $orderIdParam) {
                 return;
             }
 
-            // Reemplazar datos reales de la empresa conectada
+            // Reemplazar datos reales de la empresa conectada y fecha/ciudad de suscripción
             const compName = (currentCompany && currentCompany.razon_social) ? currentCompany.razon_social : 'TU EMPRESA SPA';
             const compRut = (currentCompany && currentCompany.rut) ? currentCompany.rut : '76.XXX.XXX-X';
             const repName = (currentCompany && currentCompany.rep_legal_nombre) ? currentCompany.rep_legal_nombre : 'Representante Legal';
+            const todayEs = new Date().toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
+            const docTitleClean = titleEl.textContent || 'Instrumento Legal Corporativo';
 
             let populated = rawBody
                 .replace(/\{\{\s*EMPRESA_RAZON_SOCIAL\s*\}\}/gi, compName)
                 .replace(/\{\{\s*EMPRESA_RUT\s*\}\}/gi, compRut)
-                .replace(/\{\{\s*REPRESENTANTE_LEGAL\s*\}\}/gi, repName);
+                .replace(/\{\{\s*REPRESENTANTE_LEGAL\s*\}\}/gi, repName)
+                .replace(/\{\{\s*CIUDAD_FIRMA\s*\}\}/gi, 'Santiago de Chile')
+                .replace(/\{\{\s*FECHA_FIRMA\s*\}\}/gi, todayEs);
 
             // Escapar HTML si es texto plano (las plantillas propias Quill pueden traer HTML básico)
             const looksLikeHtml = /<[a-z][\s\S]*>/i.test(populated);
@@ -3119,6 +3123,7 @@ if ($externalRef || $orderIdParam) {
                     .replace(/&/g, '&amp;')
                     .replace(/</g, '&lt;')
                     .replace(/>/g, '&gt;')
+                    .replace(/^((?:PRIMERO|SEGUNDO|TERCERO|CUARTO|QUINTO|SEXTO|SÉPTIMO|OCTAVO|NOVENO|DÉCIMO|FIRMAS DE LAS PARTES[^\n]*|FIRMA DEL DECLARANTE[^\n]*):?.*)$/gm, '<strong style="color:#0F2A4A; display:inline-block; margin-top:0.5rem;">$1</strong>')
                     .replace(/\n/g, '<br>');
 
             // Resaltar variables pendientes de nómina CSV {{VARIABLE}}
@@ -3127,12 +3132,13 @@ if ($externalRef || $orderIdParam) {
             sheetEl.innerHTML = `
                 <div style="border-bottom:2px solid #0F2A4A; padding-bottom:0.85rem; margin-bottom:1.25rem; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:0.5rem; font-family:Inter, sans-serif;">
                     <div>
-                        <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:#64748B; font-weight:700;">Documento Corporativo Emitido Por</div>
-                        <div style="font-size:1.05rem; font-weight:800; color:#0F2A4A;">${compName} <span style="font-weight:600; color:#475569;">(${compRut})</span></div>
+                        <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:#64748B; font-weight:700;">Tipo de Documento Corporativo</div>
+                        <div style="font-size:1.1rem; font-weight:800; color:#0F2A4A;">${docTitleClean}</div>
+                        <div style="font-size:0.82rem; font-weight:600; color:#475569; margin-top:2px;">Emitido por: ${compName} (${compRut}) &bull; Fecha: ${todayEs}</div>
                     </div>
                     <span style="background:#ECFDF5; color:#065F46; border:1px solid #A7F3D0; padding:3px 10px; border-radius:999px; font-size:0.72rem; font-weight:800;">BORRADOR DE PLANTILLA B2B</span>
                 </div>
-                <div>${renderedHtml}</div>
+                <div style="font-size:0.93rem; line-height:1.7; color:#1E293B;">${renderedHtml}</div>
             `;
         }
 
