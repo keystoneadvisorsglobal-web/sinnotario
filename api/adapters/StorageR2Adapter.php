@@ -81,4 +81,22 @@ class StorageR2Adapter {
 
         return ($httpCode === 200) ? $response : null;
     }
+
+    /**
+     * Alias de compatibilidad para descarga de binario PDF desde Cloudflare R2 (SOL-0503)
+     */
+    public function downloadDocument(string $objectKey): ?string {
+        return $this->getDocumentContent($objectKey);
+    }
+
+    /**
+     * Alias de compatibilidad para subida de archivos (B2B / Broadcast)
+     */
+    public function uploadFile(string $objectKey, string $fileContent, string $mimeType = 'application/pdf'): array {
+        return $this->uploadDocument($objectKey, $fileContent, $mimeType);
+    }
+
+    public function isConfigured(): bool {
+        return !empty($this->accountId) && !empty($this->apiToken) && !empty($this->bucketName);
+    }
 }
