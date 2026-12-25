@@ -15,10 +15,10 @@
  *    - Paso 5/6: Callback POST {id, rut} + POST corp/groups/download_document {mxml_id} -> pdf64
  *    - Opcional: POST corp/mxmls/turn_on_cve_verification y corp/groups/show
  *
- * 2) IDOK BPO-WebService FES v1.1 (BpoWsFes-0.1):
- *    - QA:   https://wspx.idok.cl:8080/BpoWsFes-0.1/bpoRequest/sign
- *    - PROD: https://fes-api-prod.idok.cl:8080/BpoWsFes-0.1/bpoRequest/sign
- *    - Header Authorization: <token>, payload {id_request, config_id, rut, nombre, apellido, email, object} -> return_object
+ * 2) IDOK BPO-WebService FES v1.2 (BpoWsFes-0.1 — 13/02/2026, SOL-0504):
+ *    - QA:   https://fes-api-qa.idok.cl:8443/BpoWsFes-0.1 (/user, /bpoRequest/crtCert, /bpoRequest/sign)
+ *    - PROD: https://fes-api-prod.idok.cl:8443/BpoWsFes-0.1 (/user, /bpoRequest/crtCert, /bpoRequest/sign)
+ *    - Header Authorization: Bearer <jwt>, payload {id_request, config_id, rut, nombre, apellido, email, object} -> return_object
  */
 
 namespace Services\Signing;
@@ -76,33 +76,33 @@ class IdokFirmaYaProvider implements SigningProviderInterface {
         if ($this->isSandbox) {
             $cfgUrl = trim($settings['firmaya_fea_url_sandbox'] ?? '');
             $this->feaBaseUrl = $this->normalizeSpotBaseUrl($cfgUrl ?: 'https://firmaya.idok.cl/api/');
-            $this->feaBearerToken = trim(
+            $this->feaBearerToken = self::extractCleanJwt(
                 $settings['firmaya_fea_token_sandbox']
                 ?? ($settings['firmaya_fea_key_sandbox'] ?? (getenv('FIRMAYA_FEA_TOKEN_SANDBOX') ?: ''))
             );
 
             $cfgFesUrl = trim($settings['firmaya_fes_url_sandbox'] ?? '');
-            $this->fesBaseUrl = $this->normalizeFesBaseUrl($cfgFesUrl ?: 'https://wspx.idok.cl:8080/BpoWsFes-0.1/bpoRequest');
-            $this->fesAuthToken = trim(
+            $this->fesBaseUrl = self::normalizeFesBaseUrlStatic($cfgFesUrl, true);
+            $this->fesAuthToken = self::extractCleanJwt(
                 $settings['firmaya_fes_token_sandbox']
-                ?? ($settings['firmaya_fes_pass_sandbox'] ?? ($settings['firmaya_fes_user_sandbox'] ?? (getenv('FIRMAYA_FES_TOKEN_SANDBOX') ?: '')))
+                ?? ($settings['firmaya_fes_pass_sandbox'] ?? (getenv('FIRMAYA_FES_TOKEN_SANDBOX') ?: ''))
             );
-            $this->fesConfigId = trim($settings['firmaya_fes_config_id_sandbox'] ?? '027') ?: '027';
+            $this->fesConfigId = trim($settings['firmaya_fes_config_id_sandbox'] ?? '023') ?: '023';
         } else {
             $cfgUrl = trim($settings['firmaya_fea_url_production'] ?? '');
             $this->feaBaseUrl = $this->normalizeSpotBaseUrl($cfgUrl ?: 'https://firmaya.idok.cl/api/');
-            $this->feaBearerToken = trim(
+            $this->feaBearerToken = self::extractCleanJwt(
                 $settings['firmaya_fea_token_production']
                 ?? ($settings['firmaya_fea_key_production'] ?? (getenv('FIRMAYA_FEA_TOKEN_PRODUCTION') ?: ''))
             );
 
             $cfgFesUrl = trim($settings['firmaya_fes_url_production'] ?? '');
-            $this->fesBaseUrl = $this->normalizeFesBaseUrl($cfgFesUrl ?: 'https://fes-api-prod.idok.cl:8080/BpoWsFes-0.1/bpoRequest');
-            $this->fesAuthToken = trim(
+            $this->fesBaseUrl = self::normalizeFesBaseUrlStatic($cfgFesUrl, false);
+            $this->fesAuthToken = self::extractCleanJwt(
                 $settings['firmaya_fes_token_production']
-                ?? ($settings['firmaya_fes_pass_production'] ?? ($settings['firmaya_fes_user_production'] ?? (getenv('FIRMAYA_FES_TOKEN_PRODUCTION') ?: '')))
+                ?? ($settings['firmaya_fes_pass_production'] ?? (getenv('FIRMAYA_FES_TOKEN_PRODUCTION') ?: ''))
             );
-            $this->fesConfigId = trim($settings['firmaya_fes_config_id_production'] ?? '027') ?: '027';
+            $this->fesConfigId = trim($settings['firmaya_fes_config_id_production'] ?? '023') ?: '023';
         }
     }
 
@@ -120,21 +120,116 @@ class IdokFirmaYaProvider implements SigningProviderInterface {
     }
 
     /**
-     * Corrige URLs legacy de FES BPO al prefijo oficial BpoWsFes-0.1/bpoRequest
+     * Extrae y sanitiza un token JWT aunque se pegue el bloque JSON completo {"token": "Bearer eyJ..."} o con prefijo Bearer.
      */
-    private function normalizeFesBaseUrl(string $url): string {
+    public static function extractCleanJwt(string $rawInput): string {
+        $val = trim($rawInput);
+        if ($val === '') {
+            return '';
+        }
+        if (strpos($val, '{') !== false) {
+            $decoded = json_decode($val, true);
+            if (is_array($decoded) && !empty($decoded['token'])) {
+                $val = trim((string)$decoded['token']);
+            }
+        }
+        $val = trim($val, "\"' \t\n\r\0\x0B");
+        $val = preg_replace('/^Bearer\s+/i', '', $val);
+        return trim((string)$val);
+    }
+
+    /**
+     * Decodifica sin clave privada el payload público de un JWT para mostrar telemetría en consola (sub, iat, exp).
+     */
+    public static function inspectJwtMetadata(string $rawToken): array {
+        $jwt = self::extractCleanJwt($rawToken);
+        if ($jwt === '' || substr_count($jwt, '.') !== 2) {
+            return ['valid_format' => false];
+        }
+        $parts = explode('.', $jwt);
+        $payloadB64 = strtr($parts[1], '-_', '+/');
+        $pad = strlen($payloadB64) % 4;
+        if ($pad > 0) {
+            $payloadB64 .= str_repeat('=', 4 - $pad);
+        }
+        $json = base64_decode($payloadB64, true);
+        $claims = is_string($json) ? json_decode($json, true) : null;
+        if (!is_array($claims)) {
+            return ['valid_format' => false];
+        }
+        $iat = isset($claims['iat']) ? (int)$claims['iat'] : null;
+        $exp = isset($claims['exp']) ? (int)$claims['exp'] : null;
+        return [
+            'valid_format' => true,
+            'sub' => (string)($claims['sub'] ?? ''),
+            'jti' => (string)($claims['jti'] ?? ''),
+            'authorities' => isset($claims['authorities']) && is_array($claims['authorities']) ? implode(', ', $claims['authorities']) : '',
+            'iat' => $iat,
+            'iat_human' => $iat ? gmdate('Y-m-d H:i:s', $iat) . ' UTC' : 'N/D',
+            'exp' => $exp,
+            'exp_human' => $exp ? gmdate('Y-m-d H:i:s', $exp) . ' UTC' : 'Permanente (sin expiración)',
+            'is_expired' => ($exp !== null && $exp < time()),
+            'masked' => substr($jwt, 0, 14) . '…' . substr($jwt, -10)
+        ];
+    }
+
+    /**
+     * Normaliza URLs de FES BPO v1.1/v1.2 o host raíz del correo IDOK hacia https://fes-api-{qa|prod}.idok.cl:8443/BpoWsFes-0.1/bpoRequest
+     */
+    public static function normalizeFesBaseUrlStatic(string $url, bool $isSandbox = true): string {
+        $defaultUrl = $isSandbox
+            ? 'https://fes-api-qa.idok.cl:8443/BpoWsFes-0.1/bpoRequest'
+            : 'https://fes-api-prod.idok.cl:8443/BpoWsFes-0.1/bpoRequest';
+
         $clean = rtrim(trim($url), '/');
-        if (strpos($clean, '/bpo-ws/services/SignFES') !== false) {
-            return $this->isSandbox
-                ? 'https://wspx.idok.cl:8080/BpoWsFes-0.1/bpoRequest'
-                : 'https://fes-api-prod.idok.cl:8080/BpoWsFes-0.1/bpoRequest';
+        if ($clean === '' || strpos($clean, '/bpo-ws/services/SignFES') !== false) {
+            return $defaultUrl;
         }
-        if (substr($clean, -5) === '/sign') {
-            $clean = substr($clean, 0, -5);
-        } elseif (substr($clean, -8) === '/crtCert') {
-            $clean = substr($clean, 0, -8);
+
+        // Si pegan sin esquema (ej. "fes-api-prod.idok.cl:8443" desde el correo) o con http:// en puerto 8443, forzar https://
+        if (strpos($clean, 'http://') !== 0 && strpos($clean, 'https://') !== 0) {
+            $clean = 'https://' . $clean;
+        } elseif (strpos($clean, 'http://') === 0 && strpos($clean, 'idok.cl') !== false) {
+            $clean = 'https://' . substr($clean, 7);
         }
+
+        // Migrar hosts/puertos legacy v1.1 (:8080 y wspx.idok.cl) al estándar v1.2 (:8443)
+        $clean = str_ireplace('wspx.idok.cl:8080', 'fes-api-qa.idok.cl:8443', $clean);
+        $clean = str_ireplace('wspx.idok.cl', 'fes-api-qa.idok.cl:8443', $clean);
+        $clean = str_ireplace('fes-api-qa.idok.cl:8080', 'fes-api-qa.idok.cl:8443', $clean);
+        $clean = str_ireplace('fes-api-prod.idok.cl:8080', 'fes-api-prod.idok.cl:8443', $clean);
+
+        // Quitar sufijos de acción para quedarnos en /BpoWsFes-0.1/bpoRequest
+        foreach (['/bpoRequest/sign', '/bpoRequest/crtCert', '/sign', '/crtCert', '/user'] as $suffix) {
+            $sLen = strlen($suffix);
+            if (substr($clean, -$sLen) === $suffix) {
+                $clean = substr($clean, 0, -$sLen);
+                break;
+            }
+        }
+
+        if (strpos($clean, '/BpoWsFes-0.1') === false) {
+            $clean .= '/BpoWsFes-0.1/bpoRequest';
+        } elseif (substr($clean, -13) === '/BpoWsFes-0.1') {
+            $clean .= '/bpoRequest';
+        }
+
         return $clean;
+    }
+
+    private function normalizeFesBaseUrl(string $url): string {
+        return self::normalizeFesBaseUrlStatic($url, $this->isSandbox);
+    }
+
+    /**
+     * Resuelve la raíz del servicio FES (/BpoWsFes-0.1) a partir de /BpoWsFes-0.1/bpoRequest
+     */
+    public static function resolveFesServiceRoot(string $fesBaseUrl, bool $isSandbox = true): string {
+        $norm = self::normalizeFesBaseUrlStatic($fesBaseUrl, $isSandbox);
+        if (substr($norm, -11) === '/bpoRequest') {
+            return substr($norm, 0, -11);
+        }
+        return $norm;
     }
 
     /**
@@ -296,7 +391,7 @@ class IdokFirmaYaProvider implements SigningProviderInterface {
             'object'     => base64_encode($pdfBinary)
         ];
 
-        $cleanFesToken = preg_replace('/^Bearer\s+/i', '', $this->fesAuthToken);
+        $cleanFesToken = self::extractCleanJwt($this->fesAuthToken);
         $signEndpoint = rtrim($this->fesBaseUrl, '/') . '/sign';
 
         $ch = curl_init($signEndpoint);
@@ -306,10 +401,11 @@ class IdokFirmaYaProvider implements SigningProviderInterface {
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             'Content-Type: application/json',
             'Accept: application/json',
-            'Authorization: ' . $cleanFesToken
+            'Authorization: Bearer ' . $cleanFesToken
         ]);
         curl_setopt($ch, CURLOPT_TIMEOUT, 60);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
 
         $resp = curl_exec($ch);
         $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -343,6 +439,177 @@ class IdokFirmaYaProvider implements SigningProviderInterface {
 
         $errMsg = $json['message'] ?? ($json['mensaje'] ?? "HTTP {$httpCode}");
         throw new Exception("IDOK FES rechazó la solicitud ({$httpCode}): " . $errMsg);
+    }
+
+    /**
+     * 6.1.1 API FES v1.2 — Autenticación Global (POST /BpoWsFes-0.1/user, multipart/form-data: user, password).
+     * Permite obtener o rotar el Bearer Token JWT desde la consola administrativa si IDOK provee usuario/contraseña.
+     */
+    public static function authenticateFESUser(string $user, string $password, string $fesBaseUrl = '', bool $isSandbox = true): string {
+        $serviceRoot = self::resolveFesServiceRoot($fesBaseUrl, $isSandbox);
+        $authEndpoint = rtrim($serviceRoot, '/') . '/user';
+
+        $ch = curl_init($authEndpoint);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, [
+            'user' => trim($user),
+            'password' => $password
+        ]);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 20);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+
+        $resp = curl_exec($ch);
+        $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $err = curl_error($ch);
+        curl_close($ch);
+
+        if ($err) {
+            throw new Exception("Error TLS conectando con {$authEndpoint}: " . $err);
+        }
+
+        $json = json_decode((string)$resp, true);
+        if ($httpCode >= 200 && $httpCode < 300 && is_array($json) && !empty($json['token'])) {
+            return 'Bearer ' . self::extractCleanJwt((string)$json['token']);
+        }
+
+        $errDetail = is_array($json) ? ($json['error'] ?? ($json['message'] ?? "HTTP {$httpCode}")) : "HTTP {$httpCode}";
+        throw new Exception("Autenticación IDOK FES rechazada en {$authEndpoint}: " . $errDetail);
+    }
+
+    /**
+     * 6.2.1 API FES v1.2 — Crear Certificado FES sin estampar firma (POST /BpoWsFes-0.1/bpoRequest/crtCert).
+     */
+    public function createFESCertificate(array $signerData, string $idRequest = ''): array {
+        if (!$this->isConfiguredFES()) {
+            throw new Exception("Token Authorization FES no configurado para el entorno activo.");
+        }
+        $formattedRut = self::formatRutForFirmaYa((string)($signerData['rut'] ?? ''));
+        $fullName = trim((string)($signerData['nombre_completo'] ?? 'Compareciente SinNotario'));
+        $parts = preg_split('/\s+/', $fullName);
+        if (count($parts) >= 3) {
+            $apellido = implode(' ', array_slice($parts, -2));
+            $nombre = implode(' ', array_slice($parts, 0, -2));
+        } elseif (count($parts) === 2) {
+            $nombre = $parts[0];
+            $apellido = $parts[1];
+        } else {
+            $nombre = $fullName;
+            $apellido = '-';
+        }
+        if ($idRequest === '') {
+            $idRequest = 'SNCRT' . time() . mt_rand(100, 999);
+        }
+
+        $payload = [
+            'id_request' => $idRequest,
+            'config_id'  => $this->fesConfigId,
+            'rut'        => $formattedRut,
+            'nombre'     => $nombre,
+            'apellido'   => $apellido,
+            'email'      => trim((string)($signerData['email'] ?? 'contacto@sinnotario.cl'))
+        ];
+
+        $endpoint = rtrim($this->fesBaseUrl, '/') . '/crtCert';
+        $ch = curl_init($endpoint);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Content-Type: application/json',
+            'Accept: application/json',
+            'Authorization: Bearer ' . self::extractCleanJwt($this->fesAuthToken)
+        ]);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+
+        $resp = curl_exec($ch);
+        $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $err = curl_error($ch);
+        curl_close($ch);
+
+        if ($err) {
+            throw new Exception("Error TLS en IDOK FES crtCert: " . $err);
+        }
+        $json = json_decode((string)$resp, true);
+        return [
+            'http_code' => $httpCode,
+            'data' => is_array($json) ? $json : [],
+            'raw' => (string)$resp
+        ];
+    }
+
+    /**
+     * Diagnóstico seguro SIN CONSUMIR FIRMAS contra fes-api-{qa|prod}.idok.cl:8443.
+     * Envía un payload vacío {} a /bpoRequest/crtCert:
+     * - Si el filtro Spring Security acepta el JWT y la IP está permitida, responde HTTP 200 con status_code "400"/"503" de validación de campos (0 certificados emitidos, 0 firmas descontadas).
+     * - Si el token es inválido o falta Bearer, responde HTTP 401/403 {"error":"no_autorizado"}.
+     */
+    public static function probeFesConnectionSafe(string $fesBaseUrl, string $rawToken, bool $isSandbox = true): array {
+        $normBase = self::normalizeFesBaseUrlStatic($fesBaseUrl, $isSandbox);
+        $cleanJwt = self::extractCleanJwt($rawToken);
+        $jwtMeta = self::inspectJwtMetadata($cleanJwt);
+
+        if ($cleanJwt === '') {
+            return [
+                'ok' => false,
+                'endpoint' => $normBase . '/crtCert',
+                'jwt' => $jwtMeta,
+                'message' => 'No hay token FES cargado en este ambiente (operando en Modo Emulador Sandbox).'
+            ];
+        }
+
+        $probeUrl = rtrim($normBase, '/') . '/crtCert';
+        $ch = curl_init($probeUrl);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, '{}');
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Content-Type: application/json',
+            'Accept: application/json',
+            'Authorization: Bearer ' . $cleanJwt
+        ]);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 12);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+
+        $resp = curl_exec($ch);
+        $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $err = curl_error($ch);
+        curl_close($ch);
+
+        if ($err) {
+            return [
+                'ok' => false,
+                'http_code' => $httpCode,
+                'endpoint' => $probeUrl,
+                'jwt' => $jwtMeta,
+                'message' => 'Fallo de red / firewall o TLS hacia puerto 8443: ' . $err
+            ];
+        }
+
+        $decoded = json_decode((string)$resp, true);
+        if ($httpCode === 200 && is_array($decoded) && array_key_exists('status_code', $decoded)) {
+            $subLabel = !empty($jwtMeta['sub']) ? " (Corporativo JWT sub: '{$jwtMeta['sub']}')" : '';
+            return [
+                'ok' => true,
+                'http_code' => $httpCode,
+                'endpoint' => $probeUrl,
+                'jwt' => $jwtMeta,
+                'message' => "Conexión TLS :8443, Whitelist IP y Bearer Token validados con éxito{$subLabel} — 0 firmas consumidas."
+            ];
+        }
+
+        $apiErr = is_array($decoded) ? ($decoded['error'] ?? ($decoded['message'] ?? (string)$resp)) : (string)$resp;
+        return [
+            'ok' => false,
+            'http_code' => $httpCode,
+            'endpoint' => $probeUrl,
+            'jwt' => $jwtMeta,
+            'message' => "Token o acceso rechazado por IDOK FES (HTTP {$httpCode}): " . mb_substr(trim((string)$apiErr), 0, 160)
+        ];
     }
 
     // =========================================================================
