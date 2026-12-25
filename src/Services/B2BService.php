@@ -767,183 +767,294 @@ class B2BService {
     }
 
     /**
-     * Devuelve el texto legal base con variables de una plantilla oficial para clonar
+     * Devuelve el texto legal base con variables de una plantilla oficial para clonar y previsualizar (SOL-0514)
      */
     public static function getOfficialTemplateCloneText($slug) {
         $slug = trim($slug);
+        $sigBilateral = "\n\nFIRMAS DE LAS PARTES Y FECHA DE SUSCRIPCIÓN\n" .
+            "En comprobante y señal de íntegra aceptación, las partes suscriben electrónicamente el presente instrumento en {{CIUDAD_FIRMA}}, con fecha {{FECHA_FIRMA}}, quedando custodiado con sello criptográfico SHA-256 bajo la Ley N° 19.799.\n\n" .
+            "________________________________________          ________________________________________\n" .
+            "{{EMPRESA_RAZON_SOCIAL}}                           {{NOMBRE}}\n" .
+            "Rep. Legal: {{REPRESENTANTE_LEGAL}}                 RUT: {{RUT}}\n" .
+            "RUT Empresa: {{EMPRESA_RUT}}                        Fecha de firma: {{FECHA_FIRMA}}\n" .
+            "Fecha de firma: {{FECHA_FIRMA}}";
+
+        $sigUnilateral = "\n\nFIRMA DEL DECLARANTE Y FECHA DE SUSCRIPCIÓN\n" .
+            "En señal de veracidad y plena conformidad legal, suscribe electrónicamente el presente instrumento en {{CIUDAD_FIRMA}}, con fecha {{FECHA_FIRMA}}, bajo custodia criptográfica Ley N° 19.799.\n\n" .
+            "________________________________________\n" .
+            "{{NOMBRE}}\n" .
+            "RUT: {{RUT}}\n" .
+            "En relación con: {{EMPRESA_RAZON_SOCIAL}} (RUT {{EMPRESA_RUT}})\n" .
+            "Fecha de firma: {{FECHA_FIRMA}}";
+
         switch ($slug) {
             case 'contrato-individual-trabajo':
                 return [
                     'titulo' => 'Contrato Individual de Trabajo - Empresa',
                     'categoria' => 'laboral',
-                    'cuerpo_texto' => "PRIMERO: COMPARECENCIA Y ANTECEDENTES\n" .
-                        "En Santiago de Chile, comparecen por una parte {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, en adelante el \"Empleador\", y por la otra don/doña {{NOMBRE}}, cédula nacional de identidad N° {{RUT}}, en adelante el \"Trabajador\".\n\n" .
-                        "SEGUNDO: NATURALEZA DE LOS SERVICIOS Y CARGO\n" .
-                        "El Trabajador se compromete a prestar servicios personales y subordinados para el Empleador desempeñando el cargo de {{CARGO}}.\n\n" .
+                    'cuerpo_texto' => "CONTRATO INDIVIDUAL DE TRABAJO (CÓDIGO DEL TRABAJO)\n\n" .
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, comparecen por una parte {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada legalmente por don/doña {{REPRESENTANTE_LEGAL}}, en adelante el \"Empleador\", y por la otra don/doña {{NOMBRE}}, cédula nacional de identidad N° {{RUT}}, correo electrónico {{EMAIL}}, en adelante el \"Trabajador\", quienes convienen el siguiente Contrato Individual de Trabajo:\n\n" .
+                        "PRIMERO: NATURALEZA DE LOS SERVICIOS Y CARGO\n" .
+                        "El Trabajador se compromete a prestar servicios personales bajo vínculo de subordinación y dependencia para el Empleador, desempeñando el cargo de {{CARGO}}, ejecutando todas las funciones inherentes a dicho puesto con diligencia y probidad.\n\n" .
+                        "SEGUNDO: LUGAR DE PRESTACIÓN DE SERVICIOS\n" .
+                        "Los servicios se prestarán en las dependencias del Empleador ubicadas en {{CIUDAD_FIRMA}}, sin perjuicio de la facultad contemplada en el Artículo 12 del Código del Trabajo.\n\n" .
                         "TERCERO: JORNADA DE TRABAJO (LEY N° 21.561 DE 40 HORAS)\n" .
-                        "La jornada ordinaria semanal será de 40 horas semanales distribuidas de lunes a viernes, con un tiempo diario de colación no imputable a la jornada.\n\n" .
+                        "La jornada ordinaria semanal será de 40 horas semanales distribuidas de lunes a viernes, con un descanso diario de colación no imputable a la jornada.\n\n" .
                         "CUARTO: REMUNERACIONES Y BENEFICIOS\n" .
-                        "El Empleador pagará al Trabajador un Sueldo Base mensual bruto de {{SUELDO}} pagadero dentro de los últimos días hábiles de cada mes mediante transferencia bancaria.\n\n" .
+                        "El Empleador pagará al Trabajador un Sueldo Base mensual bruto de {{SUELDO}}, pagadero dentro de los últimos días hábiles de cada mes mediante transferencia electrónica, más la gratificación legal conforme al Artículo 50 del Código del Trabajo cuando proceda.\n\n" .
                         "QUINTO: DESCUENTOS LEGALES Y SEGURIDAD SOCIAL\n" .
-                        "De las remuneraciones se deducirán los impuestos aplicables, cotizaciones previsionales (AFP, Fonasa/Isapre) y Seguro de Cesantía Ley N° 19.728.\n\n" .
-                        "SEXTO: DURACIÓN Y VIGENCIA\n" .
-                        "El presente contrato tendrá una duración de modalidad indefinida a contar de la fecha de suscripción.\n\n" .
-                        "SÉPTIMO: DOMICILIO Y JURISDICCIÓN\n" .
-                        "Para todos los efectos legales, las partes fijan su domicilio en la ciudad del lugar de prestación de servicios y se someten a la competencia de sus Juzgados de Letras del Trabajo."
+                        "De las remuneraciones se deducirán los impuestos aplicables, cotizaciones previsionales (AFP, Fonasa/Isapre) y Seguro de Cesantía (Ley N° 19.728).\n\n" .
+                        "SEXTO: CONFIDENCIALIDAD, LEY KARIN (N° 21.643) Y REGLAMENTO INTERNO\n" .
+                        "El Trabajador se obliga a guardar estricta reserva de la información comercial y técnica del Empleador y declara conocer los protocolos de prevención del acoso sexual, laboral y violencia en el trabajo (Ley N° 21.643).\n\n" .
+                        "SÉPTIMO: DURACIÓN, VIGENCIA Y JURISDICCIÓN\n" .
+                        "El presente contrato rige desde la fecha de suscripción con duración indefinida. Para todos los efectos legales, las partes fijan domicilio en {{CIUDAD_FIRMA}} y se someten a sus Juzgados de Letras del Trabajo." . $sigBilateral
                 ];
 
             case 'finiquito-laboral-mutuo-acuerdo':
                 return [
-                    'titulo' => 'Finiquito Laboral por Mutuo Acuerdo - Empresa',
+                    'titulo' => 'Finiquito Laboral por Mutuo Acuerdo (Art. 177 CdT) - Empresa',
                     'categoria' => 'laboral',
-                    'cuerpo_texto' => "PRIMERO: ANTECEDENTES DE LA RELACIÓN LABORAL\n" .
-                        "Comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, y don/doña {{NOMBRE}}, RUT {{RUT}}, quienes declaran que con esta fecha se pone término a la relación laboral que los unía desempeñando el cargo de {{CARGO}}.\n\n" .
+                    'cuerpo_texto' => "FINIQUITO DE CONTRATO DE TRABAJO\n\n" .
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada legalmente por {{REPRESENTANTE_LEGAL}} (\"Empleador\"), y don/doña {{NOMBRE}}, RUT {{RUT}} (\"Trabajador\"), quienes acuerdan el siguiente finiquito laboral:\n\n" .
+                        "PRIMERO: ANTECEDENTES DE LA RELACIÓN LABORAL\n" .
+                        "Las partes dejan constancia de que el Trabajador prestó servicios para el Empleador desempeñando el cargo de {{CARGO}}, relación laboral que concluye con esta fecha.\n\n" .
                         "SEGUNDO: CAUSAL DE TÉRMINO\n" .
-                        "El contrato de trabajo termina de común acuerdo entre las partes conforme al Artículo 159 N° 1 del Código del Trabajo.\n\n" .
+                        "El contrato de trabajo termina por mutuo acuerdo de las partes conforme al Artículo 159 N° 1 del Código del Trabajo.\n\n" .
                         "TERCERO: LIQUIDACIÓN DE HABERES E INDEMNIZACIONES\n" .
-                        "El Empleador paga en este acto al Trabajador la suma total líquida de {{MONTO_TOTAL_FINIQUITO}} por conceptos de remuneraciones pendientes, feriado proporcional e indemnizaciones legales.\n\n" .
-                        "CUARTO: FINIQUITO Y PODER LIBERATORIO\n" .
-                        "El Trabajador declara recibir dicha suma a su entera conformidad y otorga al Empleador el más amplio, completo y total finiquito, no teniendo reclamo alguno que formular en lo presente ni en lo futuro."
+                        "El Empleador paga al Trabajador la suma total líquida de {{MONTO_TOTAL_FINIQUITO}}, comprensiva de remuneraciones pendientes, feriado proporcional e indemnizaciones acordadas, declarando no existir deuda previsional pendiente (Ley Bustos).\n\n" .
+                        "CUARTO: PODER LIBERATORIO Y RATIFICACIÓN (ART. 177 CDT & LEY N° 21.389)\n" .
+                        "El Trabajador declara recibir dicha suma a su entera conformidad y otorga al Empleador el más amplio, completo y total finiquito, sin perjuicio de la ratificación ante Ministro de Fe o portal Mi DT exigida por el Artículo 177 del Código del Trabajo para su pleno poder liberatorio." . $sigBilateral
                 ];
 
             case 'prestacion-servicios-honorarios':
                 return [
-                    'titulo' => 'Contrato de Prestación de Servicios Profesionales - Empresa',
+                    'titulo' => 'Contrato Civil de Prestación de Servicios Profesionales Independientes',
                     'categoria' => 'comercial',
-                    'cuerpo_texto' => "PRIMERO: COMPARECENCIA Y ENCARGO PROFESIONAL\n" .
-                        "Comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, como el \"Cliente\", y don/doña {{NOMBRE}}, cédula N° {{RUT}}, como el \"Prestador\", conviniendo la prestación de servicios independientes y autónomos.\n\n" .
-                        "SEGUNDO: DESCRIPCIÓN DEL SERVICIO Y AUTONOMÍA TÉCNICA\n" .
-                        "El Prestador ejecutará de forma autónoma, sin sujeción a horario ni subordinación, los servicios consistentes en: {{SERVICIO_DESCRIPCION}}.\n\n" .
-                        "TERCERO: HONORARIOS Y FORMA DE PAGO\n" .
-                        "El Cliente pagará al Prestador la suma bruta de {{HONORARIO_MENSUAL}} contra entrega de la correspondiente Boleta de Honorarios Electrónica ante el SII.\n\n" .
-                        "CUARTO: BLINDAJE Y EXCLUSIÓN LABORAL\n" .
-                        "Las partes dejan expresa constancia de que el presente contrato es de naturaleza estrictamente civil, regulado por las normas del arrendamiento de servicios del Código Civil, sin constituir vínculo laboral."
+                    'cuerpo_texto' => "CONTRATO CIVIL DE PRESTACIÓN DE SERVICIOS PROFESIONALES INDEPENDIENTES\n\n" .
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, comparecen:\n" .
+                        "POR UNA PARTE: {{EMPRESA_RAZON_SOCIAL}}, RUT N° {{EMPRESA_RUT}}, debidamente representada legalmente por don/doña {{REPRESENTANTE_LEGAL}}, en adelante indistintamente el \"Mandante\" o \"Cliente\"; y\n" .
+                        "POR LA OTRA PARTE: Don/Doña {{NOMBRE}}, cédula nacional de identidad N° {{RUT}}, correo electrónico {{EMAIL}}, en adelante el \"Profesional\" o \"Prestador\";\n" .
+                        "Quienes en pleno ejercicio de sus facultades civiles convienen en celebrar el presente Contrato de Prestación de Servicios Profesionales regulado por el Artículo 2006 y siguientes del Código Civil:\n\n" .
+                        "PRIMERO: OBJETO Y ENCARGO PROFESIONAL\n" .
+                        "El Mandante encomienda al Prestador, quien acepta para sí, la ejecución independiente y especializada de los siguientes servicios profesionales: {{SERVICIO_DESCRIPCION}}. El alcance, entregables y estándares de calidad serán coordinados directamente conforme a los requerimientos técnicos del encargo.\n\n" .
+                        "SEGUNDO: HONORARIOS, BHE Y RÉGIMEN TRIBUTARIO (LEY N° 21.133)\n" .
+                        "Por la íntegra y oportuna ejecución de los servicios, el Mandante pagará al Prestador la suma bruta de {{HONORARIO_MENSUAL}}, previa emisión de la correspondiente Boleta de Honorarios Electrónica (BHE) ante el Servicio de Impuestos Internos (SII). El Mandante efectuará la retención tributaria progresiva vigente conforme al Artículo 74 N° 2 de la Ley sobre Impuesto a la Renta y la Ley N° 21.133.\n\n" .
+                        "TERCERO: EXCLUSIÓN CATEGÓRICA DE SUBORDINACIÓN Y DEPENDENCIA\n" .
+                        "Las partes declaran expresamente que este contrato es de naturaleza estrictamente civil (Art. 2006 CC), sin vínculo laboral alguno. En consecuencia, el Prestador: a) no está sujeto a jornada de trabajo, registro de asistencia ni horario impuesto; b) no recibe órdenes jerárquicas patronales ni potestad disciplinaria; c) conserva plena autonomía técnica y metodológica; y d) no tiene exclusividad, pudiendo prestar servicios a terceros.\n\n" .
+                        "CUARTO: PROVISIÓN DE MEDIOS PROPIOS E INDEMNIDAD\n" .
+                        "El Prestador ejecutará las labores con sus propios equipos, licencias y herramientas de trabajo, no teniendo derecho a prestaciones laborales tales como feriado legal, gratificaciones, colación, movilización ni cotizaciones patronales, siendo de su exclusivo cargo sus obligaciones previsionales y de salud.\n\n" .
+                        "QUINTO: PROPIEDAD INTELECTUAL DE LOS ENTREGABLES (LEY N° 17.336)\n" .
+                        "Una vez satisfechos íntegramente los honorarios acordados, todos los informes, desarrollos, diseños, código fuente, planos y documentación generados con ocasión de este encargo pertenecerán en dominio patrimonial exclusivo al Mandante, en conformidad a la Ley N° 17.336 sobre Propiedad Intelectual.\n\n" .
+                        "SEXTO: CONFIDENCIALIDAD, SECRETO PROFESIONAL Y DATOS PERSONALES (LEY N° 21.719)\n" .
+                        "El Prestador se obliga a mantener estricta reserva sobre toda información técnica, comercial, financiera o datos personales del Mandante y sus clientes a que acceda en virtud de este contrato, subsistiendo esta obligación por al menos tres (3) años tras su término.\n\n" .
+                        "SÉPTIMO: RESPONSABILIDAD, VIGENCIA Y TÉRMINO ANTICIPADO\n" .
+                        "El presente contrato rige a contar del {{FECHA_INICIO}} y tendrá vigencia indefinida (o hasta la conclusión del encargo). Cualquiera de las partes podrá ponerle término anticipado sin expresión de causa ni indemnización, dando aviso escrito con a lo menos quince (15) días corridos de anticipación, liquidándose exclusivamente los servicios efectivamente prestados.\n\n" .
+                        "OCTAVO: DOMICILIO CONVENCIONAL Y JURISDICCIÓN\n" .
+                        "Para todos los efectos legales, las partes fijan domicilio en {{CIUDAD_FIRMA}} y se someten a la competencia de sus Tribunales Ordinarios de Justicia en lo Civil." . $sigBilateral
                 ];
 
             case 'acuerdo-confidencialidad-nda':
                 return [
-                    'titulo' => 'Acuerdo de Confidencialidad y No Divulgación (NDA) - Empresa',
+                    'titulo' => 'Acuerdo Bilateral de Confidencialidad y No Divulgación (NDA)',
                     'categoria' => 'comercial',
-                    'cuerpo_texto' => "PRIMERO: ANTECEDENTES Y PARTES\n" .
-                        "Comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, y don/doña {{NOMBRE}}, cédula N° {{RUT}}, cargo {{CARGO}}, con el objeto de intercambiar información técnica y comercial reservada para: {{FINALIDAD_REUNION}}.\n\n" .
+                    'cuerpo_texto' => "ACUERDO BILATERAL DE CONFIDENCIALIDAD Y NO DIVULGACIÓN (NDA)\n\n" .
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada legalmente por {{REPRESENTANTE_LEGAL}}, y don/doña {{NOMBRE}}, RUT {{RUT}}, cargo {{CARGO}}, quienes acuerdan las siguientes estipulaciones:\n\n" .
+                        "PRIMERO: ANTECEDENTES Y FINALIDAD\n" .
+                        "Las partes intercambiarán información técnica, financiera y comercial reservada con el exclusivo objeto de evaluar y ejecutar: {{FINALIDAD_REUNION}}.\n\n" .
                         "SEGUNDO: DEFINICIÓN DE INFORMACIÓN CONFIDENCIAL\n" .
-                        "Se entenderá por información confidencial todo dato financiero, técnico, operativo, de clientes o código fuente revelado verbalmente o por escrito.\n\n" .
-                        "TERCERO: OBLIGACIÓN DE RESERVA Y NO DIVULGACIÓN\n" .
-                        "La parte receptora se obliga a custodiar la información confidencial con el más alto estándar de reserva, no pudiendo revelarla a terceros sin autorización previa y escrita.\n\n" .
-                        "CUARTO: VIGENCIA Y PENALIDADES\n" .
-                        "La obligación de reserva regirá por un plazo de 3 años contados desde la suscripción, indemnizándose los perjuicios ante cualquier divulgación no autorizada."
+                        "Comprende todo dato financiero, estratégico, listado de clientes, know-how, algoritmo, código fuente, diseño o antecedente comercial revelado por escrito, verbalmente o en soporte digital.\n\n" .
+                        "TERCERO: OBLIGACIÓN DE RESERVA, NO DIVULGACIÓN Y PROTECCIÓN DE DATOS\n" .
+                        "La parte receptora custodiará la información con estricta diligencia, absteniéndose de divulgarla a terceros o usarla en beneficio propio o ajeno, cumpliendo además la Ley N° 19.628 y la Ley N° 21.719 sobre Protección de Datos Personales.\n\n" .
+                        "CUARTO: VIGENCIA, CLÁUSULA PENAL (ART. 1542 CC) Y JURISDICCIÓN\n" .
+                        "La obligación de reserva regirá por un plazo de tres (3) años contados desde la suscripción. Toda infracción facultará a exigir la indemnización de perjuicios y sanciones conforme al Artículo 1542 del Código Civil ante los Tribunales Civiles de {{CIUDAD_FIRMA}}." . $sigBilateral
                 ];
 
             case 'contrato-arriendo-ley-21461':
                 return [
-                    'titulo' => 'Contrato de Arriendo Residencial - Empresa',
+                    'titulo' => 'Contrato de Arrendamiento Habitacional (Ley N° 21.461)',
                     'categoria' => 'arriendo',
-                    'cuerpo_texto' => "PRIMERO: INMUEBLE Y DESTINO\n" .
-                        "El Arrendador cede en arrendamiento al Arrendatario don/doña {{NOMBRE}}, RUT {{RUT}}, la propiedad ubicada en {{DIRECCION_INMUEBLE}}, para destino exclusivamente habitacional.\n\n" .
-                        "SEGUNDO: RENTA Y REAJUSTE\n" .
-                        "La renta mensual será la suma de {{CANON_ARRIENDO_MENSUAL}}, pagadera dentro de los primeros 5 días de cada mes mediante transferencia electrónica.\n\n" .
-                        "TERCERO: PROCEDIMIENTO MONITORIO LEY N° 21.461\n" .
-                        "Las partes se someten expresamente a la Ley N° 21.461 (\"Devuélveme Mi Casa\") para el cobro ágil de rentas y restitución judicial inmediata en caso de mora.\n\n" .
-                        "CUARTO: GARANTÍA\n" .
-                        "El Arrendatario entrega en este acto {{MESES_GARANTIA}} mes(es) de renta como garantía de conservación del inmueble."
+                    'cuerpo_texto' => "CONTRATO DE ARRENDAMIENTO URBANO (LEY N° 18.101 Y LEY N° 21.461)\n\n" .
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada por {{REPRESENTANTE_LEGAL}} (\"Arrendador\"), y don/doña {{NOMBRE}}, RUT {{RUT}} (\"Arrendatario\"), quienes convienen:\n\n" .
+                        "PRIMERO: INMUEBLE Y DESTINO EXCLUSIVO\n" .
+                        "El Arrendador cede en arrendamiento al Arrendatario la propiedad ubicada en {{DIRECCION_INMUEBLE}}, para destino exclusivamente habitacional, quedando prohibido el subarriendo sin autorización escrita.\n\n" .
+                        "SEGUNDO: RENTA, REAJUSTE Y GASTOS COMUNES\n" .
+                        "La renta mensual será de {{CANON_ARRIENDO_MENSUAL}}, pagadera anticipadamente dentro de los primeros 5 días de cada mes, reajustable según IPC. Serán de cargo del Arrendatario los consumos básicos y gastos comunes ordinarios.\n\n" .
+                        "TERCERO: PROCEDIMIENTO MONITORIO LEY N° 21.461 (\"DEVUÉLVEME MI CASA\")\n" .
+                        "Ante el no pago de rentas, gastos comunes o servicios básicos, las partes se someten expresamente al procedimiento monitorio expedito de cobro y restitución de la Ley N° 21.461.\n\n" .
+                        "CUARTO: GARANTÍA Y RESTITUCIÓN\n" .
+                        "El Arrendatario entrega {{MESES_GARANTIA}} mes(es) de renta en garantía para responder de eventuales deterioros o cuentas impagas al término del contrato." . $sigBilateral
                 ];
 
             case 'anexo-modificacion-contrato':
                 return [
-                    'titulo' => 'Anexo de Modificación de Contrato (Art. 11 CdT) - Empresa',
+                    'titulo' => 'Anexo de Modificación de Contrato Individual de Trabajo (Art. 11 CdT)',
                     'categoria' => 'laboral',
-                    'cuerpo_texto' => "PRIMERO: ANTECEDENTES\nComparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, y don/doña {{NOMBRE}}, RUT {{RUT}}, quienes mantienen contrato de trabajo vigente desde el {{FECHA_CONTRATO_ORIGINAL}}.\n\nSEGUNDO: MODIFICACIONES ACORDADAS (ART. 11 CDT)\nA contar del {{FECHA_VIGENCIA}}, las partes acuerdan modificar el contrato en lo siguiente: {{DETALLE_MODIFICACION}}.\n\nTERCERO: CONTINUIDAD\nEn todo lo no modificado expresamente continúan vigentes las demás cláusulas del contrato original."
+                    'cuerpo_texto' => "ANEXO DE MODIFICACIÓN DE CONTRATO DE TRABAJO (ART. 11 CÓDIGO DEL TRABAJO)\n\n" .
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada por {{REPRESENTANTE_LEGAL}} (\"Empleador\"), y don/doña {{NOMBRE}}, RUT {{RUT}} (\"Trabajador\"), quienes acuerdan:\n\n" .
+                        "PRIMERO: ANTECEDENTES CONTRACTUALES\n" .
+                        "Las partes mantienen vigente un contrato individual de trabajo suscrito con fecha {{FECHA_CONTRATO_ORIGINAL}}.\n\n" .
+                        "SEGUNDO: MODIFICACIONES ACORDADAS (ART. 11 CDT)\n" .
+                        "A contar del {{FECHA_VIGENCIA}}, las partes modifican de mutuo acuerdo las estipulaciones del contrato original en los siguientes términos específicos: {{DETALLE_MODIFICACION}}.\n\n" .
+                        "TERCERO: SUBSISTENCIA E INALTERABILIDAD\n" .
+                        "En todo lo no modificado expresamente por el presente anexo, continúan vigentes e inalteradas todas las demás cláusulas del contrato de trabajo original y sus anexos anteriores." . $sigBilateral
                 ];
 
             case 'pacto-horas-extraordinarias':
                 return [
-                    'titulo' => 'Pacto Trimestral de Horas Extraordinarias (Art. 32 CdT) - Empresa',
+                    'titulo' => 'Pacto Trimestral de Horas Extraordinarias (Art. 32 CdT)',
                     'categoria' => 'laboral',
-                    'cuerpo_texto' => "PRIMERO: OBJETO (ART. 32 CODIGO DEL TRABAJO)\nEntre {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, y don/doña {{NOMBRE}}, RUT {{RUT}}, se pactan horas extraordinarias para atender: {{MOTIVO_HORAS_EXTRA}}.\n\nSEGUNDO: TOPE Y RECARGO 50%\nMáximo {{HORAS_MAX_DIA}}, pagadas con el recargo legal del 50%.\n\nTERCERO: VIGENCIA MÁXIMA 3 MESES\nRige desde el {{FECHA_INICIO}} hasta el {{FECHA_TERMINO}}."
+                    'cuerpo_texto' => "PACTO DE HORAS EXTRAORDINARIAS (ARTÍCULO 32 CÓDIGO DEL TRABAJO)\n\n" .
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, entre {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada por {{REPRESENTANTE_LEGAL}}, y don/doña {{NOMBRE}}, RUT {{RUT}}, se conviene:\n\n" .
+                        "PRIMERO: NECESIDADES TEMPORALES DE LA EMPRESA (ART. 32 CDT)\n" .
+                        "Las partes pactan la realización de jornada extraordinaria únicamente para atender necesidades o situaciones temporales de la empresa consistentes en: {{MOTIVO_HORAS_EXTRA}}.\n\n" .
+                        "SEGUNDO: LÍMITE DIARIO Y RECARGO LEGAL DEL 50%\n" .
+                        "Las horas extraordinarias no podrán exceder de {{HORAS_MAX_DIA}} diarias (tope legal de 2 horas por día) y se liquidarán y pagarán conjuntamente con la remuneración ordinaria mensual, con un recargo legal del cincuenta por ciento (50%) sobre el sueldo convenido.\n\n" .
+                        "TERCERO: VIGENCIA TRANSITORIA MÁXIMA (3 MESES)\n" .
+                        "El presente pacto regirá desde el {{FECHA_INICIO}} hasta el {{FECHA_TERMINO}}, sin que pueda exceder de tres meses de duración, pudiendo renovarse por acuerdo expreso si persisten las necesidades." . $sigBilateral
                 ];
 
             case 'comprobante-feriado-legal':
                 return [
-                    'titulo' => 'Comprobante de Feriado Legal / Vacaciones - Empresa',
+                    'titulo' => 'Comprobante de Otorgamiento de Feriado Legal (Art. 67 CdT / DS 969)',
                     'categoria' => 'laboral',
-                    'cuerpo_texto' => "PRIMERO: OTORGAMIENTO (ART. 67 CDT)\n{{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, concede a don/doña {{NOMBRE}}, RUT {{RUT}}, {{DIAS_HABILES}} días hábiles de feriado anual.\n\nSEGUNDO: PERÍODO Y SALDO\nSalida: {{FECHA_SALIDA}} | Retorno: {{FECHA_RETORNO}} | Saldo pendiente: {{SALDO_PENDIENTE}}."
+                    'cuerpo_texto' => "COMPROBANTE DE FERIADO ANUAL (ART. 67 CÓDIGO DEL TRABAJO Y DS N° 969)\n\n" .
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada por {{REPRESENTANTE_LEGAL}}, y don/doña {{NOMBRE}}, RUT {{RUT}}, dejan constancia de:\n\n" .
+                        "PRIMERO: CONCESIÓN DE FERIADO LEGAL\n" .
+                        "El Empleador concede al Trabajador {{DIAS_HABILES}} días hábiles de feriado anual remunerado conforme al Artículo 67 del Código del Trabajo y el Decreto Supremo N° 969.\n\n" .
+                        "SEGUNDO: PERÍODO DE USO Y SALDO DISPONIBLE\n" .
+                        "El descanso se hará efectivo desde el {{FECHA_SALIDA}}, debiendo reincorporarse a sus labores habituales el {{FECHA_RETORNO}}. Con posterioridad a este período, resta un saldo de {{SALDO_PENDIENTE}} días hábiles acumulados.\n\n" .
+                        "TERCERO: REMUNERACIÓN ÍNTEGRA\n" .
+                        "Durante el feriado el Trabajador percibirá su remuneración íntegra conforme a la ley." . $sigBilateral
                 ];
 
             case 'carta-amonestacion-laboral':
                 return [
-                    'titulo' => 'Carta de Amonestación Laboral (Art. 154 CdT) - Empresa',
+                    'titulo' => 'Carta de Amonestación Laboral Escrita (Art. 154 N° 10 CdT)',
                     'categoria' => 'laboral',
-                    'cuerpo_texto' => "PRIMERO: AMONESTACIÓN ESCRITA\n{{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, notifica a don/doña {{NOMBRE}}, RUT {{RUT}}, amonestación formal por hechos ocurridos el {{FECHA_HECHOS}}: {{HECHOS_AMONESTACION}}.\n\nSEGUNDO: NORMATIVA INFRINGIDA\nContravención a: {{NORMA_INFRINGIDA}}.\n\nTERCERO: RECEPCIÓN\nLa firma acredita recepción conforme, quedando a salvo su derecho a descargos."
+                    'cuerpo_texto' => "CARTA DE AMONESTACIÓN LABORAL ESCRITA (ART. 154 CÓDIGO DEL TRABAJO)\n\n" .
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada por {{REPRESENTANTE_LEGAL}}, notifica a don/doña {{NOMBRE}}, RUT {{RUT}}, la presente amonestación:\n\n" .
+                        "PRIMERO: EXPOSICIÓN DE LOS HECHOS\n" .
+                        "Se deja constancia formal de los hechos ocurridos con fecha {{FECHA_HECHOS}}, consistentes en: {{HECHOS_AMONESTACION}}.\n\n" .
+                        "SEGUNDO: NORMATIVA CONTRACTUAL O REGLAMENTARIA INFRINGIDA\n" .
+                        "La conducta descrita constituye contravención a: {{NORMA_INFRINGIDA}}, conforme al contrato de trabajo y al Reglamento Interno de Orden, Higiene y Seguridad.\n\n" .
+                        "TERCERO: EXHORTACIÓN Y DERECHO A DESCARGOS\n" .
+                        "Se exhorta al Trabajador a ajustar su desempeño y conducta laboral en lo sucesivo. La firma del Trabajador acredita únicamente recepción de copia, quedando íntegramente a salvo su derecho a formular descargos escritos." . $sigBilateral
                 ];
 
             case 'anexo-teletrabajo-ley-21220':
                 return [
-                    'titulo' => 'Anexo de Teletrabajo Ley N° 21.220 - Empresa',
+                    'titulo' => 'Anexo de Trabajo a Distancia y Teletrabajo (Ley N° 21.220)',
                     'categoria' => 'laboral',
-                    'cuerpo_texto' => "PRIMERO: MODALIDAD (LEY N° 21.220)\n{{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, y don/doña {{NOMBRE}}, RUT {{RUT}}, pactan modalidad de teletrabajo: {{DISTRIBUCION_TELETRABAJO}}, desde {{LUGAR_TELETRABAJO}}.\n\nSEGUNDO: ASIGNACIÓN Y DESCONEXIÓN\nAsignación mensual de conectividad/energía: {{ASIGNACION_TELETRABAJO}}. Derecho irrenunciable a desconexión digital de {{DESCONEXION_HORAS}}."
+                    'cuerpo_texto' => "ANEXO DE TRABAJO A DISTANCIA O TELETRABAJO (LEY N° 21.220)\n\n" .
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada por {{REPRESENTANTE_LEGAL}}, y don/doña {{NOMBRE}}, RUT {{RUT}}, quienes pactan:\n\n" .
+                        "PRIMERO: MODALIDAD Y LUGAR DE EJECUCIÓN (ART. 152 QUÁTER G CDT)\n" .
+                        "Las partes acuerdan modalidad de teletrabajo bajo la distribución {{DISTRIBUCION_TELETRABAJO}}, desempeñándose desde {{LUGAR_TELETRABAJO}}.\n\n" .
+                        "SEGUNDO: EQUIPAMIENTO Y ASIGNACIÓN DE CONECTIVIDAD\n" .
+                        "El Empleador proveerá los equipos y herramientas necesarios y pagará una asignación mensual de conectividad y energía eléctrica de {{ASIGNACION_TELETRABAJO}}.\n\n" .
+                        "TERCERO: DERECHO A DESCONEXIÓN DIGITAL Y REVERSIBILIDAD\n" .
+                        "Se garantiza el derecho irrenunciable a desconexión digital de a lo menos {{DESCONEXION_HORAS}} horas continuas entre jornadas (mínimo 12 horas), más las normas de seguridad DS N° 18 y registro en Dirección del Trabajo." . $sigBilateral
                 ];
 
             case 'constancia-odi-riesgos-ds44':
                 return [
-                    'titulo' => 'Constancia Obligación de Informar Riesgos (ODI DS N° 44) - Empresa',
+                    'titulo' => 'Constancia Obligación de Informar Riesgos Laborales (ODI - DS N° 44)',
                     'categoria' => 'laboral',
-                    'cuerpo_texto' => "PRIMERO: OBLIGACIÓN DE INFORMAR (DS N° 44 / LEY 16.744)\n{{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, instruye a don/doña {{NOMBRE}}, RUT {{RUT}}, cargo {{CARGO}}, sobre los riesgos laborales: {{RIESGOS_IDENTIFICADOS}}.\n\nSEGUNDO: EPP ENTREGADOS\nSe hace entrega conforme de: {{EPP_ENTREGADOS}}."
+                    'cuerpo_texto' => "CONSTANCIA DE OBLIGACIÓN DE INFORMAR RIESGOS LABORALES (DS N° 44 / LEY 16.744)\n\n" .
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada por {{REPRESENTANTE_LEGAL}}, y don/doña {{NOMBRE}}, RUT {{RUT}}, cargo {{CARGO}}, dejan constancia:\n\n" .
+                        "PRIMERO: INSTRUCCIÓN DE RIESGOS Y MEDIDAS PREVENTIVAS\n" .
+                        "En cumplimiento del Decreto Supremo N° 44 del Ministerio del Trabajo y la Ley N° 16.744, el Empleador ha informado oportuna y detalladamente al Trabajador sobre los riesgos inherentes a sus labores, medidas de control y métodos correctos de trabajo: {{RIESGOS_IDENTIFICADOS}}.\n\n" .
+                        "SEGUNDO: ENTREGA DE ELEMENTOS DE PROTECCIÓN PERSONAL (EPP)\n" .
+                        "El Trabajador declara recibir gratuitamente y en buen estado los siguientes EPP obligatorios: {{EPP_ENTREGADOS}}, comprometiéndose a utilizarlos permanentemente durante su jornada." . $sigBilateral
                 ];
 
             case 'acta-entrega-activos-ti':
                 return [
-                    'titulo' => 'Acta de Entrega de Activos Corporativos - Empresa',
+                    'titulo' => 'Acta de Entrega y Custodia de Activos Tecnológicos y Corporativos',
                     'categoria' => 'laboral',
-                    'cuerpo_texto' => "PRIMERO: ENTREGA DE ACTIVOS\n{{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, entrega a don/doña {{NOMBRE}}, RUT {{RUT}}, los siguientes activos para uso laboral exclusivo: {{DETALLE_ACTIVOS}} (valor referencial: {{VALOR_REFERENCIAL}}).\n\nSEGUNDO: CUSTODIA Y RESTITUCIÓN\nEl trabajador se obliga a cuidarlos y restituirlos íntegramente al término del contrato."
+                    'cuerpo_texto' => "ACTA DE ENTREGA Y CUSTODIA DE ACTIVOS CORPORATIVOS\n\n" .
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada por {{REPRESENTANTE_LEGAL}}, hace entrega a don/doña {{NOMBRE}}, RUT {{RUT}}, de los bienes detallados a continuación:\n\n" .
+                        "PRIMERO: INDIVIDUALIZACIÓN DE ACTIVOS ENTREGADOS\n" .
+                        "Se entregan para uso exclusivamente laboral los siguientes equipos y accesorios en perfecto estado de funcionamiento: {{DETALLE_ACTIVOS}} (valor referencial de reposición: {{VALOR_REFERENCIAL}}).\n\n" .
+                        "SEGUNDO: DEBER DE CUSTODIA, SEGURIDAD TI Y RESTITUCIÓN\n" .
+                        "El Trabajador asume la custodia diligente de los activos, obligándose a no instalar software no autorizado, reportar de inmediato fallas o extravíos y restituirlos íntegramente al primer requerimiento o al término de la relación laboral." . $sigBilateral
                 ];
 
             case 'consentimiento-datos-personales':
                 return [
-                    'titulo' => 'Consentimiento Datos Personales (Ley 21.719) - Empresa',
+                    'titulo' => 'Consentimiento Informado de Tratamiento de Datos Personales (Ley N° 21.719)',
                     'categoria' => 'laboral',
-                    'cuerpo_texto' => "PRIMERO: CONSENTIMIENTO INFORMADO (LEYES 19.628 Y 21.719)\nDon/doña {{NOMBRE}}, RUT {{RUT}}, autoriza expresamente a {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, para tratar {{CATEGORIAS_DATOS}} con la finalidad de: {{FINALIDAD_DATOS}}, manteniendo sus derechos ARCO vigentes."
+                    'cuerpo_texto' => "AUTORIZACIÓN Y CONSENTIMIENTO DE TRATAMIENTO DE DATOS PERSONALES (LEYES N° 19.628 Y N° 21.719)\n\n" .
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, don/doña {{NOMBRE}}, RUT {{RUT}}, otorga el siguiente consentimiento expreso e informado a {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}:\n\n" .
+                        "PRIMERO: CATEGORÍAS DE DATOS Y FINALIDAD LÍCITA\n" .
+                        "El Titular autoriza expresamente el tratamiento de las siguientes categorías de datos: {{CATEGORIAS_DATOS}}, exclusivamente para la finalidad de: {{FINALIDAD_DATOS}}.\n\n" .
+                        "SEGUNDO: SEGURIDAD Y DERECHOS ARCO-P (ACCESO, RECTIFICACIÓN, SUPRESIÓN, OPOSICIÓN Y PORTABILIDAD)\n" .
+                        "El Responsable garantiza confidencialidad y medidas de seguridad técnicas. El Titular podrá ejercer en todo momento sus derechos de acceso, rectificación, cancelación, oposición y portabilidad o revocar este consentimiento." . $sigUnilateral
                 ];
 
             case 'acuerdo-sla-dpa':
                 return [
-                    'titulo' => 'Acuerdo SLA y Protección de Datos (DPA) - Empresa',
+                    'titulo' => 'Acuerdo de Nivel de Servicio (SLA) y Encargo de Datos (DPA - Ley N° 21.719)',
                     'categoria' => 'comercial',
-                    'cuerpo_texto' => "PRIMERO: NIVEL DE SERVICIO (SLA)\nEntre {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, y {{NOMBRE}}, RUT {{RUT}}, se acuerda disponibilidad: {{DISPONIBILIDAD_SLA}} y penalidad: {{PENALIDAD_SLA}}.\n\nSEGUNDO: ENCARGO DE DATOS (DPA LEY 21.719)\nAlcance: {{ALCANCE_DPA}}."
+                    'cuerpo_texto' => "ACUERDO DE NIVEL DE SERVICIO (SLA) Y PROTECCIÓN DE DATOS (DPA)\n\n" .
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada por {{REPRESENTANTE_LEGAL}} (\"Cliente\"), y {{NOMBRE}}, RUT {{RUT}} (\"Proveedor\"), acordando:\n\n" .
+                        "PRIMERO: NIVELES DE SERVICIO (SLA) Y PENALIDADES\n" .
+                        "El Proveedor compromete una disponibilidad operativa mínima de {{DISPONIBILIDAD_SLA}}. El incumplimiento devengará los descuentos y penalidades establecidos: {{PENALIDAD_SLA}}.\n\n" .
+                        "SEGUNDO: ENCARGO DE TRATAMIENTO DE DATOS PERSONALES (DPA LEY N° 21.719)\n" .
+                        "En calidad de encargado de tratamiento, el Proveedor ejecutará medidas de ciberseguridad, notificación de brechas en 24 horas y prohibición de subcontratación sin autorización respecto de: {{ALCANCE_DPA}}.\n\n" .
+                        "TERCERO: DOMICILIO Y JURISDICCIÓN\n" .
+                        "Las partes fijan domicilio en {{CIUDAD_FIRMA}} para todos los efectos legales." . $sigBilateral
                 ];
 
             case 'declaracion-conflicto-intereses-compliance':
                 return [
-                    'titulo' => 'Declaración de Conflicto de Intereses y Compliance (Ley 21.595) - Empresa',
+                    'titulo' => 'Declaración Jurada de Conflicto de Intereses y Compliance (Leyes 20.393 y 21.595)',
                     'categoria' => 'comercial',
-                    'cuerpo_texto' => "PRIMERO: CUMPLIMIENTO (LEYES 20.393 Y 21.595)\nDon/doña {{NOMBRE}}, RUT {{RUT}}, adhiere al Modelo de Prevención de Delitos de {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}: {{MODELO_PREVENCION}}.\n\nSEGUNDO: DECLARACIÓN DE VÍNCULOS\n{{DECLARACION_VINCULOS}}."
+                    'cuerpo_texto' => "DECLARACIÓN JURADA DE CONFLICTO DE INTERESES Y ADHESIÓN COMPLIANCE (LEYES N° 20.393 Y N° 21.595)\n\n" .
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, don/doña {{NOMBRE}}, cédula de identidad N° {{RUT}}, formula la presente declaración ante {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}:\n\n" .
+                        "PRIMERO: ADHESIÓN AL MODELO DE PREVENCIÓN DE DELITOS\n" .
+                        "El declarante conoce y adhiere íntegramente al Código de Ética y Modelo de Prevención de Delitos (Leyes N° 20.393 y N° 21.595 de Delitos Económicos): {{MODELO_PREVENCION}}.\n\n" .
+                        "SEGUNDO: DECLARACIÓN DE VÍNCULOS E INTERESES\n" .
+                        "Respecto de eventuales conflictos de interés, parentescos o vínculos societarios con clientes, proveedores o funcionarios públicos, declara: {{DECLARACION_VINCULOS}}." . $sigUnilateral
                 ];
 
             case 'compraventa-bienes-muebles':
                 return [
-                    'titulo' => 'Compraventa de Bienes Muebles B2B - Empresa',
+                    'titulo' => 'Contrato de Compraventa de Bienes Muebles B2B',
                     'categoria' => 'comercial',
-                    'cuerpo_texto' => "PRIMERO: OBJETO\n{{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, y {{NOMBRE}}, RUT {{RUT}}, celebran compraventa mercantil de: {{DETALLE_BIENES}}.\n\nSEGUNDO: PRECIO Y GARANTÍA\nPrecio total: {{PRECIO_TOTAL}} | Garantía técnica: {{GARANTIA_BIENES}}."
+                    'cuerpo_texto' => "CONTRATO DE COMPRAVENTA DE BIENES MUEBLES (CÓDIGO DE COMERCIO)\n\n" .
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada por {{REPRESENTANTE_LEGAL}}, y {{NOMBRE}}, RUT {{RUT}}, quienes acuerdan:\n\n" .
+                        "PRIMERO: OBJETO Y ENTREGA\n" .
+                        "El Vendedor vende, cede y transfiere al Comprador los siguientes bienes muebles libres de gravámenes: {{DETALLE_BIENES}}, entregándose materialmente a entera conformidad.\n\n" .
+                        "SEGUNDO: PRECIO Y GARANTÍA TÉCNICA\n" .
+                        "El precio total convenido es de {{PRECIO_TOTAL}}. El Vendedor otorga garantía técnica y de saneamiento por vicios ocultos conforme a: {{GARANTIA_BIENES}}.\n\n" .
+                        "TERCERO: DOMICILIO\n" .
+                        "Las partes fijan domicilio en {{CIUDAD_FIRMA}}." . $sigBilateral
                 ];
 
             case 'orden-compra-aceptacion-comercial':
                 return [
-                    'titulo' => 'Orden de Compra y Aceptación Comercial - Empresa',
+                    'titulo' => 'Orden de Compra y Aceptación Comercial Vinculante (Art. 97 C. de Comercio)',
                     'categoria' => 'comercial',
-                    'cuerpo_texto' => "PRIMERO: ACEPTACIÓN (ART. 97 CÓDIGO DE COMERCIO)\n{{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, formaliza Orden de Compra N° {{NUMERO_OC}} con {{NOMBRE}}, RUT {{RUT}}, por: {{ALCANCE_PROPUESTA}}.\n\nSEGUNDO: MONTO Y PLAZO\nMonto total: {{MONTO_TOTAL}} | Plazo de entrega: {{PLAZO_ENTREGA}}."
+                    'cuerpo_texto' => "ORDEN DE COMPRA Y ACEPTACIÓN COMERCIAL (ART. 97 CÓDIGO DE COMERCIO)\n\n" .
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada por {{REPRESENTANTE_LEGAL}}, y {{NOMBRE}}, RUT {{RUT}}, formalizan:\n\n" .
+                        "PRIMERO: ACEPTACIÓN COMERCIAL Y ALCANCE\n" .
+                        "Se aprueba y acepta la Orden de Compra N° {{NUMERO_OC}}, por el siguiente suministro o servicio: {{ALCANCE_PROPUESTA}}.\n\n" .
+                        "SEGUNDO: MONTO, PLAZO DE ENTREGA Y FACTURACIÓN\n" .
+                        "Monto total convenido: {{MONTO_TOTAL}}. Plazo máximo de entrega o ejecución: {{PLAZO_ENTREGA}}, contra emisión de factura electrónica conforme a la Ley N° 19.983." . $sigBilateral
                 ];
 
             default:
                 return [
-                    'titulo' => 'Contrato Base Personalizado - Empresa',
+                    'titulo' => 'Instrumento Legal Corporativo - SinNotario.cl',
                     'categoria' => 'comercial',
-                    'cuerpo_texto' => "PRIMERO: COMPARECENCIA\n" .
-                        "En Santiago de Chile, comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, y don/doña {{NOMBRE}}, cédula de identidad N° {{RUT}}, correo {{EMAIL}}.\n\n" .
-                        "SEGUNDO: OBJETO DEL ACUERDO\n" .
-                        "Las partes convienen formalizar el presente acuerdo en el marco de sus relaciones corporativas, acordando las condiciones aquí estipuladas.\n\n" .
-                        "TERCERO: OBLIGACIONES Y CUMPLIMIENTO\n" .
-                        "Las partes se comprometen a ejecutar fielmente lo acordado bajo el principio de buena fe legal.\n\n" .
-                        "CUARTO: FIRMA ELECTRÓNICA Y DOMICILIO\n" .
-                        "El presente instrumento se suscribe con firma electrónica conforme a la Ley N° 19.799, fijando las partes su domicilio en la ciudad de Santiago."
+                    'cuerpo_texto' => "INSTRUMENTO PRIVADO CORPORATIVO (LEY N° 19.799)\n\n" .
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada legalmente por {{REPRESENTANTE_LEGAL}}, y don/doña {{NOMBRE}}, cédula de identidad N° {{RUT}}, correo {{EMAIL}}.\n\n" .
+                        "PRIMERO: OBJETO DEL ACUERDO\n" .
+                        "Las partes convienen formalizar el presente acuerdo en el marco de sus relaciones corporativas, acordando las condiciones estipuladas en este documento.\n\n" .
+                        "SEGUNDO: OBLIGACIONES Y CUMPLIMIENTO DE BUENA FE\n" .
+                        "Las partes se obligan a ejecutar fielmente lo acordado conforme al Artículo 1545 y 1546 del Código Civil.\n\n" .
+                        "TERCERO: VALIDEZ ELECTRÓNICA Y DOMICILIO\n" .
+                        "El presente instrumento se suscribe con firma electrónica conforme a la Ley N° 19.799, fijando las partes domicilio en {{CIUDAD_FIRMA}}." . $sigBilateral
                 ];
         }
     }
