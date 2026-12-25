@@ -946,33 +946,33 @@ class MercadoPagoService {
                 $asunto = "Pago Confirmado y Comprobante: Enlace para firmar {$docTitle} ({$vCode})";
                 $opDisplay = $mpPayId !== '' ? htmlspecialchars($mpPayId) : htmlspecialchars($extRef);
                 $siiLegend = $isFactura
-                    ? "Solicitud de <strong style='color:#38BDF8;'>Factura Electrónica Afecta (DTE 33)</strong> registrada para RUT <strong>" . htmlspecialchars($order['billing_rut'] ?? '') . "</strong>. El documento tributario oficial SII será remitido al correo de facturación. <span style='color:#FBBF24;'>(Nota: compras realizadas desde el día 27 de cada mes se facturan con fecha del mes siguiente).</span>"
-                    : "Comprobante de pago electrónico procesado por <strong style='color:#FFFFFF;'>Mercado Pago Chile</strong> (<strong style='color:#34D399;'>Operación N° {$opDisplay}</strong>), <strong style='color:#34D399;'>válido legalmente como Boleta de Ventas y Servicios</strong> e informado al SII (Código 48 RCV) según <strong>Res. Ex. SII N° 176/2020</strong>.";
+                    ? "Solicitud de <strong style='color:#0284C7;'>Factura Electrónica Afecta (DTE 33)</strong> registrada para RUT <strong style='color:#0F172A;'>" . htmlspecialchars($order['billing_rut'] ?? '') . "</strong>. El documento tributario oficial SII será remitido al correo de facturación. <span style='color:#B45309;'>(Nota: compras realizadas desde el día 27 de cada mes se facturan con fecha del mes siguiente).</span>"
+                    : "Comprobante de pago electrónico procesado por <strong style='color:#0F172A;'>Mercado Pago Chile</strong> (<strong style='color:#059669;'>Operación N° {$opDisplay}</strong>), <strong style='color:#059669;'>válido legalmente como Boleta de Ventas y Servicios</strong> e informado al SII (Código 48 RCV) según <strong style='color:#0F172A;'>Res. Ex. SII N° 176/2020</strong>.";
 
                 $voucherBlock = $isPrimaryPayer ? "
-                    <div style='background-color:#030816; border:1px solid #1E3A5F; border-left:4px solid #34D399; border-radius:12px; padding:16px 18px; margin:20px 0;'>
-                        <div style='font-size:11px; color:#34D399; font-weight:800; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:8px;'>
+                    <div style='background-color:#F0FDF4; border:1px solid #BBF7D0; border-left:4px solid #059669; border-radius:10px; padding:16px 18px; margin:20px 0;'>
+                        <div style='font-size:11px; color:#15803D; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:8px;'>
                             Comprobante de Pago Electrónico &bull; " . ($isFactura ? "DTE 33 SII" : "Voucher SII Res. Ex. 176/2020") . "
                         </div>
-                        <table border='0' cellpadding='0' cellspacing='0' width='100%' style='font-size:13px; color:#CBD5E1;'>
+                        <table border='0' cellpadding='0' cellspacing='0' width='100%' style='font-size:13.5px; color:#334155;'>
                             <tr>
-                                <td style='padding:3px 0; color:#94A3B8;'>N° Operación Mercado Pago:</td>
-                                <td align='right' style='padding:3px 0; font-family:monospace; font-weight:800; color:#34D399;'>{$opDisplay}</td>
+                                <td style='padding:3px 0; color:#475569;'>N° Operación Mercado Pago:</td>
+                                <td align='right' style='padding:3px 0; font-family:monospace; font-weight:700; color:#059669;'>{$opDisplay}</td>
                             </tr>
                             <tr>
-                                <td style='padding:3px 0; color:#94A3B8;'>Orden Interna / Folio Doc:</td>
-                                <td align='right' style='padding:3px 0; font-family:monospace; color:#F8FAFC;'>" . htmlspecialchars($extRef) . " / " . htmlspecialchars($vCode) . "</td>
+                                <td style='padding:3px 0; color:#475569;'>Orden Interna / Folio Doc:</td>
+                                <td align='right' style='padding:3px 0; font-family:monospace; color:#0F172A;'>" . htmlspecialchars($extRef) . " / " . htmlspecialchars($vCode) . "</td>
                             </tr>
                             <tr>
-                                <td style='padding:3px 0; color:#94A3B8;'>Neto / IVA (19%):</td>
-                                <td align='right' style='padding:3px 0; font-family:monospace; color:#CBD5E1;'>$" . number_format($montoNeto, 0, ',', '.') . " / $" . number_format($montoIva, 0, ',', '.') . " CLP</td>
+                                <td style='padding:3px 0; color:#475569;'>Neto / IVA (19%):</td>
+                                <td align='right' style='padding:3px 0; font-family:monospace; color:#334155;'>$" . number_format($montoNeto, 0, ',', '.') . " / $" . number_format($montoIva, 0, ',', '.') . " CLP</td>
                             </tr>
                             <tr>
-                                <td style='padding:6px 0 2px; border-top:1px solid #162B4D; font-weight:700; color:#FFFFFF;'>Total Pagado:</td>
-                                <td align='right' style='padding:6px 0 2px; border-top:1px solid #162B4D; font-family:monospace; font-weight:900; font-size:15px; color:#34D399;'>{$montoFmt} CLP</td>
+                                <td style='padding:6px 0 2px; border-top:1px solid #BBF7D0; font-weight:700; color:#0F172A;'>Total Pagado:</td>
+                                <td align='right' style='padding:6px 0 2px; border-top:1px solid #BBF7D0; font-family:monospace; font-weight:800; font-size:15px; color:#15803D;'>{$montoFmt} CLP</td>
                             </tr>
                         </table>
-                        <p style='margin:10px 0 0; font-size:11.5px; color:#94A3B8; line-height:1.5; border-top:1px dashed #1E293B; padding-top:8px;'>
+                        <p style='margin:10px 0 0; font-size:11.5px; color:#475569; line-height:1.5; border-top:1px dashed #BBF7D0; padding-top:8px;'>
                             {$siiLegend}
                         </p>
                     </div>
@@ -980,7 +980,7 @@ class MercadoPagoService {
 
                 $voucherCta = ($isPrimaryPayer && $extRef !== '') ? "
                     <div style='text-align:center; margin:0 0 22px;'>
-                        <a href='{$voucherUrl}' style='background-color:#0F172A; border:1px solid #38BDF8; color:#7DD3FC; text-decoration:none; padding:9px 20px; border-radius:8px; font-weight:700; font-size:13px; display:inline-block;'>
+                        <a href='{$voucherUrl}' style='background-color:#FFFFFF; border:1px solid #CBD5E1; color:#0F172A; text-decoration:none; padding:9px 20px; border-radius:8px; font-weight:600; font-size:13px; display:inline-block;'>
                             Ver / Imprimir Comprobante de Pago (PDF)
                         </a>
                     </div>
@@ -988,28 +988,28 @@ class MercadoPagoService {
 
                 $htmlBody = "
                     <div style='margin-bottom:16px;'>
-                        <span style='display:inline-block; background-color:#063229; border:1px solid #10B981; color:#34D399; font-size:11px; font-weight:800; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
+                        <span style='display:inline-block; background-color:#DCFCE7; border:1px solid #BBF7D0; color:#15803D; font-size:11px; font-weight:700; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
                             Pago Electrónico Acreditado &bull; Enlace de Firma
                         </span>
                     </div>
-                    <p style='font-size:17px; color:#F8FAFC; margin:0 0 12px; font-weight:700;'>Hola <strong style='color:#FFFFFF;'>" . htmlspecialchars($nombre) . "</strong>,</p>
-                    <p style='font-size:14px; color:#CBD5E1; line-height:1.65; margin:0 0 16px;'>
-                        Confirmamos la acreditación del pago por <strong style='color:#34D399;'>{$montoFmt} CLP</strong> para la certificación y firma digital del documento <strong style='color:#FFFFFF;'>" . htmlspecialchars($docTitle) . "</strong> (Folio: <strong style='color:#38BDF8;'>" . htmlspecialchars($vCode) . "</strong>).
+                    <p style='font-size:17px; color:#0F172A; margin:0 0 12px; font-weight:700;'>Hola <strong style='color:#0F172A;'>" . htmlspecialchars($nombre) . "</strong>,</p>
+                    <p style='font-size:14.5px; color:#334155; line-height:1.65; margin:0 0 16px;'>
+                        Confirmamos la acreditación del pago por <strong style='color:#059669;'>{$montoFmt} CLP</strong> para la certificación y firma digital del documento <strong style='color:#0F172A;'>" . htmlspecialchars($docTitle) . "</strong> (Folio: <strong style='color:#0284C7;'>" . htmlspecialchars($vCode) . "</strong>).
                     </p>
                     {$voucherBlock}
-                    <div style='background-color:#040B1A; border:1px solid #1E3A5F; border-left:4px solid #38BDF8; padding:14px 16px; margin:18px 0; border-radius:10px;'>
-                        <p style='margin:0; font-size:13.5px; font-weight:800; color:#F8FAFC;'>Tu trámite está 100% resguardado en Bóveda Criptográfica</p>
-                        <p style='margin:5px 0 0; font-size:13px; color:#CBD5E1; line-height:1.55;'>Puedes ingresar o reanudar el estampado de tu firma electrónica en cualquier momento desde el siguiente acceso seguro:</p>
+                    <div style='background-color:#F8FAFC; border:1px solid #E2E8F0; border-left:4px solid #0284C7; padding:14px 16px; margin:18px 0; border-radius:10px;'>
+                        <p style='margin:0; font-size:13.5px; font-weight:700; color:#0F172A;'>Tu trámite está 100% resguardado en Bóveda Criptográfica</p>
+                        <p style='margin:5px 0 0; font-size:13px; color:#334155; line-height:1.55;'>Puedes ingresar o reanudar el estampado de tu firma electrónica en cualquier momento desde el siguiente acceso seguro:</p>
                     </div>
 
                     <div style='text-align:center; margin:24px 0 14px;'>
-                        <a href='{$signingUrl}' style='background-color:#0284C7; background-image:linear-gradient(135deg, #0284C7 0%, #10B981 100%); color:#FFFFFF; text-decoration:none; padding:13px 28px; border-radius:10px; font-weight:800; display:inline-block; font-size:15px;'>
+                        <a href='{$signingUrl}' style='background-color:#0284C7; color:#FFFFFF; text-decoration:none; padding:13px 28px; border-radius:8px; font-weight:700; display:inline-block; font-size:14.5px;'>
                             Continuar y Firmar Documento
                         </a>
                     </div>
                     {$voucherCta}
-                    <p style='font-size:12px; color:#94A3B8; margin:16px 0 0; border-top:1px solid #1E293B; padding-top:14px;'>
-                        Verificación pública permanente con el código <strong style='color:#F8FAFC;'>" . htmlspecialchars($vCode) . "</strong> en <a href='{$siteUrl}/verificar.php' style='color:#38BDF8;'>{$siteUrl}/verificar.php</a>.
+                    <p style='font-size:12px; color:#64748B; margin:16px 0 0; border-top:1px solid #E2E8F0; padding-top:14px;'>
+                        Verificación pública permanente con el código <strong style='color:#0F172A;'>" . htmlspecialchars($vCode) . "</strong> en <a href='{$siteUrl}/verificar.php' style='color:#0284C7;'>{$siteUrl}/verificar.php</a>.
                     </p>
                 ";
                 MailService::send($email, $asunto, $htmlBody);
@@ -1086,50 +1086,50 @@ class MercadoPagoService {
             $asunto = "Recarga Acreditada y Comprobante: Se han abonado {$firmasAcreditadas} firmas a {$razonSocial}";
             $htmlBody = "
                 <div style='margin-bottom:16px;'>
-                    <span style='display:inline-block; background-color:#063229; border:1px solid #10B981; color:#34D399; font-size:11px; font-weight:800; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
+                    <span style='display:inline-block; background-color:#DCFCE7; border:1px solid #BBF7D0; color:#15803D; font-size:11px; font-weight:700; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
                         Recarga B2B Acreditada &bull; Comprobante Electrónico
                     </span>
                 </div>
-                <p style='font-size:17px; color:#F8FAFC; margin:0 0 12px; font-weight:700;'>Estimado(a) <strong style='color:#FFFFFF;'>" . htmlspecialchars($repNombre) . "</strong>,</p>
-                <p style='font-size:14px; color:#CBD5E1; line-height:1.65; margin:0 0 18px;'>
-                    Confirmamos la recepción del pago electrónico por <strong style='color:#34D399;'>{$montoTotalFmt} CLP</strong> para la recarga corporativa de firmas digitales de <strong style='color:#38BDF8;'>" . htmlspecialchars($razonSocial) . "</strong> (RUT: <strong style='color:#FFFFFF;'>" . htmlspecialchars($comp['rut']) . "</strong>).
+                <p style='font-size:17px; color:#0F172A; margin:0 0 12px; font-weight:700;'>Estimado(a) <strong style='color:#0F172A;'>" . htmlspecialchars($repNombre) . "</strong>,</p>
+                <p style='font-size:14.5px; color:#334155; line-height:1.65; margin:0 0 18px;'>
+                    Confirmamos la recepción del pago electrónico por <strong style='color:#059669;'>{$montoTotalFmt} CLP</strong> para la recarga corporativa de firmas digitales de <strong style='color:#0284C7;'>" . htmlspecialchars($razonSocial) . "</strong> (RUT: <strong style='color:#0F172A;'>" . htmlspecialchars($comp['rut']) . "</strong>).
                 </p>
                 
-                <div style='background-color:#030816; border:1px solid #1E3A5F; border-left:4px solid #34D399; padding:16px 18px; margin:20px 0; border-radius:12px;'>
-                    <div style='margin:0 0 8px; font-size:12px; font-weight:800; color:#34D399; text-transform:uppercase; letter-spacing:0.8px;'>Detalle de Bolsa &amp; Comprobante Mercado Pago</div>
-                    <table border='0' cellpadding='0' cellspacing='0' width='100%' style='font-size:13px; color:#CBD5E1;'>
+                <div style='background-color:#F0FDF4; border:1px solid #BBF7D0; border-left:4px solid #059669; padding:16px 18px; margin:20px 0; border-radius:10px;'>
+                    <div style='margin:0 0 8px; font-size:11.5px; font-weight:700; color:#15803D; text-transform:uppercase; letter-spacing:0.8px;'>Detalle de Bolsa &amp; Comprobante Mercado Pago</div>
+                    <table border='0' cellpadding='0' cellspacing='0' width='100%' style='font-size:13.5px; color:#334155;'>
                         <tr>
-                            <td style='padding:3px 0; color:#94A3B8;'>N° Operación Mercado Pago:</td>
-                            <td align='right' style='padding:3px 0; font-family:monospace; font-weight:800; color:#34D399;'>{$opDisplay}</td>
+                            <td style='padding:3px 0; color:#475569;'>N° Operación Mercado Pago:</td>
+                            <td align='right' style='padding:3px 0; font-family:monospace; font-weight:700; color:#059669;'>{$opDisplay}</td>
                         </tr>
                         <tr>
-                            <td style='padding:3px 0; color:#94A3B8;'>Firmas Acreditadas / Nuevo Saldo:</td>
-                            <td align='right' style='padding:3px 0; font-weight:700; color:#FFFFFF;'>+{$firmasAcreditadas} firmas (Disponible: {$nuevoSaldo})</td>
+                            <td style='padding:3px 0; color:#475569;'>Firmas Acreditadas / Nuevo Saldo:</td>
+                            <td align='right' style='padding:3px 0; font-weight:700; color:#0F172A;'>+{$firmasAcreditadas} firmas (Disponible: {$nuevoSaldo})</td>
                         </tr>
                         <tr>
-                            <td style='padding:3px 0; color:#94A3B8;'>Monto Neto / IVA (19%):</td>
-                            <td align='right' style='padding:3px 0; font-family:monospace; color:#CBD5E1;'>$" . number_format($montoNetoInt, 0, ',', '.') . " / $" . number_format($montoIvaInt, 0, ',', '.') . " CLP</td>
+                            <td style='padding:3px 0; color:#475569;'>Monto Neto / IVA (19%):</td>
+                            <td align='right' style='padding:3px 0; font-family:monospace; color:#334155;'>$" . number_format($montoNetoInt, 0, ',', '.') . " / $" . number_format($montoIvaInt, 0, ',', '.') . " CLP</td>
                         </tr>
                         <tr>
-                            <td style='padding:6px 0 2px; border-top:1px solid #162B4D; font-weight:700; color:#FFFFFF;'>Total Pagado:</td>
-                            <td align='right' style='padding:6px 0 2px; border-top:1px solid #162B4D; font-family:monospace; font-weight:900; font-size:15px; color:#34D399;'>{$montoTotalFmt} CLP</td>
+                            <td style='padding:6px 0 2px; border-top:1px solid #BBF7D0; font-weight:700; color:#0F172A;'>Total Pagado:</td>
+                            <td align='right' style='padding:6px 0 2px; border-top:1px solid #BBF7D0; font-family:monospace; font-weight:800; font-size:15px; color:#15803D;'>{$montoTotalFmt} CLP</td>
                         </tr>
                     </table>
-                    <p style='margin:10px 0 0; font-size:11.5px; color:#94A3B8; line-height:1.5; border-top:1px dashed #1E293B; padding-top:8px;'>
-                        Transacción acreditada electrónicamente vía Mercado Pago Chile (Operación N° <strong style='color:#FFFFFF;'>{$opDisplay}</strong>). La <strong style='color:#38BDF8;'>Factura Electrónica Afecta (DTE 33)</strong> correspondiente a <strong style='color:#FFFFFF;'>" . htmlspecialchars($razonSocial) . "</strong> (RUT " . htmlspecialchars($comp['rut']) . ") será emitida a través del portal SII. <span style='color:#FBBF24;'>(Aviso: compras realizadas desde el día 27 de cada mes serán facturadas con fecha del mes siguiente).</span>
+                    <p style='margin:10px 0 0; font-size:11.5px; color:#475569; line-height:1.5; border-top:1px dashed #BBF7D0; padding-top:8px;'>
+                        Transacción acreditada electrónicamente vía Mercado Pago Chile (Operación N° <strong style='color:#0F172A;'>{$opDisplay}</strong>). La <strong style='color:#0284C7;'>Factura Electrónica Afecta (DTE 33)</strong> correspondiente a <strong style='color:#0F172A;'>" . htmlspecialchars($razonSocial) . "</strong> (RUT " . htmlspecialchars($comp['rut']) . ") será emitida a través del portal SII. <span style='color:#B45309;'>(Aviso: compras realizadas desde el día 27 de cada mes serán facturadas con fecha del mes siguiente).</span>
                     </p>
                 </div>
 
                 <div style='text-align:center; margin:24px 0 14px;'>
-                    <a href='{$b2bUrl}' style='background-color:#0284C7; background-image:linear-gradient(135deg, #0284C7 0%, #10B981 100%); color:#FFFFFF; text-decoration:none; padding:12px 26px; border-radius:10px; font-weight:800; display:inline-block; font-size:14px; margin:4px;'>
+                    <a href='{$b2bUrl}' style='background-color:#0284C7; color:#FFFFFF; text-decoration:none; padding:12px 26px; border-radius:8px; font-weight:700; display:inline-block; font-size:14px; margin:4px;'>
                         Ir al Panel Corporativo de Empresas
                     </a>
-                    <a href='{$voucherUrl}' style='background-color:#0F172A; border:1px solid #38BDF8; color:#7DD3FC; text-decoration:none; padding:11px 22px; border-radius:10px; font-weight:700; display:inline-block; font-size:13px; margin:4px;'>
+                    <a href='{$voucherUrl}' style='background-color:#FFFFFF; border:1px solid #CBD5E1; color:#0F172A; text-decoration:none; padding:11px 22px; border-radius:8px; font-weight:600; display:inline-block; font-size:13px; margin:4px;'>
                         Ver Comprobante de Pago (PDF)
                     </a>
                 </div>
 
-                <p style='font-size:12.5px; color:#94A3B8; margin:16px 0 0; border-top:1px solid #1E293B; padding-top:14px;'>
+                <p style='font-size:12.5px; color:#64748B; margin:16px 0 0; border-top:1px solid #E2E8F0; padding-top:14px;'>
                     Ya puedes emitir contratos masivos vía nómina Excel/CSV y gestionar las carpetas digitales de tus colaboradores bajo la Ley N° 19.799.
                 </p>
             ";
@@ -1232,27 +1232,27 @@ class MercadoPagoService {
                 $asunto = "Rescata tu compra: Completa la activación de {$packName} en SinNotario.cl";
                 $htmlBody = "
                     <div style='margin-bottom:16px;'>
-                        <span style='display:inline-block; background-color:#2E1F05; border:1px solid #F59E0B; color:#FBBF24; font-size:11px; font-weight:800; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
+                        <span style='display:inline-block; background-color:#FEF3C7; border:1px solid #FDE68A; color:#B45309; font-size:11px; font-weight:700; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
                             Orden Reservada &bull; Pendiente de Pago
                         </span>
                     </div>
-                    <p style='font-size:17px; color:#F8FAFC; margin:0 0 12px; font-weight:700;'>Hola <strong style='color:#FFFFFF;'>" . htmlspecialchars($destinatarioNombre) . "</strong>,</p>
-                    <p style='font-size:14px; color:#CBD5E1; line-height:1.65; margin:0 0 16px;'>
-                        Notamos que iniciaste el proceso de activación de <strong style='color:#38BDF8;'>" . htmlspecialchars($packName) . "</strong> por <strong style='color:#FFFFFF;'>{$montoFmt} CLP</strong> para tu empresa.
+                    <p style='font-size:17px; color:#0F172A; margin:0 0 12px; font-weight:700;'>Hola <strong style='color:#0F172A;'>" . htmlspecialchars($destinatarioNombre) . "</strong>,</p>
+                    <p style='font-size:14.5px; color:#334155; line-height:1.65; margin:0 0 16px;'>
+                        Notamos que iniciaste el proceso de activación de <strong style='color:#0284C7;'>" . htmlspecialchars($packName) . "</strong> por <strong style='color:#0F172A;'>{$montoFmt} CLP</strong> para tu empresa.
                     </p>
                     
-                    <div style='background-color:#030816; border:1px solid #3B2F13; border-left:4px solid #F59E0B; padding:15px 18px; margin:20px 0; border-radius:10px;'>
-                        <p style='margin:0; font-size:14px; font-weight:800; color:#FBBF24;'>Tu bolsa de firmas sigue reservada y lista para activar</p>
-                        <p style='margin:6px 0 0; font-size:13px; color:#CBD5E1; line-height:1.55;'>Puedes retomar tu pago electrónico de forma 100% segura mediante Tarjeta de Débito, Crédito en cuotas o Saldo Mercado Pago.</p>
+                    <div style='background-color:#FFFBEB; border:1px solid #FDE68A; border-left:4px solid #D97706; padding:15px 18px; margin:20px 0; border-radius:10px;'>
+                        <p style='margin:0; font-size:14px; font-weight:700; color:#B45309;'>Tu bolsa de firmas sigue reservada y lista para activar</p>
+                        <p style='margin:6px 0 0; font-size:13.5px; color:#78350F; line-height:1.55;'>Puedes retomar tu pago electrónico de forma 100% segura mediante Tarjeta de Débito, Crédito en cuotas o Saldo Mercado Pago.</p>
                     </div>
 
                     <div style='text-align:center; margin:26px 0;'>
-                        <a href='{$resumeUrl}' style='background-color:#0284C7; background-image:linear-gradient(135deg, #0284C7 0%, #10B981 100%); color:#FFFFFF; text-decoration:none; padding:13px 30px; border-radius:10px; font-weight:800; display:inline-block; font-size:15px;'>
+                        <a href='{$resumeUrl}' style='background-color:#0284C7; color:#FFFFFF; text-decoration:none; padding:13px 30px; border-radius:8px; font-weight:700; display:inline-block; font-size:14.5px;'>
                             Completar Pago y Activar Firmas
                         </a>
                     </div>
 
-                    <p style='font-size:12px; color:#94A3B8; margin:16px 0 0; border-top:1px solid #1E293B; padding-top:14px;'>
+                    <p style='font-size:12px; color:#64748B; margin:16px 0 0; border-top:1px solid #E2E8F0; padding-top:14px;'>
                         Si necesitas asistencia ejecutiva para tu empresa, responde a este correo o contáctanos por WhatsApp al +56 9 8418 0479.
                     </p>
                 ";
@@ -1301,28 +1301,28 @@ class MercadoPagoService {
                     $asunto = "Rescata tu trámite: Completa la certificación de tu {$docTitle}";
                     $htmlBody = "
                         <div style='margin-bottom:16px;'>
-                            <span style='display:inline-block; background-color:#2E1F05; border:1px solid #F59E0B; color:#FBBF24; font-size:11px; font-weight:800; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
+                            <span style='display:inline-block; background-color:#FEF3C7; border:1px solid #FDE68A; color:#B45309; font-size:11px; font-weight:700; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
                                 Borrador Resguardado en Bóveda
                             </span>
                         </div>
-                        <p style='font-size:17px; color:#F8FAFC; margin:0 0 12px; font-weight:700;'>Hola <strong style='color:#FFFFFF;'>" . htmlspecialchars($destinatarioNombre) . "</strong>,</p>
-                        <p style='font-size:14px; color:#CBD5E1; line-height:1.65; margin:0 0 16px;'>
-                            Tu borrador de <strong style='color:#FFFFFF;'>" . htmlspecialchars($docTitle) . "</strong> (Folio: <strong style='color:#38BDF8;'>" . htmlspecialchars($vCode) . "</strong>) ya está redactado y resguardado en SinNotario.cl.
+                        <p style='font-size:17px; color:#0F172A; margin:0 0 12px; font-weight:700;'>Hola <strong style='color:#0F172A;'>" . htmlspecialchars($destinatarioNombre) . "</strong>,</p>
+                        <p style='font-size:14.5px; color:#334155; line-height:1.65; margin:0 0 16px;'>
+                            Tu borrador de <strong style='color:#0F172A;'>" . htmlspecialchars($docTitle) . "</strong> (Folio: <strong style='color:#0284C7;'>" . htmlspecialchars($vCode) . "</strong>) ya está redactado y resguardado en SinNotario.cl.
                         </p>
                         
-                        <div style='background-color:#030816; border:1px solid #3B2F13; border-left:4px solid #F59E0B; padding:15px 18px; margin:20px 0; border-radius:10px;'>
-                            <p style='margin:0; font-size:14px; font-weight:800; color:#FBBF24;'>No necesitas redactar nada de nuevo</p>
-                            <p style='margin:6px 0 0; font-size:13px; color:#CBD5E1; line-height:1.55;'>Puedes retomar tu pago electrónico de <strong style='color:#FFFFFF;'>{$montoFmt} CLP</strong> en cualquier momento para habilitar las firmas digitales certificadas (Ley N° 19.799) y recibir tu comprobante válido ante el SII.</p>
+                        <div style='background-color:#FFFBEB; border:1px solid #FDE68A; border-left:4px solid #D97706; padding:15px 18px; margin:20px 0; border-radius:10px;'>
+                            <p style='margin:0; font-size:14px; font-weight:700; color:#B45309;'>No necesitas redactar nada de nuevo</p>
+                            <p style='margin:6px 0 0; font-size:13.5px; color:#78350F; line-height:1.55;'>Puedes retomar tu pago electrónico de <strong style='color:#0F172A;'>{$montoFmt} CLP</strong> en cualquier momento para habilitar las firmas digitales certificadas (Ley N° 19.799) y recibir tu comprobante válido ante el SII.</p>
                         </div>
 
                         <div style='text-align:center; margin:26px 0;'>
-                            <a href='{$resumeUrl}' style='background-color:#0284C7; background-image:linear-gradient(135deg, #0284C7 0%, #10B981 100%); color:#FFFFFF; text-decoration:none; padding:13px 30px; border-radius:10px; font-weight:800; display:inline-block; font-size:15px;'>
+                            <a href='{$resumeUrl}' style='background-color:#0284C7; color:#FFFFFF; text-decoration:none; padding:13px 30px; border-radius:8px; font-weight:700; display:inline-block; font-size:14.5px;'>
                                 Reanudar Pago y Firmar Documento
                             </a>
                         </div>
 
-                        <p style='font-size:12px; color:#94A3B8; margin:16px 0 0; border-top:1px solid #1E293B; padding-top:14px;'>
-                            También puedes consultar tu trámite con el código <strong style='color:#F8FAFC;'>" . htmlspecialchars($vCode) . "</strong> en <a href='{$siteUrl}/verificar.php' style='color:#38BDF8;'>{$siteUrl}/verificar.php</a>.
+                        <p style='font-size:12px; color:#64748B; margin:16px 0 0; border-top:1px solid #E2E8F0; padding-top:14px;'>
+                            También puedes consultar tu trámite con el código <strong style='color:#0F172A;'>" . htmlspecialchars($vCode) . "</strong> en <a href='{$siteUrl}/verificar.php' style='color:#0284C7;'>{$siteUrl}/verificar.php</a>.
                         </p>
                     ";
                     MailService::send($destinatarioEmail, $asunto, $htmlBody);

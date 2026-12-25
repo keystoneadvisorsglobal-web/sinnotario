@@ -162,22 +162,22 @@ class AuthService {
             $subject = "Código de Verificación 2FA: {$otp} - SinNotario.cl";
             $html = "
                 <div style='margin-bottom:16px;'>
-                    <span style='display:inline-block; background-color:#0B2545; border:1px solid #38BDF8; color:#38BDF8; font-size:11px; font-weight:800; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
+                    <span style='display:inline-block; background-color:#E0F2FE; border:1px solid #BAE6FD; color:#0369A1; font-size:11px; font-weight:700; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
                         Autenticación 2FA &bull; Acceso a Bóveda
                     </span>
                 </div>
-                <p style='font-size:17px; color:#F8FAFC; margin:0 0 12px; font-weight:700;'>Hola <strong style='color:#FFFFFF;'>" . htmlspecialchars($nombre) . "</strong>,</p>
-                <p style='font-size:14px; color:#CBD5E1; line-height:1.65; margin:0 0 22px;'>
-                    Hemos recibido una solicitud para ingresar a tu <strong style='color:#FFFFFF;'>Bóveda Digital en SinNotario.cl</strong>. Ingresa el siguiente código de verificación de un solo uso para continuar:
+                <p style='font-size:17px; color:#0F172A; margin:0 0 12px; font-weight:700;'>Hola <strong style='color:#0F172A;'>" . htmlspecialchars($nombre) . "</strong>,</p>
+                <p style='font-size:14.5px; color:#334155; line-height:1.65; margin:0 0 22px;'>
+                    Hemos recibido una solicitud para ingresar a tu <strong style='color:#0F172A;'>Bóveda Digital en SinNotario.cl</strong>. Ingresa el siguiente código de verificación de un solo uso para continuar:
                 </p>
                 <div style='margin:26px 0; text-align:center;'>
-                    <span style='display:inline-block; font-size:32px; font-weight:900; letter-spacing:8px; color:#34D399; background-color:#030816; border:2px dashed #38BDF8; padding:14px 30px; border-radius:12px; font-family:monospace;'>
+                    <span style='display:inline-block; font-size:32px; font-weight:800; letter-spacing:8px; color:#0369A1; background-color:#F0F9FF; border:2px dashed #0284C7; padding:14px 30px; border-radius:10px; font-family:monospace;'>
                         " . htmlspecialchars($otp) . "
                     </span>
                 </div>
-                <p style='font-size:12.5px; color:#94A3B8; line-height:1.6; margin:20px 0 0; border-top:1px solid #1E293B; padding-top:14px;'>
-                    Este código es de uso único y <strong style='color:#F8FAFC;'>expira en 5 minutos</strong>.<br>
-                    Si no solicitaste este acceso, cambia tu contraseña o notifícanos en contacto@sinnotario.cl.
+                <p style='font-size:12.5px; color:#64748B; line-height:1.6; margin:20px 0 0; border-top:1px solid #E2E8F0; padding-top:14px;'>
+                    Este código es de uso único y <strong style='color:#0F172A;'>expira en 5 minutos</strong>.<br>
+                    Si no solicitaste este acceso, cambia tu contraseña o notifícanos en <a href='mailto:contacto@sinnotario.cl' style='color:#0284C7;'>contacto@sinnotario.cl</a>.
                 </p>
             ";
             return MailService::send($email, $subject, $html);
