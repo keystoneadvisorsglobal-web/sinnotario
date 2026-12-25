@@ -2025,21 +2025,21 @@ if ($externalRef || $orderIdParam) {
     <div id="companyModal" class="sn-modal-backdrop" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; z-index:9999; align-items:center; justify-content:center; padding:1rem;">
         <div class="sn-modal-vault" style="max-width:600px; width:94%; padding:2rem; max-height:92vh; overflow-y:auto;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.35rem;">
-                <h3 style="font-family:var(--font-display); font-weight:800; color:#FFFFFF; margin:0; font-size:1.3rem;">Perfil de Empresa & Plan Contratado</h3>
+                <h3 style="font-family:var(--font-display); font-weight:800; color:#FFFFFF; margin:0; font-size:1.3rem;">Configuración de Empresa &amp; Representante Legal</h3>
                 <button type="button" style="background:none; border:none; font-size:1.6rem; cursor:pointer; color:#CBD5E1;" onclick="closeCompanyModal()">&times;</button>
             </div>
             
-            <!-- Resumen de Plan y Costos -->
+            <!-- Resumen de Cuenta Prepago (Sin Planes Mensuales ni UF) -->
             <div style="background:rgba(4,10,24,0.85); border:1px solid rgba(186,230,253,0.22); border-radius:12px; padding:1rem 1.15rem; margin-bottom:1.5rem;">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                    <span style="font-weight:700; color:#E2E8F0; font-size:0.9rem;">Suscripción Corporativa Actual:</span>
-                    <span style="background:rgba(16,185,129,0.18); color:#6EE7B7; border:1px solid rgba(52,211,153,0.4); font-weight:800; font-size:0.76rem; padding:2px 9px; border-radius:999px;" id="modalPlanBadge">PLAN PYME ACTIVO</span>
+                    <span style="font-weight:700; color:#E2E8F0; font-size:0.9rem;">Modalidad de Operación B2B:</span>
+                    <span style="background:rgba(16,185,129,0.18); color:#6EE7B7; border:1px solid rgba(52,211,153,0.4); font-weight:800; font-size:0.76rem; padding:2px 9px; border-radius:999px;" id="modalPlanBadge">CUENTA PREPAGO ACTIVA</span>
                 </div>
                 <div style="font-size:0.84rem; color:#CBD5E1; display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                    <div>Cupo Base: <strong style="color:#FFFFFF;" id="modalPlanCupo">50 firmas / mes</strong></div>
-                    <div>Costo Base: <strong style="color:#FFFFFF;" id="modalPlanCosto">2.50 UF + IVA / mes</strong></div>
-                    <div>Consumo Actual: <strong style="color:#7DD3FC;" id="modalPlanConsumo">0 firmas</strong></div>
-                    <div>Firma Adicional: <strong style="color:#FFFFFF;" id="modalPlanExtra">$2.490 CLP</strong></div>
+                    <div>Saldo Simple (FES): <strong style="color:#34D399;" id="modalSaldoFes">0 firmas</strong></div>
+                    <div>Saldo Avanzada (FEA): <strong style="color:#38BDF8;" id="modalSaldoFea">0 firmas</strong></div>
+                    <div>Firmas Consumidas: <strong style="color:#FFFFFF;" id="modalPlanConsumo">0 firmas</strong></div>
+                    <div>Vigencia Créditos: <strong style="color:#6EE7B7;">Sin vencimiento (Sin mensualidad)</strong></div>
                 </div>
             </div>
 
@@ -2073,9 +2073,9 @@ if ($externalRef || $orderIdParam) {
                     </div>
                 </div>
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
-                    <a href="https://wa.me/56984180479?text=Hola,%20solicito%20ampliar%20el%20cupo%20de%20firmas%20de%20mi%20plan%20empresas%20en%20SinNotario.cl" target="_blank" style="font-size:0.85rem; color:#7DD3FC; font-weight:700; text-decoration:underline;">
-                        <i class="fas fa-arrow-up"></i> Ampliar Plan o Cupo
-                    </a>
+                    <button type="button" onclick="closeCompanyModal(); openRechargeModal('PACK_FES_50');" style="background:none; border:none; padding:0; font-size:0.85rem; color:#7DD3FC; font-weight:700; text-decoration:underline; cursor:pointer;">
+                        <i class="fas fa-shopping-bag"></i> Recargar Bolsa Prepago
+                    </button>
                     <div style="display:flex; gap:0.5rem;">
                         <button type="button" class="btn-cta sn-btn-ghost" style="padding:8px 16px;" onclick="closeCompanyModal()">Cancelar</button>
                         <button type="submit" class="btn-cta btn-gold" style="padding:8px 18px;">Guardar Configuración</button>
@@ -2985,6 +2985,17 @@ if ($externalRef || $orderIdParam) {
         }
 
         function openCompanyModal() {
+            if (typeof currentCompany === 'object' && currentCompany) {
+                const fes = parseInt(currentCompany.saldo_firmas_prepago || 0, 10);
+                const fea = parseInt(currentCompany.saldo_firmas_fea || 0, 10);
+                const used = parseInt(currentCompany.firmas_utilizadas || 0, 10);
+                const elFes = document.getElementById('modalSaldoFes');
+                const elFea = document.getElementById('modalSaldoFea');
+                const elUsed = document.getElementById('modalPlanConsumo');
+                if (elFes) elFes.textContent = `${fes} firmas`;
+                if (elFea) elFea.textContent = `${fea} firmas`;
+                if (elUsed) elUsed.textContent = `${used} firmas`;
+            }
             document.getElementById('companyModal').style.display = 'flex';
         }
 
