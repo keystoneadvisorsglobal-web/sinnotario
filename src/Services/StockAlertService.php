@@ -129,36 +129,36 @@ class StockAlertService {
             $siteUrl = class_exists('MailService') ? MailService::resolveSiteUrl() : 'https://sinnotario.cl';
             $htmlBody = "
                 <div style='margin-bottom:16px;'>
-                    <span style='display:inline-block; background-color:#3B0A13; border:1px solid #F43F5E; color:#FDA4AF; font-size:11px; font-weight:800; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
+                    <span style='display:inline-block; background-color:#FFE4E6; border:1px solid #FECDD3; color:#BE123C; font-size:11px; font-weight:700; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
                         Alerta de Abastecimiento &bull; Telemetría de Firmas
                     </span>
                 </div>
-                <p style='font-size:15px; color:#FDA4AF; font-weight:800; margin:0 0 16px;'>
+                <p style='font-size:15px; color:#BE123C; font-weight:700; margin:0 0 16px;'>
                     El stock disponible de firmas ha descendido por debajo del {$threshold}% del paquete activo.
                 </p>
-                <table style='width:100%; border-collapse:collapse; margin:18px 0; background-color:#030816; border:1px solid #1E3A5F; border-radius:10px; overflow:hidden; font-size:13px;'>
-                    <tr style='border-bottom:1px solid #162B4D;'>
-                        <td style='padding:10px 14px; color:#94A3B8; font-weight:700;'>Paquete Activo:</td>
-                        <td style='padding:10px 14px; color:#F8FAFC; font-weight:700;' align='right'>" . htmlspecialchars($nombreFirma) . "</td>
+                <table style='width:100%; border-collapse:collapse; margin:18px 0; background-color:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; overflow:hidden; font-size:13.5px;'>
+                    <tr style='border-bottom:1px solid #E2E8F0;'>
+                        <td style='padding:10px 14px; color:#475569; font-weight:600;'>Paquete Activo:</td>
+                        <td style='padding:10px 14px; color:#0F172A; font-weight:700;' align='right'>" . htmlspecialchars($nombreFirma) . "</td>
                     </tr>
-                    <tr style='border-bottom:1px solid #162B4D;'>
-                        <td style='padding:10px 14px; color:#94A3B8; font-weight:700;'>Firmas Restantes:</td>
-                        <td style='padding:10px 14px; color:#FDA4AF; font-weight:800;' align='right'>{$rem} firmas</td>
+                    <tr style='border-bottom:1px solid #E2E8F0;'>
+                        <td style='padding:10px 14px; color:#475569; font-weight:600;'>Firmas Restantes:</td>
+                        <td style='padding:10px 14px; color:#BE123C; font-weight:700;' align='right'>{$rem} firmas</td>
                     </tr>
-                    <tr style='border-bottom:1px solid #162B4D;'>
-                        <td style='padding:10px 14px; color:#94A3B8; font-weight:700;'>Total Contratado:</td>
-                        <td style='padding:10px 14px; color:#CBD5E1;' align='right'>{$tot} firmas</td>
+                    <tr style='border-bottom:1px solid #E2E8F0;'>
+                        <td style='padding:10px 14px; color:#475569; font-weight:600;'>Total Contratado:</td>
+                        <td style='padding:10px 14px; color:#334155;' align='right'>{$tot} firmas</td>
                     </tr>
                     <tr>
-                        <td style='padding:10px 14px; color:#94A3B8; font-weight:700;'>Porcentaje Disponible:</td>
-                        <td style='padding:10px 14px; color:#FBBF24; font-weight:800;' align='right'>{$pct}%</td>
+                        <td style='padding:10px 14px; color:#475569; font-weight:600;'>Porcentaje Disponible:</td>
+                        <td style='padding:10px 14px; color:#D97706; font-weight:700;' align='right'>{$pct}%</td>
                     </tr>
                 </table>
-                <p style='color:#CBD5E1; font-size:13.5px; line-height:1.6;'>
+                <p style='color:#334155; font-size:14px; line-height:1.6;'>
                     Para prevenir rechazos en el proceso de checkout y firma de clientes, gestiona la recarga del siguiente tramo en el proveedor mayorista.
                 </p>
                 <div style='text-align:center; margin-top:24px;'>
-                    <a href='{$siteUrl}/admin.php#integraciones' style='background-color:#0284C7; background-image:linear-gradient(135deg, #0284C7 0%, #10B981 100%); color:#FFFFFF; text-decoration:none; padding:12px 24px; border-radius:10px; font-weight:800; display:inline-block; font-size:14px;'>
+                    <a href='{$siteUrl}/admin.php#integraciones' style='background-color:#0284C7; color:#FFFFFF; text-decoration:none; padding:12px 24px; border-radius:8px; font-weight:700; display:inline-block; font-size:14px;'>
                         Abrir Telemetría en Consola Admin
                     </a>
                 </div>

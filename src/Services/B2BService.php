@@ -477,58 +477,58 @@ class B2BService {
                 if ($isSimulation) {
                     $emailSubject = "[PILOTO DE PRUEBA] Simulación de Firma: {$docTitle}";
                     $emailBody = "
-                        <div style='background-color:#2E1F05; border:1px dashed #F59E0B; border-radius:10px; padding:13px 16px; margin-bottom:18px;'>
-                            <strong style='color:#FBBF24; font-size:12.5px; text-transform:uppercase; letter-spacing:0.6px;'>Modo Simulación / Piloto de Ensayo B2B</strong>
-                            <p style='color:#FDE68A; font-size:12px; margin:5px 0 0; line-height:1.5;'>
+                        <div style='background-color:#FFFBEB; border:1px dashed #D97706; border-radius:10px; padding:13px 16px; margin-bottom:18px;'>
+                            <strong style='color:#B45309; font-size:12px; text-transform:uppercase; letter-spacing:0.6px;'>Modo Simulación / Piloto de Ensayo B2B</strong>
+                            <p style='color:#92400E; font-size:12.5px; margin:5px 0 0; line-height:1.5;'>
                                 Correo de prueba generado exclusivamente para validar el diseño, variables y flujo de firma antes de emitirlo formalmente a la nómina de trabajadores.
                             </p>
                         </div>
-                        <p style='font-size:16px; color:#F8FAFC; font-weight:700; margin:0 0 10px;'>
-                            Estimado(a) <strong style='color:#FFFFFF;'>" . htmlspecialchars($item['colaborador_nombre']) . "</strong>,
+                        <p style='font-size:16px; color:#0F172A; font-weight:700; margin:0 0 10px;'>
+                            Estimado(a) <strong style='color:#0F172A;'>" . htmlspecialchars($item['colaborador_nombre']) . "</strong>,
                         </p>
-                        <p style='font-size:14px; color:#CBD5E1; line-height:1.65; margin:0 0 16px;'>
-                            <strong style='color:#38BDF8;'>" . htmlspecialchars($empresaNombre) . "</strong> ha preparado el siguiente documento contractual en el marco de la prueba piloto de emisión masiva:
+                        <p style='font-size:14.5px; color:#334155; line-height:1.65; margin:0 0 16px;'>
+                            <strong style='color:#0284C7;'>" . htmlspecialchars($empresaNombre) . "</strong> ha preparado el siguiente documento contractual en el marco de la prueba piloto de emisión masiva:
                         </p>
-                        <div style='background-color:#030816; border:1px solid #1E3A5F; border-left:4px solid #38BDF8; border-radius:10px; padding:14px 16px; margin:18px 0; font-size:13px; color:#CBD5E1; line-height:1.7;'>
-                            <div>Documento: <strong style='color:#FFFFFF;'>" . htmlspecialchars($docTitle) . "</strong></div>
-                            <div>Certificación: <strong style='color:#34D399;'>" . htmlspecialchars($tipoLabel) . "</strong></div>
-                            <div>Folio Criptográfico: <strong style='color:#38BDF8; font-family:monospace;'>" . htmlspecialchars($code) . "</strong></div>
+                        <div style='background-color:#F8FAFC; border:1px solid #E2E8F0; border-left:4px solid #0284C7; border-radius:10px; padding:14px 16px; margin:18px 0; font-size:13.5px; color:#334155; line-height:1.7;'>
+                            <div>Documento: <strong style='color:#0F172A;'>" . htmlspecialchars($docTitle) . "</strong></div>
+                            <div>Certificación: <strong style='color:#059669;'>" . htmlspecialchars($tipoLabel) . "</strong></div>
+                            <div>Folio Criptográfico: <strong style='color:#0284C7; font-family:monospace;'>" . htmlspecialchars($code) . "</strong></div>
                         </div>
                         <div style='text-align:center; margin:26px 0;'>
-                            <a href='{$signUrl}' style='background-color:#0284C7; background-image:linear-gradient(135deg, #0284C7 0%, #10B981 100%); color:#FFFFFF; text-decoration:none; padding:13px 28px; border-radius:10px; font-weight:800; font-size:14px; display:inline-block;'>
+                            <a href='{$signUrl}' style='background-color:#0284C7; color:#FFFFFF; text-decoration:none; padding:13px 28px; border-radius:8px; font-weight:700; font-size:14.5px; display:inline-block;'>
                                 Abrir y Probar Enlace de Firma
                             </a>
                         </div>
-                        <p style='font-size:12px; color:#94A3B8; text-align:center; margin:0;'>
-                            Enlace directo: <a href='{$signUrl}' style='color:#38BDF8; word-break:break-all;'>{$signUrl}</a>
+                        <p style='font-size:12px; color:#64748B; text-align:center; margin:0;'>
+                            Enlace directo: <a href='{$signUrl}' style='color:#0284C7; word-break:break-all;'>{$signUrl}</a>
                         </p>
                     ";
                 } else {
                     $emailSubject = "Firma Requerida: {$docTitle} — {$empresaNombre}";
                     $emailBody = "
                         <div style='margin-bottom:16px;'>
-                            <span style='display:inline-block; background-color:#0B2545; border:1px solid #38BDF8; color:#38BDF8; font-size:11px; font-weight:800; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
+                            <span style='display:inline-block; background-color:#E0F2FE; border:1px solid #BAE6FD; color:#0369A1; font-size:11px; font-weight:700; padding:4px 12px; border-radius:999px; text-transform:uppercase; letter-spacing:0.8px;'>
                                 Documento Laboral Listo para Firma
                             </span>
                         </div>
-                        <p style='font-size:16px; color:#F8FAFC; font-weight:700; margin:0 0 10px;'>
-                            Hola <strong style='color:#FFFFFF;'>" . htmlspecialchars($item['colaborador_nombre']) . "</strong>,
+                        <p style='font-size:16px; color:#0F172A; font-weight:700; margin:0 0 10px;'>
+                            Hola <strong style='color:#0F172A;'>" . htmlspecialchars($item['colaborador_nombre']) . "</strong>,
                         </p>
-                        <p style='font-size:14px; color:#CBD5E1; line-height:1.65; margin:0 0 16px;'>
-                            <strong style='color:#38BDF8;'>" . htmlspecialchars($empresaNombre) . "</strong> ha emitido tu documento <strong style='color:#FFFFFF;'>" . htmlspecialchars($docTitle) . "</strong> con firma electrónica certificada bajo la Ley N° 19.799.
+                        <p style='font-size:14.5px; color:#334155; line-height:1.65; margin:0 0 16px;'>
+                            <strong style='color:#0284C7;'>" . htmlspecialchars($empresaNombre) . "</strong> ha emitido tu documento <strong style='color:#0F172A;'>" . htmlspecialchars($docTitle) . "</strong> con firma electrónica certificada bajo la Ley N° 19.799.
                         </p>
-                        <div style='background-color:#030816; border:1px solid #1E3A5F; border-left:4px solid #34D399; border-radius:10px; padding:14px 16px; margin:18px 0; font-size:13px; color:#CBD5E1; line-height:1.7;'>
-                            <div>Documento: <strong style='color:#FFFFFF;'>" . htmlspecialchars($docTitle) . "</strong></div>
-                            <div>Certificación: <strong style='color:#34D399;'>" . htmlspecialchars($tipoLabel) . "</strong></div>
-                            <div>Folio Criptográfico: <strong style='color:#38BDF8; font-family:monospace;'>" . htmlspecialchars($code) . "</strong></div>
+                        <div style='background-color:#F0FDF4; border:1px solid #BBF7D0; border-left:4px solid #059669; border-radius:10px; padding:14px 16px; margin:18px 0; font-size:13.5px; color:#334155; line-height:1.7;'>
+                            <div>Documento: <strong style='color:#0F172A;'>" . htmlspecialchars($docTitle) . "</strong></div>
+                            <div>Certificación: <strong style='color:#059669;'>" . htmlspecialchars($tipoLabel) . "</strong></div>
+                            <div>Folio Criptográfico: <strong style='color:#0284C7; font-family:monospace;'>" . htmlspecialchars($code) . "</strong></div>
                         </div>
                         <div style='text-align:center; margin:26px 0;'>
-                            <a href='{$signUrl}' style='background-color:#0284C7; background-image:linear-gradient(135deg, #0284C7 0%, #10B981 100%); color:#FFFFFF; text-decoration:none; padding:13px 28px; border-radius:10px; font-weight:800; font-size:14px; display:inline-block;'>
+                            <a href='{$signUrl}' style='background-color:#0284C7; color:#FFFFFF; text-decoration:none; padding:13px 28px; border-radius:8px; font-weight:700; font-size:14.5px; display:inline-block;'>
                                 Revisar y Estampar Firma Digital
                             </a>
                         </div>
-                        <p style='font-size:12px; color:#94A3B8; text-align:center; margin:0;'>
-                            Enlace directo: <a href='{$signUrl}' style='color:#38BDF8; word-break:break-all;'>{$signUrl}</a>
+                        <p style='font-size:12px; color:#64748B; text-align:center; margin:0;'>
+                            Enlace directo: <a href='{$signUrl}' style='color:#0284C7; word-break:break-all;'>{$signUrl}</a>
                         </p>
                     ";
                 }
