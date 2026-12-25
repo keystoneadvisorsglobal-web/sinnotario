@@ -297,6 +297,19 @@ class IdokFirmaYaProvider implements SigningProviderInterface {
     }
 
     /**
+     * Aplica blindaje criptográfico estricto TLS 1.2 / TLS 1.3 (prohibiendo TLS 1.0 y TLS 1.1)
+     * conforme al requisito de seguridad de IDOK / FirmaYa (OpenSSL 3.5 + cURL).
+     */
+    private static function applyStrictTlsOptions($ch): void {
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+        if (defined('CURL_SSLVERSION_TLSv1_2')) {
+            // En libcurl >= 7.54, CURL_SSLVERSION_TLSv1_2 fija TLS 1.2 como piso mínimo y negocia TLS 1.3 por defecto
+            curl_setopt($ch, CURLOPT_SSLVERSION, CURL_SSLVERSION_TLSv1_2);
+        }
+    }
+
+    /**
      * Ejecuta petición HTTP POST autenticada contra FirmaYa Business API (TLS estricto verificado)
      */
     private function postSpotApi(string $endpointPath, array $payload): array {
@@ -315,8 +328,7 @@ class IdokFirmaYaProvider implements SigningProviderInterface {
         curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
         curl_setopt($ch, CURLOPT_TIMEOUT, 45);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+        self::applyStrictTlsOptions($ch);
 
         $resp = curl_exec($ch);
         $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -404,8 +416,7 @@ class IdokFirmaYaProvider implements SigningProviderInterface {
             'Authorization: Bearer ' . $cleanFesToken
         ]);
         curl_setopt($ch, CURLOPT_TIMEOUT, 60);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+        self::applyStrictTlsOptions($ch);
 
         $resp = curl_exec($ch);
         $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -457,8 +468,7 @@ class IdokFirmaYaProvider implements SigningProviderInterface {
             'password' => $password
         ]);
         curl_setopt($ch, CURLOPT_TIMEOUT, 20);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+        self::applyStrictTlsOptions($ch);
 
         $resp = curl_exec($ch);
         $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -522,8 +532,7 @@ class IdokFirmaYaProvider implements SigningProviderInterface {
             'Authorization: Bearer ' . self::extractCleanJwt($this->fesAuthToken)
         ]);
         curl_setopt($ch, CURLOPT_TIMEOUT, 30);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+        self::applyStrictTlsOptions($ch);
 
         $resp = curl_exec($ch);
         $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -572,8 +581,7 @@ class IdokFirmaYaProvider implements SigningProviderInterface {
             'Authorization: Bearer ' . $cleanJwt
         ]);
         curl_setopt($ch, CURLOPT_TIMEOUT, 12);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+        self::applyStrictTlsOptions($ch);
 
         $resp = curl_exec($ch);
         $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
