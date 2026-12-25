@@ -1187,6 +1187,90 @@ if ($externalRef || $orderIdParam) {
                 </div>
             </div>
 
+            <!-- Vitrina Comercial B2B: 25 Plantillas Oficiales para RRHH, Compliance y Operaciones (SOL-0509) -->
+            <div id="catalogo-b2b" style="margin-bottom:3.5rem;">
+                <div style="text-align:center; margin-bottom:2rem;">
+                    <span style="display:inline-flex; align-items:center; gap:7px; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.42); color:#BAE6FD; padding:5px 14px; border-radius:999px; font-size:0.75rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.8rem;">
+                        <i class="fas fa-layer-group" style="color:#38BDF8;"></i> Catálogo Corporativo Ampliado &bull; 25 Instrumentos Legales
+                    </span>
+                    <h3 style="font-family:var(--font-display); font-size:2rem; font-weight:900; color:#FFFFFF; margin:0 0 0.5rem;">
+                        Todo el Ciclo de RRHH, Compliance y Operaciones en 1 Clic
+                    </h3>
+                    <p style="color:#CBD5E1; font-size:0.98rem; max-width:740px; margin:0 auto; line-height:1.55;">
+                        Además de los 13 contratos base, tu empresa dispone de <strong>12 nuevas plantillas laborales y corporativas</strong> listas para emisión masiva por Excel/CSV o edición personalizada.
+                    </p>
+                </div>
+
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1.15rem;">
+                    <div class="sn-vault-card" style="padding:1.35rem; border-top:3px solid #38BDF8;">
+                        <div style="font-size:0.72rem; font-weight:800; color:#38BDF8; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.35rem;">Art. 11 Código del Trabajo</div>
+                        <h4 style="font-family:var(--font-display); font-size:1.02rem; font-weight:800; color:#FFFFFF; margin:0 0 0.4rem;">Anexo de Modificación de Contrato</h4>
+                        <p style="font-size:0.85rem; color:#CBD5E1; margin:0; line-height:1.5;">Reajustes de sueldo, cambios de cargo, adecuación a 40 horas o cambio de sucursal sin reimprimir contratos.</p>
+                    </div>
+                    <div class="sn-vault-card" style="padding:1.35rem; border-top:3px solid #38BDF8;">
+                        <div style="font-size:0.72rem; font-weight:800; color:#38BDF8; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.35rem;">Art. 32 Código del Trabajo</div>
+                        <h4 style="font-family:var(--font-display); font-size:1.02rem; font-weight:800; color:#FFFFFF; margin:0 0 0.4rem;">Pacto Trimestral de Horas Extras</h4>
+                        <p style="font-size:0.85rem; color:#CBD5E1; margin:0; line-height:1.5;">Acuerdo escrito obligatorio ante fiscalización DT con tope diario, recargo 50% y vigencia de 3 meses.</p>
+                    </div>
+                    <div class="sn-vault-card" style="padding:1.35rem; border-top:3px solid #38BDF8;">
+                        <div style="font-size:0.72rem; font-weight:800; color:#38BDF8; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.35rem;">Art. 67 CdT &bull; DS N° 969</div>
+                        <h4 style="font-family:var(--font-display); font-size:1.02rem; font-weight:800; color:#FFFFFF; margin:0 0 0.4rem;">Comprobante de Feriado Legal</h4>
+                        <p style="font-size:0.85rem; color:#CBD5E1; margin:0; line-height:1.5;">Solicitud, aprobación y saldo pendiente de vacaciones firmado digitalmente por trabajador y empleador.</p>
+                    </div>
+                    <div class="sn-vault-card" style="padding:1.35rem; border-top:3px solid #38BDF8;">
+                        <div style="font-size:0.72rem; font-weight:800; color:#38BDF8; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.35rem;">Ley N° 21.220</div>
+                        <h4 style="font-family:var(--font-display); font-size:1.02rem; font-weight:800; color:#FFFFFF; margin:0 0 0.4rem;">Anexo de Teletrabajo y Desconexión</h4>
+                        <p style="font-size:0.85rem; color:#CBD5E1; margin:0; line-height:1.5;">Modalidad remota/híbrida, asignación de internet/luz y derecho irrenunciable a 12h de desconexión.</p>
+                    </div>
+                    <div class="sn-vault-card" style="padding:1.35rem; border-top:3px solid #34D399;">
+                        <div style="font-size:0.72rem; font-weight:800; color:#34D399; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.35rem;">DS N° 44 &bull; Ley 16.744</div>
+                        <h4 style="font-family:var(--font-display); font-size:1.02rem; font-weight:800; color:#FFFFFF; margin:0 0 0.4rem;">Constancia ODI Riesgos Laborales</h4>
+                        <p style="font-size:0.85rem; color:#CBD5E1; margin:0; line-height:1.5;">Obligación de Informar (ex Derecho a Saber) y entrega de EPP exigible por Mutualidades y DT.</p>
+                    </div>
+                    <div class="sn-vault-card" style="padding:1.35rem; border-top:3px solid #34D399;">
+                        <div style="font-size:0.72rem; font-weight:800; color:#34D399; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.35rem;">Custodia Patrimonial TI</div>
+                        <h4 style="font-family:var(--font-display); font-size:1.02rem; font-weight:800; color:#FFFFFF; margin:0 0 0.4rem;">Acta de Entrega de Activos y Equipos</h4>
+                        <p style="font-size:0.85rem; color:#CBD5E1; margin:0; line-height:1.5;">Respaldo de entrega y restitución de notebooks, celulares, vehículos y tarjetas de acceso.</p>
+                    </div>
+                    <div class="sn-vault-card" style="padding:1.35rem; border-top:3px solid #34D399;">
+                        <div style="font-size:0.72rem; font-weight:800; color:#34D399; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.35rem;">Art. 154 N° 10 CdT</div>
+                        <h4 style="font-family:var(--font-display); font-size:1.02rem; font-weight:800; color:#FFFFFF; margin:0 0 0.4rem;">Carta de Amonestación Laboral</h4>
+                        <p style="font-size:0.85rem; color:#CBD5E1; margin:0; line-height:1.5;">Notificación formal de faltas al RIOHS con constancia de recepción y resguardo de descargos.</p>
+                    </div>
+                    <div class="sn-vault-card" style="padding:1.35rem; border-top:3px solid #34D399;">
+                        <div style="font-size:0.72rem; font-weight:800; color:#34D399; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.35rem;">Ley N° 21.719 &amp; Ley 19.628</div>
+                        <h4 style="font-family:var(--font-display); font-size:1.02rem; font-weight:800; color:#FFFFFF; margin:0 0 0.4rem;">Consentimiento Datos &amp; Biometría</h4>
+                        <p style="font-size:0.85rem; color:#CBD5E1; margin:0; line-height:1.5;">Autorización informada para control biométrico, GPS corporativo, imagen y derechos ARCO.</p>
+                    </div>
+                    <div class="sn-vault-card" style="padding:1.35rem; border-top:3px solid #A78BFA;">
+                        <div style="font-size:0.72rem; font-weight:800; color:#C4B5FD; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.35rem;">Ley N° 21.595 &amp; Ley 20.393</div>
+                        <h4 style="font-family:var(--font-display); font-size:1.02rem; font-weight:800; color:#FFFFFF; margin:0 0 0.4rem;">Declaración Conflicto de Intereses</h4>
+                        <p style="font-size:0.85rem; color:#CBD5E1; margin:0; line-height:1.5;">Compliance anual anticorrupción y delitos económicos para colaboradores, directores y proveedores.</p>
+                    </div>
+                    <div class="sn-vault-card" style="padding:1.35rem; border-top:3px solid #A78BFA;">
+                        <div style="font-size:0.72rem; font-weight:800; color:#C4B5FD; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.35rem;">B2B Tech &amp; Servicios</div>
+                        <h4 style="font-family:var(--font-display); font-size:1.02rem; font-weight:800; color:#FFFFFF; margin:0 0 0.4rem;">Acuerdo SLA + DPA Datos</h4>
+                        <p style="font-size:0.85rem; color:#CBD5E1; margin:0; line-height:1.5;">Niveles de servicio (Uptime), créditos por falla y anexo de encargado de tratamiento de datos.</p>
+                    </div>
+                    <div class="sn-vault-card" style="padding:1.35rem; border-top:3px solid #A78BFA;">
+                        <div style="font-size:0.72rem; font-weight:800; color:#C4B5FD; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.35rem;">Código de Comercio</div>
+                        <h4 style="font-family:var(--font-display); font-size:1.02rem; font-weight:800; color:#FFFFFF; margin:0 0 0.4rem;">Compraventa Bienes Muebles B2B</h4>
+                        <p style="font-size:0.85rem; color:#CBD5E1; margin:0; line-height:1.5;">Venta de equipamiento, maquinaria e insumos con factura, guía de despacho y garantía técnica.</p>
+                    </div>
+                    <div class="sn-vault-card" style="padding:1.35rem; border-top:3px solid #A78BFA;">
+                        <div style="font-size:0.72rem; font-weight:800; color:#C4B5FD; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.35rem;">Art. 97 Código de Comercio</div>
+                        <h4 style="font-family:var(--font-display); font-size:1.02rem; font-weight:800; color:#FFFFFF; margin:0 0 0.4rem;">Orden de Compra Vinculante</h4>
+                        <p style="font-size:0.85rem; color:#CBD5E1; margin:0; line-height:1.5;">Aceptación formal de propuestas y cotizaciones comerciales con fuerza contractual inmediata.</p>
+                    </div>
+                </div>
+
+                <div style="text-align:center; margin-top:1.75rem;">
+                    <a href="login.php?tab=registro&tipo=empresa&redirect=empresas.php" class="btn-cta btn-gold" style="padding:13px 28px; font-size:0.98rem;">
+                        <i class="fas fa-rocket"></i> Crear Cuenta Empresa y Usar las 25 Plantillas Gratis
+                    </a>
+                </div>
+            </div>
+
             <!-- Sección Preguntas Frecuentes Corporativas -->
             <div style="max-width:880px; margin:0 auto 3.5rem;">
                 <div style="text-align:center; margin-bottom:2rem;">
