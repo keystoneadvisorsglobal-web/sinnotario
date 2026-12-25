@@ -1498,11 +1498,25 @@ if ($externalRef || $orderIdParam) {
                             <i class="fas fa-file-signature" style="color:#38BDF8;"></i> 1. Selecciona la Plantilla para Emisión Masiva:
                         </label>
                         <select id="selectBatchTemplate" class="form-control" style="width:100%; padding:10px 14px; font-size:0.92rem; font-weight:700;" onchange="handleBatchTemplateChange()">
-                            <optgroup label="📋 Plantillas Oficiales SinNotario (Wizard Universal)">
+                            <optgroup label="📋 Gestión Laboral &amp; RRHH B2B (Código del Trabajo)">
                                 <option value="contrato-individual-trabajo" data-type="official" selected>Contrato Individual de Trabajo (Ley 40 Horas N° 21.561)</option>
+                                <option value="anexo-modificacion-contrato" data-type="official">Anexo de Modificación de Contrato (Art. 11 CdT)</option>
+                                <option value="pacto-horas-extraordinarias" data-type="official">Pacto Trimestral de Horas Extraordinarias (Art. 32 CdT)</option>
+                                <option value="comprobante-feriado-legal" data-type="official">Comprobante de Feriado Legal / Vacaciones (Art. 67 CdT)</option>
+                                <option value="carta-amonestacion-laboral" data-type="official">Carta de Amonestación Laboral (Art. 154 CdT)</option>
+                                <option value="anexo-teletrabajo-ley-21220" data-type="official">Anexo de Teletrabajo / Trabajo a Distancia (Ley N° 21.220)</option>
+                                <option value="constancia-odi-riesgos-ds44" data-type="official">Constancia de Obligación de Informar Riesgos (ODI / DS N° 44)</option>
+                                <option value="acta-entrega-activos-ti" data-type="official">Acta de Entrega de Activos y Equipamiento TI</option>
+                                <option value="consentimiento-datos-personales" data-type="official">Consentimiento Datos Personales y Biometría (Ley 21.719)</option>
                                 <option value="finiquito-laboral-mutuo-acuerdo" data-type="official">Finiquito Laboral por Mutuo Acuerdo (Código del Trabajo)</option>
+                            </optgroup>
+                            <optgroup label="⚖️ Cumplimiento, Comercial &amp; Inmobiliario">
                                 <option value="prestacion-servicios-honorarios" data-type="official">Contrato de Prestación de Servicios Profesionales / Honorarios</option>
                                 <option value="acuerdo-confidencialidad-nda" data-type="official">Acuerdo de Confidencialidad y No Divulgación (NDA)</option>
+                                <option value="acuerdo-sla-dpa" data-type="official">Acuerdo de Nivel de Servicio (SLA) y Protección de Datos (DPA)</option>
+                                <option value="declaracion-conflicto-intereses-compliance" data-type="official">Declaración de Conflicto de Intereses y Compliance (Ley 21.595)</option>
+                                <option value="compraventa-bienes-muebles" data-type="official">Compraventa / Suministro de Bienes Muebles B2B</option>
+                                <option value="orden-compra-aceptacion-comercial" data-type="official">Orden de Compra y Aceptación de Propuesta Comercial</option>
                                 <option value="contrato-arriendo-ley-21461" data-type="official">Contrato de Arriendo Residencial (Ley Devuélveme Mi Casa)</option>
                                 <option value="promesa-compraventa-inmueble" data-type="official">Promesa de Compraventa de Inmueble</option>
                                 <option value="acta-entrega-llaves-e-inventario" data-type="official">Acta de Entrega de Inmueble e Inventario</option>
@@ -2971,6 +2985,42 @@ if ($externalRef || $orderIdParam) {
             } else if (slug === 'contrato-arriendo-ley-21461') {
                 csvContent = "nombre,rut,email,telefono,direccion_inmueble,canon_arriendo_mensual,meses_garantia\n" +
                     "Patricio Alarcón Soto,14.234.567-6,patricio.alarcon@empresa.cl,+56991122334,Av. Las Condes 1020 Depto 402,650000,1\n";
+            } else if (slug === 'anexo-modificacion-contrato') {
+                csvContent = "nombre,rut,email,telefono,fecha_contrato_original,fecha_vigencia,detalle_modificacion\n" +
+                    "Patricio Alarcón Soto,14.234.567-6,patricio.alarcon@empresa.cl,+56991122334,01/03/2024,01/01/2027,Reajuste de sueldo base a $920.000 CLP y cambio a jornada de 40 horas semanales\n";
+            } else if (slug === 'pacto-horas-extraordinarias') {
+                csvContent = "nombre,rut,email,telefono,motivo_horas_extra,horas_max_dia,fecha_inicio,fecha_termino\n" +
+                    "Patricio Alarcón Soto,14.234.567-6,patricio.alarcon@empresa.cl,+56991122334,Cierre contable y balance trimestral,2 horas diarias,01/01/2027,31/03/2027\n";
+            } else if (slug === 'comprobante-feriado-legal') {
+                csvContent = "nombre,rut,email,telefono,dias_habiles,fecha_salida,fecha_retorno,saldo_pendiente\n" +
+                    "Patricio Alarcón Soto,14.234.567-6,patricio.alarcon@empresa.cl,+56991122334,10 dias habiles,05/01/2027,19/01/2027,5 dias habiles\n";
+            } else if (slug === 'carta-amonestacion-laboral') {
+                csvContent = "nombre,rut,email,telefono,fecha_hechos,hechos_amonestacion,norma_infringida\n" +
+                    "Patricio Alarcón Soto,14.234.567-6,patricio.alarcon@empresa.cl,+56991122334,20/12/2026,Atraso reiterado injustificado en ingreso a turno,Art. 14 del Reglamento Interno RIOHS\n";
+            } else if (slug === 'anexo-teletrabajo-ley-21220') {
+                csvContent = "nombre,rut,email,telefono,distribucion_teletrabajo,lugar_teletrabajo,asignacion_teletrabajo,desconexion_horas\n" +
+                    "Daniela Morales Vega,16.789.012-1,daniela.morales@empresa.cl,+56987654321,3 dias remotos y 2 presenciales,Domicilio particular registrado,$35.000 CLP mensuales,12 horas continuas\n";
+            } else if (slug === 'constancia-odi-riesgos-ds44') {
+                csvContent = "nombre,rut,email,telefono,cargo,riesgos_identificados,epp_entregados\n" +
+                    "Cristián Fuentes Parra,18.456.789-K,cristian.fuentes@empresa.cl,+56977889900,Supervisor Faena,Caidas distinto nivel y riesgo electrico,Casco + Zapatos dielectricos + Chaleco reflectante\n";
+            } else if (slug === 'acta-entrega-activos-ti') {
+                csvContent = "nombre,rut,email,telefono,detalle_activos,valor_referencial\n" +
+                    "Daniela Morales Vega,16.789.012-1,daniela.morales@empresa.cl,+56987654321,Notebook MacBook Pro M3 Serie C02XY123 + Cargador USB-C,$1.890.000 CLP\n";
+            } else if (slug === 'consentimiento-datos-personales') {
+                csvContent = "nombre,rut,email,telefono,categorias_datos,finalidad_datos\n" +
+                    "Patricio Alarcón Soto,14.234.567-6,patricio.alarcon@empresa.cl,+56991122334,Datos identificatorios y huella biometrica,Control de asistencia autorizado ante la DT\n";
+            } else if (slug === 'acuerdo-sla-dpa') {
+                csvContent = "nombre,rut,email,telefono,disponibilidad_sla,penalidad_sla,alcance_dpa\n" +
+                    "Marcela Silva Henríquez,19.123.456-1,marcela.silva@empresa.cl,+56966554433,99.9% mensual / Respuesta 2h,2% descuento por punto bajo SLA,Procesamiento de nominas bajo Ley 21.719\n";
+            } else if (slug === 'declaracion-conflicto-intereses-compliance') {
+                csvContent = "nombre,rut,email,telefono,modelo_prevencion,declaracion_vinculos\n" +
+                    "Marcela Silva Henríquez,19.123.456-1,marcela.silva@empresa.cl,+56966554433,MPD Ley 20.393 y Ley 21.595,Sin conflictos de interes ni parentesco con contrapartes\n";
+            } else if (slug === 'compraventa-bienes-muebles') {
+                csvContent = "nombre,rut,email,telefono,detalle_bienes,precio_total,garantia_bienes\n" +
+                    "Cristián Fuentes Parra,18.456.789-K,cristian.fuentes@empresa.cl,+56977889900,10 Estaciones de Trabajo Industriales Dell,$8.500.000 CLP + IVA,12 meses por defectos de fabrica\n";
+            } else if (slug === 'orden-compra-aceptacion-comercial') {
+                csvContent = "nombre,rut,email,telefono,numero_oc,alcance_propuesta,monto_total,plazo_entrega\n" +
+                    "Marcela Silva Henríquez,19.123.456-1,marcela.silva@empresa.cl,+56966554433,OC-2026-089,Implementacion ERP Modulos Finanzas y RRHH,$4.200.000 CLP + IVA,45 dias corridos\n";
             } else {
                 // Por defecto Contrato Individual de Trabajo
                 csvContent = "nombre,rut,email,telefono,cargo,sueldo\n" +

@@ -554,11 +554,6 @@ class Database {
     }
 
     private function seedTemplates() {
-        $stmt = $this->pdo->query("SELECT COUNT(*) FROM templates");
-        if ((int)$stmt->fetchColumn() > 0) {
-            return;
-        }
-
         $seeds = [
             [
                 'slug' => 'contrato-arriendo-ley-21461',
@@ -715,10 +710,155 @@ class Database {
                 'alerta_legal' => 'Admitido por el Servicio de Impuestos Internos con verificación de firma y rol de avalúo.',
                 'tiempo_estimado_min' => 5,
                 'icono' => 'fa-building'
+            ],
+            // 12 Plantillas Corporativas y Laborales B2B (SOL-0508)
+            [
+                'slug' => 'anexo-modificacion-contrato',
+                'nombre' => 'Anexo de Modificación de Contrato de Trabajo (Art. 11 CdT)',
+                'categoria' => 'laboral',
+                'descripcion' => 'Actualización bilateral de sueldo base, cargo, jornada (40h), sucursal o renovación de plazo fijo conforme al Art. 11 del Código del Trabajo.',
+                'precio_base' => 4990,
+                'permite_firma_digital' => 1,
+                'requiere_notaria_exclusiva' => 0,
+                'alerta_legal' => '100% válido con firma electrónica sin notario (Art. 11 Código del Trabajo).',
+                'tiempo_estimado_min' => 4,
+                'icono' => 'fa-file-pen'
+            ],
+            [
+                'slug' => 'pacto-horas-extraordinarias',
+                'nombre' => 'Pacto Trimestral de Horas Extraordinarias (Art. 32 CdT)',
+                'categoria' => 'laboral',
+                'descripcion' => 'Acuerdo escrito obligatorio (vigencia máxima 3 meses) para ejecutar jornada extraordinaria por necesidades transitorias.',
+                'precio_base' => 3990,
+                'permite_firma_digital' => 1,
+                'requiere_notaria_exclusiva' => 0,
+                'alerta_legal' => 'Obligatorio ante fiscalización de la Dirección del Trabajo (Art. 32 CdT).',
+                'tiempo_estimado_min' => 3,
+                'icono' => 'fa-clock'
+            ],
+            [
+                'slug' => 'comprobante-feriado-legal',
+                'nombre' => 'Comprobante de Feriado Legal / Vacaciones (Art. 67 CdT)',
+                'categoria' => 'laboral',
+                'descripcion' => 'Solicitud, aprobación y constancia bilateral de uso de feriado anual, días hábiles tomados y saldo pendiente.',
+                'precio_base' => 3490,
+                'permite_firma_digital' => 1,
+                'requiere_notaria_exclusiva' => 0,
+                'alerta_legal' => 'Respaldo oficial exigible por la Dirección del Trabajo (DS 969).',
+                'tiempo_estimado_min' => 3,
+                'icono' => 'fa-umbrella-beach'
+            ],
+            [
+                'slug' => 'carta-amonestacion-laboral',
+                'nombre' => 'Carta de Amonestación Laboral y Recepción (Art. 154 CdT)',
+                'categoria' => 'laboral',
+                'descripcion' => 'Notificación formal de incumplimiento de obligaciones contractuales o del RIOHS con constancia de recepción.',
+                'precio_base' => 3990,
+                'permite_firma_digital' => 1,
+                'requiere_notaria_exclusiva' => 0,
+                'alerta_legal' => 'Prueba documental clave en sede laboral bajo Art. 154 N° 10 CdT.',
+                'tiempo_estimado_min' => 4,
+                'icono' => 'fa-triangle-exclamation'
+            ],
+            [
+                'slug' => 'anexo-teletrabajo-ley-21220',
+                'nombre' => 'Anexo de Teletrabajo / Trabajo a Distancia (Ley N° 21.220)',
+                'categoria' => 'laboral',
+                'descripcion' => 'Anexo para contratos vigentes que pacta modalidad remota/híbrida, asignación de internet/luz y derecho a desconexión de 12h.',
+                'precio_base' => 4990,
+                'permite_firma_digital' => 1,
+                'requiere_notaria_exclusiva' => 0,
+                'alerta_legal' => 'Cumple Arts. 152 quater G y ss. del Código del Trabajo y registro Mi DT.',
+                'tiempo_estimado_min' => 5,
+                'icono' => 'fa-laptop-house'
+            ],
+            [
+                'slug' => 'constancia-odi-riesgos-ds44',
+                'nombre' => 'Constancia de Obligación de Informar Riesgos (ODI / DS N° 44)',
+                'categoria' => 'laboral',
+                'descripcion' => 'Acreditación de información de riesgos laborales, medidas preventivas y uso de EPP conforme al DS N° 44 y Ley N° 16.744.',
+                'precio_base' => 3990,
+                'permite_firma_digital' => 1,
+                'requiere_notaria_exclusiva' => 0,
+                'alerta_legal' => 'Exigible al ingreso y cambio de funciones por Mutualidades y DT.',
+                'tiempo_estimado_min' => 4,
+                'icono' => 'fa-helmet-safety'
+            ],
+            [
+                'slug' => 'acta-entrega-activos-ti',
+                'nombre' => 'Acta de Entrega de Activos y Equipamiento Corporativo',
+                'categoria' => 'laboral',
+                'descripcion' => 'Resguardo de entrega de notebook, celular, vehículo, tarjetas o llaves asignadas al trabajador con deber de custodia.',
+                'precio_base' => 3990,
+                'permite_firma_digital' => 1,
+                'requiere_notaria_exclusiva' => 0,
+                'alerta_legal' => 'Instrumento privado vinculante para custodia y restitución de activos.',
+                'tiempo_estimado_min' => 4,
+                'icono' => 'fa-laptop'
+            ],
+            [
+                'slug' => 'consentimiento-datos-personales',
+                'nombre' => 'Consentimiento de Tratamiento de Datos Personales y Biometría',
+                'categoria' => 'laboral',
+                'descripcion' => 'Autorización expresa conforme a las Leyes N° 19.628 y N° 21.719 para uso de datos laborales, reloj biométrico, GPS o imagen.',
+                'precio_base' => 3990,
+                'permite_firma_digital' => 1,
+                'requiere_notaria_exclusiva' => 0,
+                'alerta_legal' => 'Cumple estándar de consentimiento informado Ley N° 21.719.',
+                'tiempo_estimado_min' => 4,
+                'icono' => 'fa-user-lock'
+            ],
+            [
+                'slug' => 'acuerdo-sla-dpa',
+                'nombre' => 'Acuerdo de Nivel de Servicio (SLA) y Protección de Datos (DPA)',
+                'categoria' => 'comercial',
+                'descripcion' => 'Anexo corporativo B2B de disponibilidad operativa, tiempos de respuesta, multas y tratamiento de datos por encargo (Ley N° 21.719).',
+                'precio_base' => 7990,
+                'permite_firma_digital' => 1,
+                'requiere_notaria_exclusiva' => 0,
+                'alerta_legal' => 'Válido entre empresas bajo autonomía de la voluntad (Art. 1545 CC).',
+                'tiempo_estimado_min' => 6,
+                'icono' => 'fa-server'
+            ],
+            [
+                'slug' => 'declaracion-conflicto-intereses-compliance',
+                'nombre' => 'Declaración de Conflicto de Intereses y Compliance (Ley N° 21.595)',
+                'categoria' => 'comercial',
+                'descripcion' => 'Declaración jurada anual de ética, anticorrupción y conflicto de intereses bajo Ley N° 20.393 y Ley de Delitos Económicos N° 21.595.',
+                'precio_base' => 4990,
+                'permite_firma_digital' => 1,
+                'requiere_notaria_exclusiva' => 0,
+                'alerta_legal' => 'Componente clave de Modelos de Prevención de Delitos (MPD).',
+                'tiempo_estimado_min' => 4,
+                'icono' => 'fa-scale-balanced'
+            ],
+            [
+                'slug' => 'compraventa-bienes-muebles',
+                'nombre' => 'Contrato de Compraventa / Suministro de Bienes Muebles B2B',
+                'categoria' => 'comercial',
+                'descripcion' => 'Compraventa mercantil de maquinaria, equipos o insumos con especificación de precio, entrega, garantía y reserva de dominio.',
+                'precio_base' => 6990,
+                'permite_firma_digital' => 1,
+                'requiere_notaria_exclusiva' => 0,
+                'alerta_legal' => 'Consensual entre partes (Código de Comercio); no requiere notaría.',
+                'tiempo_estimado_min' => 5,
+                'icono' => 'fa-boxes-stacked'
+            ],
+            [
+                'slug' => 'orden-compra-aceptacion-comercial',
+                'nombre' => 'Orden de Compra y Aceptación de Propuesta Comercial',
+                'categoria' => 'comercial',
+                'descripcion' => 'Formalización vinculante de cotización, alcance de servicios, hitos de pago y plazos de ejecución (Art. 97 Código de Comercio).',
+                'precio_base' => 4990,
+                'permite_firma_digital' => 1,
+                'requiere_notaria_exclusiva' => 0,
+                'alerta_legal' => 'Otorga plena fuerza obligatoria comercial a presupuestos aceptados.',
+                'tiempo_estimado_min' => 4,
+                'icono' => 'fa-file-invoice'
             ]
         ];
 
-        $stmt = $this->pdo->prepare("INSERT INTO templates (slug, nombre, categoria, descripcion, precio_base, permite_firma_digital, requiere_notaria_exclusiva, alerta_legal, tiempo_estimado_min, icono) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        $stmt = $this->pdo->prepare("INSERT OR IGNORE INTO templates (slug, nombre, categoria, descripcion, precio_base, permite_firma_digital, requiere_notaria_exclusiva, alerta_legal, tiempo_estimado_min, icono) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
 
         foreach ($seeds as $item) {
             $stmt->execute([
