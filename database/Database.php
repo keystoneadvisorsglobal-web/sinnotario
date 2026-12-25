@@ -384,12 +384,14 @@ class Database {
             CREATE INDEX IF NOT EXISTS idx_firmaya_spot_group ON firmaya_spot_sessions (group_id);
             ");
 
-            // Valores por defecto para parámetros FirmaYa Spot v140.0.0 y FES BpoWsFes-0.1
+            // Valores por defecto para parámetros FirmaYa Spot v140.0.0 y FES BpoWsFes-0.1 v1.2 (:8443)
             $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_skin', 'bpo_spot');");
             $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_validations', 'email');");
             $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_enable_cve', '0');");
-            $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_fes_config_id_sandbox', '027');");
-            $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_fes_config_id_production', '027');");
+            $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_fes_url_sandbox', 'https://fes-api-qa.idok.cl:8443/BpoWsFes-0.1/bpoRequest');");
+            $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_fes_url_production', 'https://fes-api-prod.idok.cl:8443/BpoWsFes-0.1/bpoRequest');");
+            $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_fes_config_id_sandbox', '023');");
+            $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_fes_config_id_production', '023');");
 
         } catch (Exception $e) {
             error_log("Database migration warning: " . $e->getMessage());
