@@ -329,6 +329,7 @@ class B2BService {
         }
 
         $signedCount = 0;
+        $batchDocsMeta = [];
         $now = date('Y-m-d H:i:s');
         $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
 
@@ -383,7 +384,10 @@ class B2BService {
             ]);
             $docId = $pdo->lastInsertId();
 
-            // Firmante 1: Empleador (firmado en este acto por el representante legal)
+            // Firmante 1: Empleador (en FEA real queda PENDIENTE hasta completar FirmaYa Spot en 1 solo acto)
+            $isRealBatchFea = ($tipoFirma === 'FEA' && !$isSimulation);
+            $repEstado = $isRealBatchFea ? 'PENDIENTE' : 'FIRMADO';
+            $repMetodo = $isRealBatchFea ? 'FEA_CLAVEUNICA_SPOT' : 'FEA';
             $tokenRep = bin2hex(random_bytes(16));
             $stmtRep = $pdo->prepare("
                 INSERT INTO document_signers (
@@ -391,7 +395,7 @@ class B2BService {
                     es_representante, empresa_razon_social, empresa_rut,
                     email, telefono, orden_firma, token_acceso, estado_firma,
                     metodo_firma, fecha_firma, ip_firma
-                ) VALUES (?, 'EMPLEADOR', ?, 'RUT', ?, 1, ?, ?, ?, '+56984180479', 1, ?, 'FIRMADO', 'FEA', ?, ?)
+                ) VALUES (?, 'EMPLEADOR', ?, 'RUT', ?, 1, ?, ?, ?, '+56984180479', 1, ?, ?, ?, ?, ?)
             ");
             $stmtRep->execute([
                 $docId,
@@ -401,9 +405,12 @@ class B2BService {
                 $batch['empresa_rut'] ?: '78.089.686-8',
                 $repEmail,
                 $tokenRep,
-                $now,
-                $ip
+                $repEstado,
+                $repMetodo,
+                $isRealBatchFea ? null : $now,
+                $isRealBatchFea ? null : $ip
             ]);
+            $repSignerId = (int)$pdo->lastInsertId();
 
             // Firmante 2: Colaborador (convocado por correo/WhatsApp con FES o FEA según lote)
             $tokenColab = bin2hex(random_bytes(16));
@@ -425,6 +432,7 @@ class B2BService {
             ]);
 
             // Generar PDF y almacenar en R2/Local
+            $pdfResult = [];
             try {
                 $pdfResult = DocumentPdfService::generateAndVaultDocument($docId);
 
@@ -436,13 +444,27 @@ class B2BService {
                 error_log("Error generando PDF para batch item {$item['id']}: " . $ePdf->getMessage());
             }
 
+            if ($isRealBatchFea) {
+                $batchDocsMeta[] = [
+                    'document_id' => (int)$docId,
+                    'signer_id'   => $repSignerId,
+                    'titulo'      => $docTitle,
+                    'pdf_r2_key'  => $pdfResult['r2_key'] ?? null
+                ];
+            }
+
             // Actualizar item
             $stmtUpdItem = $pdo->prepare("
                 UPDATE b2b_batch_items
-                SET document_id = ?, status = 'FIRMADO', fecha_firma = ?
+                SET document_id = ?, status = ?, fecha_firma = ?
                 WHERE id = ?
             ");
-            $stmtUpdItem->execute([$docId, $now, $item['id']]);
+            $stmtUpdItem->execute([
+                $docId,
+                $isRealBatchFea ? 'PENDIENTE_FIRMA_GERENTE' : 'FIRMADO',
+                $isRealBatchFea ? null : $now,
+                $item['id']
+            ]);
 
             // Paso 2: Vincular o actualizar Expediente Digital del Trabajador (worker_folders) - Solo si NO es simulación
             if (!$isSimulation) {
@@ -545,8 +567,9 @@ class B2BService {
         }
 
         // Actualizar estado del lote
-        $stmtUpdBatch = $pdo->prepare("UPDATE b2b_batches SET status = 'EN_FIRMA', updated_at = datetime('now') WHERE id = ?");
-        $stmtUpdBatch->execute([$batchId]);
+        $isBatchSpotFlow = ($tipoFirma === 'FEA' && !$isSimulation && !empty($batchDocsMeta));
+        $stmtUpdBatch = $pdo->prepare("UPDATE b2b_batches SET status = ?, updated_at = datetime('now') WHERE id = ?");
+        $stmtUpdBatch->execute([$isBatchSpotFlow ? 'PENDIENTE_FIRMA_GERENTE' : 'EN_FIRMA', $batchId]);
 
         // Incrementar firmas consumidas en la empresa para control de plan y gastos (SOLO SI NO ES SIMULACIÓN)
         if (!empty($batch['company_id']) && !$isSimulation) {
@@ -605,6 +628,32 @@ class B2BService {
                     "Consumo devengado postpago: {$signedCount} firmas a \${$tarifaUnit} CLP"
                 ]);
             }
+        }
+
+        if ($isBatchSpotFlow) {
+            require_once __DIR__ . '/Signing/IdokFirmaYaProvider.php';
+            $spotProvider = new \Services\Signing\IdokFirmaYaProvider();
+            $spotInv = $spotProvider->initiateBatchSpotInvitation(
+                (int)$batchId,
+                [
+                    'rut'    => $repRut,
+                    'email'  => $repEmail,
+                    'nombre' => $repNombre
+                ],
+                $batchDocsMeta
+            );
+
+            return [
+                'batch_id' => $batchId,
+                'signed_count' => $signedCount,
+                'is_simulation' => false,
+                'requires_spot_redirect' => true,
+                'spot_signup_url' => $spotInv['signup_url'],
+                'spot_session_token' => $spotInv['session_token'],
+                'simulated' => !empty($spotInv['simulated']),
+                'status' => 'PENDIENTE_FIRMA_GERENTE',
+                'message' => "Lote preparado ({$signedCount} documentos). Redirigiendo al Representante Legal a FirmaYa ClaveÚnica para estampar la firma masiva con 1 solo PIN."
+            ];
         }
 
         return [

@@ -957,6 +957,321 @@ class IdokFirmaYaProvider implements SigningProviderInterface {
     }
 
     /**
+     * PASO 1 (Lote Masivo B2B — SOL-0515): Crea UNA única invitación Spot para el Gerente / Representante Legal
+     * vinculada a un lote de múltiples documentos (`batch_docs_json`).
+     */
+    public function initiateBatchSpotInvitation(int $batchId, array $repData, array $batchDocsMeta, array $extraParams = []): array {
+        if (empty($batchDocsMeta)) {
+            throw new Exception("No hay documentos válidos en el lote B2B #{$batchId} para firma masiva.");
+        }
+
+        $formattedRut = self::formatRutForFirmaYa((string)($repData['rut'] ?? ''));
+        if ($formattedRut === '' || strpos($formattedRut, '-') === false) {
+            throw new Exception("RUT del Representante Legal inválido para FirmaYa Spot (formato requerido: 12345678-9).");
+        }
+
+        $email = trim((string)($repData['email'] ?? ''));
+        $phone = trim((string)($repData['telefono'] ?? ''));
+        $baseUrl = rtrim((string)($extraParams['base_url'] ?? self::resolveActiveBaseUrl()), '/');
+
+        $sessionToken = bin2hex(random_bytes(24));
+        $enrollSuccessUrl = "{$baseUrl}/firmaya-spot-return.php?action=enroll_success&st={$sessionToken}";
+        $cancelEnrollUrl  = "{$baseUrl}/firmaya-spot-return.php?action=cancel_enroll&st={$sessionToken}";
+
+        $firstDocId    = (int)$batchDocsMeta[0]['document_id'];
+        $firstSignerId = (int)$batchDocsMeta[0]['signer_id'];
+        $batchDocsJson = json_encode($batchDocsMeta, JSON_UNESCAPED_UNICODE);
+
+        $pdo = Database::getInstance();
+
+        if (!$this->isConfiguredFEA()) {
+            $simSignupUrl = "{$baseUrl}/firmaya-spot-return.php?action=sim_enrol&st={$sessionToken}";
+            $stmtIns = $pdo->prepare("
+                INSERT INTO firmaya_spot_sessions (
+                    session_token, document_id, signer_id, batch_id, batch_docs_json,
+                    rut_formatted, email, skin, signup_url, is_simulated, status, raw_invitation_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'INVITED', ?)
+            ");
+            $stmtIns->execute([
+                $sessionToken,
+                $firstDocId,
+                $firstSignerId,
+                $batchId,
+                $batchDocsJson,
+                $formattedRut,
+                $email,
+                $this->skin,
+                $simSignupUrl,
+                json_encode(['simulated' => true, 'batch_id' => $batchId, 'doc_count' => count($batchDocsMeta)])
+            ]);
+
+            return [
+                'success' => true,
+                'requires_redirect' => true,
+                'simulated' => true,
+                'session_token' => $sessionToken,
+                'signup_url' => $simSignupUrl,
+                'doc_count' => count($batchDocsMeta)
+            ];
+        }
+
+        $activeValidations = [];
+        foreach ($this->validations as $vField) {
+            if ($vField === 'email' && $email !== '') {
+                $activeValidations[] = 'email';
+            }
+        }
+
+        $invPayload = [
+            'rut'                     => $formattedRut,
+            'validations'             => $activeValidations,
+            'cancel_enroll_redirect'  => $cancelEnrollUrl,
+            'enroll_success_redirect' => $enrollSuccessUrl,
+            'spot'                    => true,
+            'skin'                    => $this->skin
+        ];
+        if ($email !== '') {
+            $invPayload['email'] = $email;
+        }
+        if ($phone !== '') {
+            $invPayload['phone'] = $phone;
+        }
+
+        $res = $this->postSpotApi('corp/invitations/create', $invPayload);
+        if ($res['http_code'] === 200 && !empty($res['data']['signup_url'])) {
+            $signupUrl = (string)$res['data']['signup_url'];
+            $stmtIns = $pdo->prepare("
+                INSERT INTO firmaya_spot_sessions (
+                    session_token, document_id, signer_id, batch_id, batch_docs_json,
+                    rut_formatted, email, skin, signup_url, is_simulated, status, raw_invitation_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'INVITED', ?)
+            ");
+            $stmtIns->execute([
+                $sessionToken,
+                $firstDocId,
+                $firstSignerId,
+                $batchId,
+                $batchDocsJson,
+                $formattedRut,
+                $email,
+                $this->skin,
+                $signupUrl,
+                $res['raw']
+            ]);
+
+            return [
+                'success' => true,
+                'requires_redirect' => true,
+                'simulated' => false,
+                'session_token' => $sessionToken,
+                'signup_url' => $signupUrl,
+                'doc_count' => count($batchDocsMeta)
+            ];
+        }
+
+        $errDetail = $this->describeSpotHttpError($res['http_code'], $res['data'], $res['raw']);
+        throw new Exception("FirmaYa Spot Lote (invitations/create) error: " . $errDetail);
+    }
+
+    /**
+     * PASO 3 (6.1.4): Agrega un documento PDF adicional a un grupo Spot existente (`corp/groups/upload_pdf`).
+     */
+    public function uploadPdfToSpotGroup(string $groupId, string $documentName, string $pdfBinary, string $postSignReturnUrl = ''): array {
+        $payload = [
+            'id'            => $groupId,
+            'document_name' => mb_substr(trim($documentName) !== '' ? trim($documentName) : 'Documento Adicional', 0, 120),
+            'pdf'           => base64_encode($pdfBinary),
+            'is_hash'       => false
+        ];
+        if ($postSignReturnUrl !== '') {
+            $payload['url_redirect'] = $postSignReturnUrl;
+        }
+        $res = $this->postSpotApi('corp/groups/upload_pdf', $payload);
+        if ($res['http_code'] !== 200) {
+            $errMsg = $this->describeSpotHttpError($res['http_code'], $res['data'], $res['raw']);
+            throw new Exception("FirmaYa Spot (groups/upload_pdf): " . $errMsg);
+        }
+        return $res['data'] ?? [];
+    }
+
+    /**
+     * PASOS 2, 3 y 4 (Lote Masivo B2B — SOL-0515):
+     * - Paso 2: `corp/groups/create` con el 1° PDF
+     * - Paso 3: `corp/groups/upload_pdf` en bucle para los PDFs 2..N
+     * - Paso 4: `corp/groups/massive_sign` -> retorna UNA única `sign_url` que firma todo el lote con 1 PIN.
+     */
+    public function createBatchSpotGroupAndActivateSign(array $spotSession, array $docsWithPdf, string $postSignReturnUrl, string $cancelSignUrl = ''): array {
+        if (empty($docsWithPdf)) {
+            throw new Exception("No hay documentos con PDF disponibles para el lote Spot.");
+        }
+
+        $pdo = Database::getInstance();
+        $sessionId = (int)$spotSession['id'];
+        $sessionToken = (string)$spotSession['session_token'];
+        $batchId = (int)($spotSession['batch_id'] ?? 0);
+        $rut = (string)$spotSession['rut_formatted'];
+        $email = (string)($spotSession['email'] ?? '');
+        $skin = !empty($spotSession['skin']) ? (string)$spotSession['skin'] : $this->skin;
+
+        if (
+            ($spotSession['status'] ?? '') === 'SIGN_READY'
+            && !empty($spotSession['sign_url'])
+            && !empty($spotSession['window_expires_at'])
+            && strtotime((string)$spotSession['window_expires_at']) > (time() + 30)
+        ) {
+            return [
+                'success' => true,
+                'group_id' => $spotSession['group_id'],
+                'sign_url' => $spotSession['sign_url'],
+                'reused' => true
+            ];
+        }
+
+        $enrolledAt = date('Y-m-d H:i:s');
+        $windowExpiresAt = date('Y-m-d H:i:s', time() + 600);
+
+        if ((int)($spotSession['is_simulated'] ?? 0) === 1 || !$this->isConfiguredFEA()) {
+            $baseUrl = self::resolveActiveBaseUrl();
+            $simGroupId = 'sim_b2b_grp_' . substr($sessionToken, 0, 12);
+            $simSignUrl = "{$baseUrl}/firmaya-spot-return.php?action=sim_sign&st={$sessionToken}";
+
+            $updatedMeta = [];
+            foreach ($docsWithPdf as $idx => $d) {
+                $updatedMeta[] = [
+                    'document_id' => (int)$d['document_id'],
+                    'signer_id'   => (int)$d['signer_id'],
+                    'titulo'      => (string)$d['titulo'],
+                    'pdf_r2_key'  => $d['pdf_r2_key'] ?? null,
+                    'mxml_id'     => 'sim_mxml_' . $idx . '_' . substr($sessionToken, 0, 8)
+                ];
+            }
+
+            $pdo->prepare("
+                UPDATE firmaya_spot_sessions
+                SET group_id = ?, batch_docs_json = ?, sign_url = ?, status = 'SIGN_READY',
+                    enrolled_at = COALESCE(enrolled_at, ?), window_expires_at = ?, updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+            ")->execute([$simGroupId, json_encode($updatedMeta, JSON_UNESCAPED_UNICODE), $simSignUrl, $enrolledAt, $windowExpiresAt, $sessionId]);
+
+            return [
+                'success' => true,
+                'simulated' => true,
+                'group_id' => $simGroupId,
+                'sign_url' => $simSignUrl
+            ];
+        }
+
+        // PASO 2: Crear grupo con el 1° PDF
+        $firstDoc = $docsWithPdf[0];
+        $groupName = mb_substr("SinNotario Lote B2B #{$batchId} ({$rut}) - " . date('Ymd_His'), 0, 120);
+        $memberEntry = ['rut' => $rut];
+        if ($email !== '') {
+            $memberEntry['email'] = $email;
+        }
+
+        $groupPayload = [
+            'group_name'    => $groupName,
+            'document_name' => mb_substr((string)$firstDoc['titulo'], 0, 120),
+            'members'       => [$memberEntry],
+            'pdf'           => base64_encode($firstDoc['pdf_binary']),
+            'url_redirect'  => $postSignReturnUrl,
+            'notify_users'  => false,
+            'spot'          => true,
+            'skin'          => $skin
+        ];
+        if ($cancelSignUrl !== '') {
+            $groupPayload['cancel_url_redirect'] = $cancelSignUrl;
+        }
+
+        $grpRes = $this->postSpotApi('corp/groups/create', $groupPayload);
+        if ($grpRes['http_code'] !== 200 || empty($grpRes['data']['id'])) {
+            $errMsg = $this->describeSpotHttpError($grpRes['http_code'], $grpRes['data'], $grpRes['raw']);
+            $pdo->prepare("UPDATE firmaya_spot_sessions SET status = 'ERROR', error_message = ?, raw_group_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+                ->execute([$errMsg, $grpRes['raw'], $sessionId]);
+            throw new Exception("FirmaYa Spot Lote (groups/create): " . $errMsg);
+        }
+
+        $groupId = (string)$grpRes['data']['id'];
+        if (!empty($grpRes['data']['nonexistent_members']) && empty($grpRes['data']['members'])) {
+            $errMsg = "El RUT {$rut} no completó el enrolamiento Spot o expiró la ventana de 10 minutos.";
+            $pdo->prepare("UPDATE firmaya_spot_sessions SET group_id = ?, status = 'EXPIRED', error_message = ?, raw_group_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+                ->execute([$groupId, $errMsg, $grpRes['raw'], $sessionId]);
+            throw new Exception($errMsg);
+        }
+
+        // PASO 3: Subir documentos 2..N al mismo grupo vía corp/groups/upload_pdf (6.1.4)
+        $totalDocs = count($docsWithPdf);
+        for ($i = 1; $i < $totalDocs; $i++) {
+            $this->uploadPdfToSpotGroup($groupId, (string)$docsWithPdf[$i]['titulo'], $docsWithPdf[$i]['pdf_binary'], $postSignReturnUrl);
+        }
+
+        // Mapear mxml_id de cada documento mediante corp/groups/show (6.1.7)
+        $showData = $this->getSpotGroup($groupId);
+        $groupDocs = $showData['documents'] ?? [];
+        $updatedMeta = [];
+        foreach ($docsWithPdf as $idx => $d) {
+            $updatedMeta[] = [
+                'document_id' => (int)$d['document_id'],
+                'signer_id'   => (int)$d['signer_id'],
+                'titulo'      => (string)$d['titulo'],
+                'pdf_r2_key'  => $d['pdf_r2_key'] ?? null,
+                'mxml_id'     => isset($groupDocs[$idx]['id']) ? (string)$groupDocs[$idx]['id'] : null
+            ];
+        }
+
+        // PASO 4: Activar firma masiva -> 1 única sign_url para todo el grupo (6.1.9)
+        $massRes = $this->postSpotApi('corp/groups/massive_sign', ['id' => $groupId]);
+        if ($massRes['http_code'] !== 200) {
+            $errMsg = $this->describeSpotHttpError($massRes['http_code'], $massRes['data'], $massRes['raw']);
+            $pdo->prepare("UPDATE firmaya_spot_sessions SET group_id = ?, batch_docs_json = ?, status = 'ERROR', error_message = ?, raw_massive_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+                ->execute([$groupId, json_encode($updatedMeta, JSON_UNESCAPED_UNICODE), $errMsg, $massRes['raw'], $sessionId]);
+            throw new Exception("FirmaYa Spot Lote (groups/massive_sign): " . $errMsg);
+        }
+
+        $signUrl = '';
+        if (!empty($massRes['data']['members']) && is_array($massRes['data']['members'])) {
+            foreach ($massRes['data']['members'] as $m) {
+                $mRut = self::formatRutForFirmaYa((string)($m['rut'] ?? ''));
+                if ($mRut === $rut && !empty($m['sign_url'])) {
+                    $signUrl = (string)$m['sign_url'];
+                    break;
+                }
+            }
+            if ($signUrl === '' && !empty($massRes['data']['members'][0]['sign_url'])) {
+                $signUrl = (string)$massRes['data']['members'][0]['sign_url'];
+            }
+        }
+
+        if ($signUrl === '') {
+            throw new Exception("FirmaYa massive_sign no retornó members[].sign_url para el lote.");
+        }
+
+        $pdo->prepare("
+            UPDATE firmaya_spot_sessions
+            SET group_id = ?, batch_docs_json = ?, sign_url = ?, status = 'SIGN_READY', error_message = NULL,
+                raw_group_json = ?, raw_massive_json = ?, enrolled_at = COALESCE(enrolled_at, ?),
+                window_expires_at = ?, updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+        ")->execute([
+            $groupId,
+            json_encode($updatedMeta, JSON_UNESCAPED_UNICODE),
+            $signUrl,
+            $grpRes['raw'],
+            $massRes['raw'],
+            $enrolledAt,
+            $windowExpiresAt,
+            $sessionId
+        ]);
+
+        return [
+            'success'  => true,
+            'group_id' => $groupId,
+            'sign_url' => $signUrl,
+            'doc_count' => $totalDocs
+        ];
+    }
+
+    /**
      * 6.1.7 Obtener estado y documentos de un grupo (`POST corp/groups/show`)
      */
     public function getSpotGroup(string $groupId): array {

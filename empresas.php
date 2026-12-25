@@ -2542,6 +2542,23 @@ if ($externalRef || $orderIdParam) {
         let currentCompany = <?= $serverCompany ? json_encode($serverCompany, JSON_UNESCAPED_UNICODE) : '{"rut":"","razon_social":"","rep_legal_nombre":"","rep_legal_rut":"","rep_legal_email":""}' ?>;
 
         document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const spotBatch = urlParams.get('spot_batch');
+            const spotBatchId = urlParams.get('batch_id');
+            if (spotBatch === 'signed') {
+                setTimeout(() => {
+                    alert(`✅ ¡Firma Masiva del Gerente Completada (Lote #${spotBatchId || ''})!\n\nFirmaYa Spot estampó tu Firma Electrónica Avanzada en todos los documentos del lote en un solo acto y los PDFs certificados quedaron resguardados en Bóveda R2.`);
+                }, 300);
+            } else if (spotBatch === 'cancelled') {
+                setTimeout(() => {
+                    alert(`⚠️ Firma Masiva cancelada para el Lote #${spotBatchId || ''}. Puedes reintentar la firma cuando estés listo.`);
+                }, 300);
+            } else if (spotBatch === 'error') {
+                setTimeout(() => {
+                    alert(`❌ Ocurrió un inconveniente durante la firma masiva Spot del Lote #${spotBatchId || ''}. Verifica tu conexión o reintenta.`);
+                }, 300);
+            }
+
             if (!IS_GUEST_USER) {
                 loadCompanyProfile();
                 loadCompanyTemplates();
@@ -3498,6 +3515,12 @@ if ($externalRef || $orderIdParam) {
 
                 if (!json.success) {
                     alert("Error al firmar lote: " + (json.error || 'Error desconocido'));
+                    return;
+                }
+
+                if (json.data && json.data.requires_spot_redirect && json.data.spot_signup_url) {
+                    alert(`🔐 Lote #${json.data.batch_id} preparado (${json.data.signed_count} documentos).\n\nSerás redirigido a FirmaYa (ClaveÚnica + PIN de 2 caracteres) para firmar TODOS los documentos del lote en un solo acto.`);
+                    window.location.href = json.data.spot_signup_url;
                     return;
                 }
 

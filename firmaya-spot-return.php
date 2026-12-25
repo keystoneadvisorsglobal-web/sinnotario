@@ -55,32 +55,62 @@ if (!$spotSession) {
 }
 
 $baseUrl = IdokFirmaYaProvider::resolveActiveBaseUrl();
+$batchId = (int)($spotSession['batch_id'] ?? 0);
+$isBatchSpot = ($batchId > 0 && !empty($spotSession['batch_docs_json']));
+$batchDocs = $isBatchSpot ? (json_decode((string)$spotSession['batch_docs_json'], true) ?: []) : [];
 $docCode = (string)$spotSession['codigo_verificacion'];
 $signerAccessToken = (string)($spotSession['signer_token'] ?? '');
-$returnToFirmarBase = "{$baseUrl}/firmar.php?code=" . urlencode($docCode) . ($signerAccessToken !== '' ? '&token=' . urlencode($signerAccessToken) : '');
+$returnToFirmarBase = $isBatchSpot
+    ? "{$baseUrl}/empresas.php?batch_id={$batchId}"
+    : "{$baseUrl}/firmar.php?code=" . urlencode($docCode) . ($signerAccessToken !== '' ? '&token=' . urlencode($signerAccessToken) : '');
+$retryParamSep = (strpos($returnToFirmarBase, '?') !== false) ? '&' : '?';
 
 // =========================================================================
-// ENDPOINT AJAX INTERNO: Ejecuta Pasos 2 y 4 (groups/create + massive_sign)
+// ENDPOINT AJAX INTERNO: Ejecuta Pasos 2, (3 opcional multi-doc) y 4
 // =========================================================================
 if ($action === 'ajax_prepare_sign') {
     header('Content-Type: application/json; charset=UTF-8');
     try {
         $provider = new IdokFirmaYaProvider();
-        $pdfBinary = SignatureFinalizerService::fetchCurrentDocumentPdf((int)$spotSession['document_id'], $spotSession['pdf_r2_key'] ?? null);
-        if ($pdfBinary === '') {
-            throw new Exception("No fue posible recuperar el archivo PDF base del documento desde Bóveda R2.");
-        }
-
         $postSignUrl   = "{$baseUrl}/firmaya-spot-return.php?action=post_sign&st=" . urlencode($sessionToken);
         $cancelSignUrl = "{$baseUrl}/firmaya-spot-return.php?action=cancel_sign&st=" . urlencode($sessionToken);
 
-        $prep = $provider->createSpotGroupAndActivateSign(
-            $spotSession,
-            (string)$spotSession['doc_titulo'],
-            $pdfBinary,
-            $postSignUrl,
-            $cancelSignUrl
-        );
+        if ($isBatchSpot && !empty($batchDocs)) {
+            $docsWithPdf = [];
+            foreach ($batchDocs as $bDoc) {
+                $bPdf = SignatureFinalizerService::fetchCurrentDocumentPdf((int)$bDoc['document_id'], $bDoc['pdf_r2_key'] ?? null);
+                if ($bPdf === '') {
+                    throw new Exception("No fue posible recuperar el PDF del documento #" . (int)$bDoc['document_id'] . " desde Bóveda R2.");
+                }
+                $docsWithPdf[] = [
+                    'document_id' => (int)$bDoc['document_id'],
+                    'signer_id'   => (int)$bDoc['signer_id'],
+                    'titulo'      => (string)$bDoc['titulo'],
+                    'pdf_r2_key'  => $bDoc['pdf_r2_key'] ?? null,
+                    'pdf_binary'  => $bPdf
+                ];
+            }
+
+            $prep = $provider->createBatchSpotGroupAndActivateSign(
+                $spotSession,
+                $docsWithPdf,
+                $postSignUrl,
+                $cancelSignUrl
+            );
+        } else {
+            $pdfBinary = SignatureFinalizerService::fetchCurrentDocumentPdf((int)$spotSession['document_id'], $spotSession['pdf_r2_key'] ?? null);
+            if ($pdfBinary === '') {
+                throw new Exception("No fue posible recuperar el archivo PDF base del documento desde Bóveda R2.");
+            }
+
+            $prep = $provider->createSpotGroupAndActivateSign(
+                $spotSession,
+                (string)$spotSession['doc_titulo'],
+                $pdfBinary,
+                $postSignUrl,
+                $cancelSignUrl
+            );
+        }
 
         echo json_encode([
             'success' => true,
@@ -93,7 +123,7 @@ if ($action === 'ajax_prepare_sign') {
         echo json_encode([
             'success' => false,
             'error' => $e->getMessage(),
-            'retry_url' => $returnToFirmarBase . '&spot_status=error'
+            'retry_url' => $returnToFirmarBase . $retryParamSep . ($isBatchSpot ? 'spot_batch=error' : 'spot_status=error')
         ], JSON_UNESCAPED_UNICODE);
     }
     exit;
@@ -105,11 +135,19 @@ if ($action === 'ajax_prepare_sign') {
 if ($action === 'cancel_enroll' || $action === 'cancel_sign') {
     $pdo->prepare("UPDATE firmaya_spot_sessions SET status = 'CANCELLED', updated_at = CURRENT_TIMESTAMP WHERE id = ?")
         ->execute([(int)$spotSession['id']]);
-    if (($spotSession['estado_firma'] ?? '') !== 'FIRMADO') {
-        $pdo->prepare("UPDATE document_signers SET estado_firma = 'PENDIENTE' WHERE id = ?")
-            ->execute([(int)$spotSession['signer_id']]);
+    if ($isBatchSpot) {
+        foreach ($batchDocs as $bDoc) {
+            $pdo->prepare("UPDATE document_signers SET estado_firma = 'PENDIENTE' WHERE id = ? AND estado_firma != 'FIRMADO'")
+                ->execute([(int)$bDoc['signer_id']]);
+        }
+        header('Location: ' . $returnToFirmarBase . '&spot_batch=cancelled');
+    } else {
+        if (($spotSession['estado_firma'] ?? '') !== 'FIRMADO') {
+            $pdo->prepare("UPDATE document_signers SET estado_firma = 'PENDIENTE' WHERE id = ?")
+                ->execute([(int)$spotSession['signer_id']]);
+        }
+        header('Location: ' . $returnToFirmarBase . '&spot_status=cancelled');
     }
-    header('Location: ' . $returnToFirmarBase . '&spot_status=cancelled');
     exit;
 }
 
@@ -120,6 +158,34 @@ if ($action === 'sim_complete' && $_SERVER['REQUEST_METHOD'] === 'POST' && (int)
     $pinEntered = strtoupper(trim((string)($_POST['sim_pin'] ?? 'A1')));
     $pdo->prepare("UPDATE firmaya_spot_sessions SET status = 'SIGNED', signed_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
         ->execute([(int)$spotSession['id']]);
+
+    if ($isBatchSpot && !empty($batchDocs)) {
+        foreach ($batchDocs as $bDoc) {
+            SignatureFinalizerService::completeSignerSignature(
+                (int)$bDoc['signer_id'],
+                'FEA_CLAVEUNICA_SPOT',
+                [
+                    'simulated' => true,
+                    'provider' => 'idok_firmaya',
+                    'api_version' => '140.0.0',
+                    'batch_id' => $batchId,
+                    'session_token' => $sessionToken,
+                    'group_id' => $spotSession['group_id'],
+                    'mxml_id' => $bDoc['mxml_id'] ?? null,
+                    'auth_flow' => 'CLAVEUNICA_VIMP_PIN2_BATCH_SANDBOX',
+                    'pin_verified' => (strlen($pinEntered) === 2)
+                ],
+                null
+            );
+        }
+        $pdo->prepare("UPDATE b2b_batch_items SET status = 'FIRMADO', fecha_firma = datetime('now') WHERE batch_id = ? AND is_valid = 1")
+            ->execute([$batchId]);
+        $pdo->prepare("UPDATE b2b_batches SET status = 'EN_FIRMA', updated_at = datetime('now') WHERE id = ?")
+            ->execute([$batchId]);
+
+        header('Location: ' . $returnToFirmarBase . '&spot_batch=signed');
+        exit;
+    }
 
     SignatureFinalizerService::completeSignerSignature(
         (int)$spotSession['signer_id'],
@@ -145,6 +211,61 @@ if ($action === 'sim_complete' && $_SERVER['REQUEST_METHOD'] === 'POST' && (int)
 // RETORNO POST-FIRMA REAL DESDE FIRMAYA (`url_redirect` — Paso 6 de respaldo)
 // =========================================================================
 if ($action === 'post_sign') {
+    if ($isBatchSpot && !empty($batchDocs) && (int)$spotSession['is_simulated'] === 0) {
+        try {
+            $provider = new IdokFirmaYaProvider();
+            $groupDocs = [];
+            if (!empty($spotSession['group_id'])) {
+                $grpInfo = $provider->getSpotGroup((string)$spotSession['group_id']);
+                $groupDocs = $grpInfo['documents'] ?? [];
+            }
+
+            foreach ($batchDocs as $idx => $bDoc) {
+                $mxmlId = trim((string)($bDoc['mxml_id'] ?? ($groupDocs[$idx]['id'] ?? '')));
+                if ($mxmlId === '') continue;
+
+                $signedPdfBin = $provider->downloadSpotDocument($mxmlId);
+                $cveActivated = 0;
+                if ($provider->isCveEnabled()) {
+                    try {
+                        $cveRes = $provider->setSpotCveVerification($mxmlId, true);
+                        $cveActivated = !empty($cveRes['cve_verification_allowed']) ? 1 : 0;
+                    } catch (\Throwable $eCve) {
+                        error_log("Aviso CVE lote mxml_id={$mxmlId}: " . $eCve->getMessage());
+                    }
+                }
+
+                SignatureFinalizerService::completeSignerSignature(
+                    (int)$bDoc['signer_id'],
+                    'FEA_CLAVEUNICA_SPOT',
+                    [
+                        'simulated' => false,
+                        'provider' => 'idok_firmaya',
+                        'api_version' => '140.0.0',
+                        'source' => 'post_sign_batch_redirect',
+                        'batch_id' => $batchId,
+                        'group_id' => $spotSession['group_id'],
+                        'mxml_id' => $mxmlId,
+                        'cve_verification_allowed' => (bool)$cveActivated
+                    ],
+                    $signedPdfBin
+                );
+            }
+
+            $pdo->prepare("UPDATE firmaya_spot_sessions SET status = 'SIGNED', signed_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+                ->execute([(int)$spotSession['id']]);
+            $pdo->prepare("UPDATE b2b_batch_items SET status = 'FIRMADO', fecha_firma = datetime('now') WHERE batch_id = ? AND is_valid = 1")
+                ->execute([$batchId]);
+            $pdo->prepare("UPDATE b2b_batches SET status = 'EN_FIRMA', updated_at = datetime('now') WHERE id = ?")
+                ->execute([$batchId]);
+        } catch (\Throwable $eBatchPost) {
+            error_log("Error post_sign lote B2B #{$batchId}: " . $eBatchPost->getMessage());
+        }
+
+        header('Location: ' . $returnToFirmarBase . '&spot_batch=signed');
+        exit;
+    }
+
     if (($spotSession['estado_firma'] ?? '') !== 'FIRMADO' && (int)$spotSession['is_simulated'] === 0) {
         try {
             $provider = new IdokFirmaYaProvider();

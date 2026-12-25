@@ -384,6 +384,15 @@ class Database {
             CREATE INDEX IF NOT EXISTS idx_firmaya_spot_group ON firmaya_spot_sessions (group_id);
             ");
 
+            // Migración idempotente para Firma Masiva Multi-Documento B2B (SOL-0515)
+            $colsSpot = $this->pdo->query("PRAGMA table_info(firmaya_spot_sessions)")->fetchAll(PDO::FETCH_COLUMN, 1);
+            if (!in_array('batch_id', $colsSpot)) {
+                $this->pdo->exec("ALTER TABLE firmaya_spot_sessions ADD COLUMN batch_id INTEGER");
+            }
+            if (!in_array('batch_docs_json', $colsSpot)) {
+                $this->pdo->exec("ALTER TABLE firmaya_spot_sessions ADD COLUMN batch_docs_json TEXT");
+            }
+
             // Valores por defecto para parámetros FirmaYa Spot v140.0.0 y FES BpoWsFes-0.1 v1.2 (:8443)
             $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_skin', 'bpo_spot');");
             $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_validations', 'email');");
