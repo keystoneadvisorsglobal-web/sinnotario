@@ -3285,6 +3285,74 @@ function resolvePaymentMethodDetail(array $ord): array {
                         </div>
                     </div>
 
+                    <!-- Instancias Corporativas B2B por Empresa (SOL-0510) -->
+                    <?php
+                        require_once __DIR__ . '/src/Services/WhatsAppService.php';
+                        $waAdminSvc = new WhatsAppService();
+                        $liveWaInstances = $waAdminSvc->fetchAllInstancesMap();
+                        $b2bConnectedCount = 0;
+                        foreach ($allCompanies as $compCheck) {
+                            $instKey = trim((string)($compCheck['whatsapp_instance_id'] ?? ''));
+                            if ($instKey !== '' && !empty($liveWaInstances[$instKey]['connected'])) {
+                                $b2bConnectedCount++;
+                            }
+                        }
+                    ?>
+                    <div style="margin-top: 1.75rem; border-top: 1px dashed #CBD5E1; padding-top: 1.5rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:10px;">
+                            <div>
+                                <h4 style="font-size:1.05rem; font-weight:700; color:var(--primary); margin:0;">
+                                    <i class="fas fa-building" style="color:#0284C7; margin-right:6px;"></i> Instancias Corporativas B2B por Empresa
+                                </h4>
+                                <p style="font-size:0.8rem; color:#64748B; margin:0.2rem 0 0;">
+                                    Estado en vivo de cada número WhatsApp vinculado por empresas B2B en Evolution API v2 (si no vinculan QR propio, operan con fallback <code>keystone-general</code>).
+                                </p>
+                            </div>
+                            <span class="badge <?= $b2bConnectedCount > 0 ? 'badge-online' : 'badge-pendiente' ?>" style="font-size:0.78rem; padding:5px 10px;">
+                                <?= $b2bConnectedCount ?> / <?= count($allCompanies) ?> Empresas con WhatsApp Propio Activo
+                            </span>
+                        </div>
+
+                        <?php if (empty($allCompanies)): ?>
+                            <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:1rem; font-size:0.85rem; color:#64748B;">
+                                Aún no hay empresas B2B registradas en la plataforma.
+                            </div>
+                        <?php else: ?>
+                            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap:1rem;">
+                                <?php foreach ($allCompanies as $compWa): ?>
+                                    <?php
+                                        $instId = trim((string)($compWa['whatsapp_instance_id'] ?? ''));
+                                        $liveInfo = ($instId !== '' && isset($liveWaInstances[$instId])) ? $liveWaInstances[$instId] : null;
+                                        $isWaOpen = $liveInfo && !empty($liveInfo['connected']);
+                                        $waNumDisplay = $liveInfo && !empty($liveInfo['owner_phone'])
+                                            ? $liveInfo['owner_phone']
+                                            : (!empty($compWa['whatsapp_phone']) ? $compWa['whatsapp_phone'] : 'No vinculado');
+                                        $waStatusLabel = $instId === ''
+                                            ? 'FALLBACK MASTER'
+                                            : ($isWaOpen ? 'OPEN / CONECTADO' : ($liveInfo ? strtoupper($liveInfo['status']) : 'SIN CONEXIÓN QR'));
+                                        $waBadgeClass = $isWaOpen ? 'badge-online' : ($instId === '' ? 'badge-pendiente' : 'badge-offline');
+                                    ?>
+                                    <div style="border:1px solid <?= $isWaOpen ? '#A7F3D0' : '#E2E8F0' ?>; border-radius:10px; padding:1rem; background:<?= $isWaOpen ? '#F0FDF4' : '#F8FAFC' ?>;">
+                                        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                                            <div>
+                                                <div style="font-size:0.92rem; font-weight:800; color:#0F2A4A;"><?= htmlspecialchars($compWa['razon_social']) ?></div>
+                                                <div style="font-size:0.75rem; color:#64748B;">RUT: <?= htmlspecialchars($compWa['rut']) ?></div>
+                                            </div>
+                                            <span class="badge <?= $waBadgeClass ?>" style="font-size:0.68rem;"><?= htmlspecialchars($waStatusLabel) ?></span>
+                                        </div>
+                                        <div style="margin-top:0.75rem; font-size:0.78rem; color:#475569; line-height:1.55;">
+                                            <div><i class="fas fa-server" style="color:#64748B; width:16px;"></i> Instancia: <code><?= htmlspecialchars($instId !== '' ? $instId : 'keystone-general (fallback)') ?></code></div>
+                                            <div><i class="fab fa-whatsapp" style="color:#059669; width:16px;"></i> Número: <strong><?= htmlspecialchars($waNumDisplay) ?></strong></div>
+                                            <?php if ($liveInfo && !empty($liveInfo['profile_name'])): ?>
+                                                <div><i class="fas fa-user-check" style="color:#0284C7; width:16px;"></i> Perfil WA: <?= htmlspecialchars($liveInfo['profile_name']) ?></div>
+                                            <?php endif; ?>
+                                        </div>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+
                     <!-- Bitácora de Mensajería Despachada (SOL-0104) -->
                     <div style="margin-top: 2rem;">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:10px;">
