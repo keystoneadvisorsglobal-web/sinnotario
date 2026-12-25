@@ -229,20 +229,45 @@ class DocumentPdfService {
 
         switch ($slug) {
             case 'contrato-arriendo-ley-21461':
-                $dir = $formData['parte_a_domicilio'] ?? ($formData['propiedad_direccion'] ?? 'Av. Providencia 1234, Depto 402, Providencia');
-                $renta = !empty($formData['renta_clp']) ? '$' . number_format($formData['renta_clp'], 0, ',', '.') . ' CLP' : '$650.000 CLP';
-                
-                self::printClause($pdf, 'PRIMERO: OBJETO Y DESTINO EXCLUSIVO', "El Arrendador cede y da en arrendamiento al Arrendatario el inmueble ubicado en {$dir}, el cual se destina única y exclusivamente a habitación familiar del Arrendatario, quedando estrictamente prohibido su subarrendamiento o cesión a cualquier título.");
-                self::printClause($pdf, 'SEGUNDO: RENTA, FORMA DE PAGO Y REAJUSTABILIDAD', "La renta mensual será la suma de {$renta}, pagadera por mesadas anticipadas dentro de los primeros 5 días corridos de cada mes mediante transferencia bancaria. Dicha suma se reajustará de acuerdo a la variación acumulada del IPC semestral o anualmente.");
-                self::printClause($pdf, 'TERCERO: PROCEDIMIENTO MONITORIO LEY N° 21.461 ("DEVUÉLVEME MI CASA")', "Las partes se someten en forma expresa e irrevocable al procedimiento monitorio de cobro de rentas y restitución consagrado en la Ley N° 21.461 y Ley N° 18.101, autorizando al tribunal competente a decretar el lanzamiento anticipado y desalojo dentro del décimo día corrido si la mora no fuere enervada.");
-                self::printClause($pdf, 'CUARTO: GARANTÍA Y CONSERVACIÓN', "El Arrendatario entrega en garantía la suma equivalente a un mes de renta para responder del buen uso, conservación y pago de servicios básicos, no pudiendo imputarse al pago de rentas y debiendo restituirse dentro de 30 días posteriores a la entrega material del bien.");
+                $dir = $formData['f_arr_direccion'] ?? ($formData['parte_a_domicilio'] ?? ($formData['propiedad_direccion'] ?? 'Av. Providencia 1234, Depto 402, Providencia'));
+                $rentaNum = (int)($formData['f_arr_renta'] ?? ($formData['renta_clp'] ?? 650000));
+                $renta = '$' . number_format($rentaNum > 0 ? $rentaNum : 650000, 0, ',', '.') . ' CLP';
+                $garNum = (int)($formData['f_arr_garantia'] ?? $rentaNum);
+                $garantia = '$' . number_format($garNum > 0 ? $garNum : 650000, 0, ',', '.') . ' CLP';
+                $diaPago = (int)($formData['f_arr_dia_pago'] ?? 5);
+                $duracion = (int)($formData['f_arr_duracion'] ?? 12);
+                $avalArr = trim((string)($formData['f_arr_aval'] ?? ''));
+
+                self::printClause($pdf, 'PRIMERO: OBJETO, DESTINO HABITACIONAL Y PROHIBICION DE SUBARRIENDO', "El Arrendador cede y da en arrendamiento al Arrendatario el inmueble ubicado en {$dir}, el cual se destina unica y exclusivamente a habitacion familiar del Arrendatario, quedando estrictamente prohibido su subarrendamiento, cesion o destinacion comercial o ilicita.");
+                self::printClause($pdf, 'SEGUNDO: RENTA, FORMA DE PAGO, REAJUSTABILIDAD Y MORA', "La renta mensual sera la suma de {$renta}, pagadera por mesadas anticipadas dentro de los primeros {$diaPago} dias corridos de cada mes mediante transferencia bancaria. Dicha suma se reajustara semestral o anualmente conforme a la variacion del IPC. El simple retardo devengara el interes moratorio maximo convencional (Ley N° 18.010).");
+                self::printClause($pdf, 'TERCERO: PLAZO DE DURACION Y RENUNCIA A PRORROGA TACITA (LEY N° 18.101)', "El contrato tendra una duracion de {$duracion} meses a contar de esta fecha. Cualquiera de las partes podra dar aviso de termino con al menos 60 dias corridos de anticipacion al vencimiento; a falta de desahucio escrito, regira renovacion por periodos sucesivos conforme a la Ley N° 18.101, sin perjuicio del termino inmediato por mora.");
+                self::printClause($pdf, 'CUARTO: GASTOS COMUNES, SERVICIOS BASICOS Y CONSERVACION', "Sera de exclusivo cargo del Arrendatario el pago oportuno de los consumos de electricidad, agua potable, gas, extraccion de basura y gastos comunes del edificio o condominio, debiendo exhibir los comprobantes al dia mensualmente.");
+                self::printClause($pdf, 'QUINTO: PROCEDIMIENTO MONITORIO LEY N° 21.461 ("DEVUELVEME MI CASA")', "Las partes se someten en forma expresa e irrevocable al procedimiento monitorio de cobro de rentas, gastos comunes, cuentas basicas y restitucion consagrado en la Ley N° 21.461 y Ley N° 18.101, autorizando al tribunal competente a decretar el lanzamiento anticipado dentro del decimo dia corrido si la mora no fuere enervada.");
+                self::printClause($pdf, 'SEXTO: GARANTIA DE ARRIENDO Y RESTITUCION', "El Arrendatario entrega en garantia la suma de {$garantia} para responder de deterioros, cuentas impagas y reparaciones locativas, no pudiendo imputarse al pago de rentas y debiendo restituirse el saldo liquido dentro de los 30 dias siguientes a la restitucion material del inmueble.");
+                if ($avalArr !== '') {
+                    self::printClause($pdf, 'SEPTIMO: CODEUDOR SOLIDARIO Y AVAL', "Comparece como fiador y codeudor solidario {$avalArr}, respondiendo solidariamente de todas las rentas, gastos comunes, cuentas basicas, multas y deterioros hasta la restitucion efectiva del inmueble, con renuncia expresa a los beneficios de orden y excursion.");
+                }
                 break;
 
             case 'promesa-compraventa-inmueble':
-                self::printClause($pdf, 'PRIMERO: DEL INMUEBLE OBJETO DEL CONTRATO', "El Promitente Vendedor declara ser titular exclusivo del dominio del inmueble singularizado en los antecedentes, el cual se compromete a vender libre de todo gravamen, hipoteca o prohibición al momento de escriturar.");
-                self::printClause($pdf, 'SEGUNDO: PROMESA Y PRECIO DEFINITIVO', "El Promitente Vendedor promete y se obliga a vender, y el Promitente Comprador promete y se obliga a comprar la propiedad por el precio convenido, garantizado mediante la entrega previa de arras o señal de garantía.");
-                self::printClause($pdf, 'TERCERO: PLAZO DE ESCRITURACIÓN Y CONDICIÓN', "La escritura pública definitiva de compraventa se otorgará en el plazo máximo estipulado o una vez concluidas satisfactoriamente las aprobaciones del estudio de títulos e hipotecas.");
-                self::printClause($pdf, 'CUARTO: CLÁUSULA PENAL Y RESGUARDO', "Si cualquiera de las partes se desistiera injustificadamente o no compareciere a otorgar la escritura definitiva, pagará a título de indemnización de perjuicios tasada y convencional la multa pactada en las condiciones del trámite.");
+                $propDir = $formData['f_propiedad_dir'] ?? ($formData['propiedad_direccion'] ?? 'Inmueble individualizado en los antecedentes');
+                $propCbr = $formData['f_prop_cbr'] ?? 'Inscripcion de dominio vigente ante el Conservador de Bienes Raices competente';
+                $propRol = $formData['f_prop_rol'] ?? 'Rol de Avaluo Fiscal SII vigente';
+                $precioProm = $formData['f_precio_total'] ?? 'Precio total convenido entre las partes';
+                $arrasProm = $formData['f_arras'] ?? '10% del precio total en senal de garantia';
+                $formaProm = $formData['f_forma_pago'] ?? 'Contado con fondos propios mediante vale vista bancario o credito hipotecario';
+                $fechaLim = !empty($formData['f_fecha_limite']) ? date('d-m-Y', strtotime((string)$formData['f_fecha_limite'])) : '90 dias corridos desde la suscripcion';
+                $multaProm = $formData['f_multa_penal'] ?? '10% del precio total convenido';
+                $entregaProm = $formData['f_entrega_inmueble'] ?? 'Contra inscripcion de dominio a nombre del comprador en el CBR';
+                $gastosProm = $formData['f_gastos_cbr'] ?? 'Gastos de notaria por mitades; inscripcion en CBR de cargo del comprador';
+
+                self::printClause($pdf, 'PRIMERO: DEL INMUEBLE Y TITULOS DE DOMINIO (ART. 1554 CODIGO CIVIL)', "El Promitente Vendedor declara ser dueno exclusivo del inmueble ubicado en {$propDir}, inscrito a {$propCbr}, Rol de Avaluo Fiscal SII N° {$propRol}, el cual promete vender como especie o cuerpo cierto, libre de hipotecas, gravamenes, prohibiciones y embargos al momento de suscribirse la escritura definitiva.");
+                self::printClause($pdf, 'SEGUNDO: PROMESA DE COMPRAVENTA Y PRECIO DETERMINADO', "Por el presente instrumento, el Promitente Vendedor promete vender, ceder y transferir, y el Promitente Comprador promete comprar, aceptar y adquirir para si el inmueble singularizado en la clausula primera en el precio total y unico de {$precioProm}.");
+                self::printClause($pdf, 'TERCERO: ARRAS EN GARANTIA Y FORMA DE PAGO DEL SALDO', "Como garantia de seriedad y arras (Art. 1803 Codigo Civil), se establece la suma de {$arrasProm}. El saldo de precio se pagara mediante: {$formaProm}, sujeto a instrucciones notariales de entrega contra inscripcion vigente.");
+                self::printClause($pdf, 'CUARTO: PLAZO DETERMINADO Y CONDICION DE TITULOS', "La escritura publica definitiva de compraventa se otorgara a mas tardar con fecha {$fechaLim}, sujeta a la condicion de encontrarse los titulos de dominio ajustados a derecho y libres de reparos legales.");
+                self::printClause($pdf, 'QUINTO: ENTREGA MATERIAL Y GASTOS DE ESCRITURACION', "La entrega material del inmueble desocupado se efectuara: {$entregaProm}. Regimen de gastos e impuestos: {$gastosProm}.");
+                self::printClause($pdf, 'SEXTO: CLAUSULA PENAL COMPENSATORIA TASADA (ART. 1535 CC)', "Si cualquiera de las partes se desistiera injustificadamente o no concurriere a firmar la escritura definitiva dentro del plazo convenido, pagara a la parte cumplidora a titulo de avaluacion anticipada de perjuicios la multa de {$multaProm}, sin perjuicio del derecho a exigir el cumplimiento forzado.");
+                self::printClause($pdf, 'SEPTIMO: DOMICILIO, COMPETENCIA Y VALIDEZ PRIVADA', "Conforme al Art. 1554 del Codigo Civil, la presente promesa consta por escrito y contiene todas las especificaciones del contrato prometido. Las partes fijan domicilio en Santiago y prorrogan competencia ante sus Tribunales Ordinarios.");
                 break;
 
             case 'acta-entrega-llaves-e-inventario':
@@ -309,7 +334,7 @@ class DocumentPdfService {
                     self::printClause($pdf, 'SEXTO: DECLARACION DE ACCIDENTES Y ENFERMEDADES (LEY N° 16.744)', "El Trabajador declara que durante la vigencia del contrato no sufrio accidentes laborales ni contrajo enfermedades profesionales, cumpliendo el Empleador su deber de seguridad y provision de EPP (Art. 184 CdT).");
                     self::printClause($pdf, 'SEPTIMO: AMPLIO, COMPLETO Y RECIPROCO FINIQUITO', "Las partes declaran que nada se adeudan por concepto de remuneraciones, horas extras, feriados o indemnizaciones, otorgandose mutuamente el mas amplio, irrevocable y definitivo finiquito con valor de transaccion.");
                     self::printClause($pdf, 'OCTAVO: RENUNCIA EXPRESA DE ACCIONES JUDICIALES Y ADMINISTRATIVAS', "El Trabajador renuncia irrevocablemente a entablar cualquier demanda, reclamo o accion judicial o administrativa ante Tribunales o la Direccion del Trabajo.");
-                    self::printClause($pdf, 'NOVENO: RATIFICACION LEGAL ANTE MINISTRO DE FE (ART. 177 CODIGO DEL TRABAJO)', "El instrumento se ratifica electronicamente mediante firma digital en el portal Mi DT de la Direccion del Trabajo al amparo de la Ley N° 19.799 y Ley N° 21.327.");
+                    self::printClause($pdf, 'NOVENO: RATIFICACION OBLIGATORIA ANTE MINISTRO DE FE (ART. 177 CODIGO DEL TRABAJO)', "Este documento constituye constancia y acuerdo previo de termino; para producir pleno poder liberatorio conforme al articulo 177 del Codigo del Trabajo y Ley N° 21.389 (retencion de pensiones de alimentos si correspondiere), debera ratificarse ante Ministro de Fe o mediante firma digital en el portal Mi DT de la Direccion del Trabajo.");
                 } else if ($modFini === 'opcion_c') {
                     // Transaccional Extrajudicial con Reserva de Derechos
                     $reserva = $formData['reserva_derechos'] ?? ($formData['f_fini_reserva_derechos'] ?? '');
@@ -320,11 +345,11 @@ class DocumentPdfService {
                     } else {
                         self::printClause($pdf, 'SEPTIMO: RENUNCIA VOLUNTARIA DE ACCIONES', "El Trabajador no formula reserva de derechos alguna, declarandose plenamente satisfecho en todas sus acreencias.");
                     }
-                    self::printClause($pdf, 'OCTAVO: RATIFICACION ANTE MINISTRO DE FE (ART. 177 CODIGO DEL TRABAJO)', "El finiquito se firma electronicamente con pleno valor legal probatorio conforme a la Ley N° 19.799 y normativa de la Direccion del Trabajo.");
+                    self::printClause($pdf, 'OCTAVO: RATIFICACION ANTE MINISTRO DE FE (ART. 177 CODIGO DEL TRABAJO)', "Conforme al Art. 177 del Codigo del Trabajo y Ley N° 21.389, para producir poder liberatorio pleno ante tribunales este instrumento debe ser ratificado en el portal Mi DT o ante Ministro de Fe competente.");
                 } else {
                     // Opción A: Estándar Dirección del Trabajo (Portal Mi DT - 6 Cláusulas)
                     self::printClause($pdf, 'QUINTO: RENUNCIA MUTUA DE ACCIONES Y FINIQUITO DEFINITIVO', "El Trabajador otorga al Empleador el mas amplio, completo y definitivo finiquito, renunciando expresamente a cualquier accion, reclamo o demanda posterior por remuneraciones, cotizaciones o indemnizaciones de la relacion laboral.");
-                    self::printClause($pdf, 'SEXTO: RATIFICACION DIGITAL ANTE LA DIRECCION DEL TRABAJO (MI DT)', "Las partes ratifican el presente finiquito electronicamente en el portal institucional Mi DT con ClaveUnica conforme al articulo 177 del Codigo del Trabajo y la Ley N° 19.799.");
+                    self::printClause($pdf, 'SEXTO: RATIFICACION OBLIGATORIA ANTE MINISTRO DE FE / MI DT (ART. 177 CDT)', "El presente acuerdo de finiquito sirve de respaldo entre las partes y, para producir efecto liberatorio definitivo conforme al Art. 177 del Codigo del Trabajo y Ley N° 21.389, debe ser ratificado electronicamente en el portal Mi DT con ClaveUnica o ante Notario / Inspector del Trabajo.");
                 }
                 break;
 
@@ -338,11 +363,11 @@ class DocumentPdfService {
 
                 self::printClause($pdf, 'PRIMERO: PROPOSITO DEL ACUERDO Y ANTECEDENTES', "Las Partes celebran el presente acuerdo con el objeto de regular el intercambio y analisis de informacion reservada inherente a: {$proy}.");
                 self::printClause($pdf, 'SEGUNDO: DEFINICION AMPLIA DE INFORMACION CONFIDENCIAL', "Se considerara Informacion Confidencial toda informacion tecnica, financiera, comercial y legal transmitida, incluyendo: {$alcance}, ademas de informes, prototipos y desarrollos derivados.");
-                self::printClause($pdf, 'TERCERO: DEBER DE CUSTODIA Y ESTANDAR DE DILIGENCIA', "La Parte Receptora mantendra estricta reserva de la informacion empleando la mayor diligencia, usandola unicamente para el proposito convenido, sin reproducirla ni efectuar ingenieria inversa.");
+                self::printClause($pdf, 'TERCERO: DEBER DE CUSTODIA, DILIGENCIA Y DATOS PERSONALES', "La Parte Receptora mantendra estricta reserva de la informacion empleando la mayor diligencia, usandola unicamente para el proposito convenido, sin reproducirla ni efectuar ingenieria inversa, y cumpliendo con las Leyes N° 19.628 y N° 21.719 sobre Proteccion de Datos Personales.");
                 self::printClause($pdf, 'CUARTO: EXCEPCIONES AL DEBER DE CONFIDENCIALIDAD', "El deber de reserva no aplicara a informacion de dominio publico sin mediar infraccion, recibida legalmente de terceros sin restricciones, o que deba ser revelada por mandato imperativo de ley u orden judicial.");
                 self::printClause($pdf, 'QUINTO: PROPIEDAD INTELECTUAL E INEXISTENCIA DE LICENCIA', "Toda la informacion confidencial continuara siendo propiedad exclusiva de la Parte Divulgante, sin que el presente instrumento constituya cesion, licencia o transferencia de propiedad intelectual o industrial.");
                 self::printClause($pdf, 'SEXTO: VIGENCIA Y PROCEDIMIENTO DE DEVOLUCION O DESTRUCCION', "El deber de confidencialidad regira por {$vig}, subsistiendo indefinidamente para secretos industriales. A su termino, se procedera mediante: {$destrucc}.");
-                self::printClause($pdf, 'SEPTIMO: CLAUSULA PENAL TASADA Y CONVENCIONAL DE PERJUICIOS', "En caso de contravencion o divulgacion indebida, la parte infractora pagara a la parte afectada, a titulo de clausula penal compensatoria tasada (Art. 1535 Codigo Civil), la cantidad de {$multa}, sin perjuicio de medidas cautelares y mayores perjuicios.");
+                self::printClause($pdf, 'SEPTIMO: CLAUSULA PENAL TASADA Y CONVENCIONAL DE PERJUICIOS', "En caso de contravencion o divulgacion indebida, la parte infractora pagara a la parte afectada, a titulo de clausula penal compensatoria tasada (Arts. 1535 y 1542 Codigo Civil, sin necesidad de acreditar perjuicios), la cantidad de {$multa}, sin perjuicio de medidas cautelares y mayores perjuicios.");
                 self::printClause($pdf, 'OCTAVO: DOMICILIO, LEY APLICABLE Y JURISDICCION', "El contrato se rige por las leyes chilenas. Las Partes fijan domicilio en la ciudad de Santiago y se someten a la competencia de los {$tribunales}.");
                 break;
 
@@ -355,7 +380,7 @@ class DocumentPdfService {
                 $avisoPrevio = $formData['aviso_previo'] ?? ($formData['f_serv_aviso_previo'] ?? '30 dias corridos de anticipacion');
 
                 self::printClause($pdf, 'PRIMERO: OBJETO Y ENCARGO PROFESIONAL', "El Mandante encomienda al Profesional, quien acepta y se obliga a ejecutar con estricta sujecion al Codigo Civil, los siguientes servicios: {$servDesc}.");
-                self::printClause($pdf, 'SEGUNDO: HONORARIOS Y REGIMEN TRIBUTARIO', "Por la prestacion integra de los servicios, el Mandante pagara la suma de {$honorario} brutos. Forma de pago: {$formaPago}, previa entrega de la Boleta de Honorarios Electronica (BHE). Regimen tributario: {$retencion}.");
+                self::printClause($pdf, 'SEGUNDO: HONORARIOS Y REGIMEN TRIBUTARIO (LEY N° 21.133)', "Por la prestacion integra de los servicios, el Mandante pagara la suma de {$honorario} brutos. Forma de pago: {$formaPago}, previa entrega de la Boleta de Honorarios Electronica (BHE). Regimen tributario: {$retencion}, aplicandose el porcentaje de retencion progresiva vigente conforme a la Ley N° 21.133 (Art. 74 N° 2 LIR).");
 
                 if ($modServ === 'opcion_b') {
                     // Opción B: Por Hito / Proyecto Cerrado (7 Cláusulas)
@@ -408,8 +433,8 @@ class DocumentPdfService {
                 self::printClause($pdf, 'SEGUNDO: LUGAR DE PRESTACION DE SERVICIOS (ART. 12 COD. DEL TRABAJO)', "El Trabajador prestara sus servicios en las dependencias ubicadas en {$lugar}. De conformidad con el articulo 12 del Codigo del Trabajo, el Empleador podra alterar la naturaleza de los servicios o el recinto laboral siempre que se trate de labores similares y dentro de la misma localidad sin menoscabo para el Trabajador.");
 
                 if ($modJornada === 'art22') {
-                    // Opción B: Exento de Jornada Art. 22 Inciso 2° CdT (11 Cláusulas)
-                    self::printClause($pdf, 'TERCERO: EXCLUSION DE JORNADA (ARTICULO 22 INCISO 2° CODIGO DEL TRABAJO)', "El Trabajador queda formalmente excluido de la limitacion de jornada ordinaria de trabajo de conformidad con lo preceptuado en el inciso segundo del articulo 22 del Codigo del Trabajo, por prestar servicios en razon de la naturaleza de sus funciones y sin fiscalizacion superior inmediata.");
+                    // Opción B: Exento de Jornada Art. 22 Inciso 2° CdT (reforma Ley 21.561)
+                    self::printClause($pdf, 'TERCERO: EXCLUSION DE JORNADA (ARTICULO 22 INCISO 2° CODIGO DEL TRABAJO — LEY 21.561)', "El Trabajador queda excluido de la limitacion de jornada ordinaria conforme al articulo 22 inciso segundo del Codigo del Trabajo (modificado por Ley N° 21.561), por desempenarse como gerente, administrador, apoderado con facultades de administracion o por trabajar sin fiscalizacion superior inmediata en razon de la naturaleza de sus labores.");
                 } else if ($modJornada === 'teletrabajo') {
                     // Opción C: Teletrabajo / Híbrido Ley N° 21.220 con Derecho a Desconexión (13 Cláusulas)
                     $teleDist = $formData['f_trab_teletrabajo_dist'] ?? 'Modalidad hibrida: 3 dias remotos y 2 dias presenciales';
@@ -427,7 +452,7 @@ class DocumentPdfService {
                 self::printClause($pdf, 'SEXTO: DURACION DEL CONTRATO', "El presente contrato tendra una duracion de modalidad {$duracion}, rigiendo con plena vigencia a contar de la fecha de incorporacion efectiva.");
                 self::printClause($pdf, 'SEPTIMO: OBLIGACIONES Y PROHIBICIONES', "El Trabajador se compromete a desempenar sus labores con probidad, lealtad y cuidado, acatando las ordenes del Empleador, el Reglamento Interno de Orden, Higiene y Seguridad, y las normas de prevencion de riesgos y EPP.");
                 self::printClause($pdf, 'OCTAVO: CONFIDENCIALIDAD Y PROPIEDAD INTELECTUAL', "El Trabajador mantendra estricta reserva de toda informacion tecnica, comercial o confidencial. Toda obra intelectual, invencion o programa computacional desarrollado correspondera exclusivamente al Empleador (Leyes 17.336 y 19.039).");
-                self::printClause($pdf, 'NOVENO: PREVENCION, ACOSO Y CONVIVENCIA LABORAL', "Las partes adhieren a una politica de tolerancia cero frente al acoso laboral, sexual y violencia en el trabajo, rigiendose por los protocolos legales y reglamentarios vigentes.");
+                self::printClause($pdf, 'NOVENO: PREVENCION, ACOSO Y VIOLENCIA EN EL TRABAJO (LEY KARIN N° 21.643)', "Las partes adhieren a una politica de tolerancia cero frente al acoso laboral, acoso sexual y violencia en el trabajo, obligandose al estricto cumplimiento del protocolo de prevencion, investigacion y sancion establecido en la Ley N° 21.643 (Ley Karin).");
                 self::printClause($pdf, 'DECIMO: TERMINACION DEL CONTRATO', "El contrato terminara por las causales legales estipuladas en los articulos 159, 160 y 161 del Codigo del Trabajo, cumpliendo con las formalidades del articulo 162.");
                 self::printClause($pdf, 'DECIMO PRIMERO: DOMICILIO Y JURISDICCION', "Para todos los efectos legales, las partes fijan su domicilio en la ciudad del lugar de prestacion de servicios y se someten a la competencia de los Juzgados de Letras del Trabajo correspondientes.");
                 self::printClause($pdf, 'DECIMO SEGUNDO: REGISTRO ELECTRONICO LABORAL (REL) Y EJEMPLARES', "El Empleador registrara el presente contrato en el portal electronico Mi DT de la Direccion del Trabajo (Art. 9 Cod. del Trabajo y Ley 21.327). El documento se suscribe con firma electronica conforme a la Ley N° 19.799.");
@@ -515,7 +540,7 @@ class DocumentPdfService {
                     self::printClause($pdf, 'SEGUNDO: DOMICILIOS DE ORIGEN Y DESTINO', "El traslado material de muebles y enseres de hogar se efectua desde: {$origen}, teniendo como destino y nueva morada: {$destino}.");
                     self::printClause($pdf, 'TERCERO: FECHA Y CONDICIONES DE LA MUDANZA', "La operacion de mudanza se desarrollara el dia: {$fechaMud}.");
                     self::printClause($pdf, 'CUARTO: MEDIO DE TRANSPORTE Y OPERADOR DEL FLETE', "El transporte sera ejecutado por el vehiculo de carga: {$vehiculo}, a cargo de: {$chofer}.");
-                    self::printClause($pdf, 'QUINTO: INEXISTENCIA DE IMPEDIMENTOS LEGALES Y SALVOCONDUCTO (LEY N° 20.227)', "En cumplimiento de los articulos 1°, 2°, 3° y 4° de la Ley N° 20.227, el declarante acredita solemnemente: {$impedimentos}. Este documento constituye salvoconducto habilitante oficial ante Carabineros de Chile.");
+                    self::printClause($pdf, 'QUINTO: INEXISTENCIA DE IMPEDIMENTOS LEGALES Y SALVOCONDUCTO (LEY N° 20.227)', "En cumplimiento de los articulos 1°, 2°, 3° y 4° de la Ley N° 20.227, el declarante acredita solemnemente: {$impedimentos}. Si el declarante ocupa el inmueble en calidad de arrendatario, deja constancia de contar con autorizacion del propietario, contrato de arrendamiento y recibos de renta y servicios basicos al dia para exhibir ante Carabineros de Chile.");
                 }
                 break;
 
@@ -554,7 +579,7 @@ class DocumentPdfService {
                     self::printClause($pdf, 'SEGUNDO: OTORGAMIENTO DE COMODATO GRATUITO (ART. 2174 CODIGO CIVIL)', "El Comodante entrega en comodato o prestamo de uso a titulo enteramente gratuito a la Comodataria el uso del inmueble para fijar, acreditar y mantener su domicilio tributario, comercial y postal oficial ante el Servicio de Impuestos Internos (SII), Circular N° 31 de 2007.");
                     self::printClause($pdf, 'TERCERO: DESTINO EXCLUSIVO Y PROHIBICION DE CESION', "El inmueble se destinara exclusivamente a: {$siiDest}. Se prohibe ceder o subarrendar el uso del domicilio tributario a terceros sin consentimiento escrito.");
                     self::printClause($pdf, 'CUARTO: VIGENCIA Y PROCEDIMIENTO DE RESTITUCION / REVOCACION', "El comodato rige por: {$siiVig}. Procedimiento de restitucion: {$siiRest}, debiendo la empresa tramitar y acreditar el cambio de domicilio en el SII.");
-                    self::printClause($pdf, 'QUINTO: DOMICILIO CONVENCIONAL Y PRORROGA DE COMPETENCIA', "Para todos los efectos legales, las partes fijan domicilio en la ciudad de Santiago y prorrogan competencia ante sus Tribunales Ordinarios de Justicia en lo Civil.");
+                    self::printClause($pdf, 'QUINTO: INDEMNIDAD PATRIMONIAL Y DOMICILIO CONVENCIONAL', "El Comodante/Propietario no asume responsabilidad solidaria ni subsidiaria por las obligaciones tributarias, laborales o comerciales de la sociedad beneficiaria. Las partes fijan domicilio en Santiago y prorrogan competencia ante sus Tribunales Ordinarios en lo Civil.");
                 }
                 break;
 
@@ -572,7 +597,7 @@ class DocumentPdfService {
                     $asamTipo = $formData['f_poder_asamblea_tipo'] ?? 'Voz y voto pleno para asambleas de copropietarios ordinarias y extraordinarias';
 
                     self::printClause($pdf, 'PRIMERO: DOMINIO DE LA UNIDAD INMOBILIARIA', "El Mandante declara ser legitimo y exclusivo propietario de: {$unidad}, ubicada en el edificio o condominio: {$edif}, sujeto a la Ley N° 21.442 sobre Copropiedad Inmobiliaria.");
-                    self::printClause($pdf, 'SEGUNDO: FACULTADES DE VOZ Y VOTO EN ASAMBLEAS (LEY N° 21.442)', "El Mandante confiere poder especial suficiente al Mandatario para asistir con derecho a voz y voto a las Asambleas de Copropietarios: {$asamTipo}, y suscribir actas de asamblea.");
+                    self::printClause($pdf, 'SEGUNDO: FACULTADES DE VOZ Y VOTO EN ASAMBLEAS (LEY N° 21.442)', "El Mandante confiere poder especial suficiente al Mandatario (quien no podra ser el administrador del condominio) para asistir con derecho a voz y voto a las Asambleas de Copropietarios: {$asamTipo}, y suscribir actas, acreditando la calidad de copropietario habil al dia en gastos comunes cuando proceda.");
                     self::printClause($pdf, 'TERCERO: VIGENCIA Y REVOCABILIDAD', "El poder rige por: {$vig}. Puede ser revocado en cualquier momento comunicandolo por escrito a la Administracion. Regimen de delegacion: {$del}.");
                     self::printClause($pdf, 'CUARTO: RESPONSABILIDAD Y RENDICION DE CUENTAS', "Rendicion de cuentas y deber de lealtad: {$cuentas}. Las partes fijan domicilio convencional en Santiago.");
                 } else if ($modPoder === 'opcion_c') {
@@ -592,7 +617,7 @@ class DocumentPdfService {
                     self::printClause($pdf, 'SEGUNDO: FACULTADES ESPECIFICAS DELEGADAS', "Facultades especificas conferidas: {$fac}.");
                     self::printClause($pdf, 'TERCERO: VIGENCIA DEL PODER ESPECIAL', "El presente mandato tendra una duracion de: {$vig}, vencida la cual cesaran de pleno derecho las facultades sin necesidad de notificacion judicial.");
                     self::printClause($pdf, 'CUARTO: REGIMEN DE DELEGACION Y SUSTITUCION', "Regimen de sustitucion: {$del}. Toda actuacion ejecutada por terceros carecera de validez frente al Mandante.");
-                    self::printClause($pdf, 'QUINTO: RENDICION DE CUENTAS Y TRIBUNALES COMPETENTES', "Conforme a los Arts. 2129 y 2155 del Codigo Civil: {$cuentas}. Las partes fijan domicilio convencional en la comuna y ciudad de Santiago.");
+                    self::printClause($pdf, 'QUINTO: RENDICION DE CUENTAS, EXCLUSION JUDICIAL Y TRIBUNALES', "Conforme a los Arts. 2129 y 2155 del Codigo Civil: {$cuentas}. Este mandato NO faculta para comparecer en juicio ni realizar gestiones judiciales (Ley N° 18.120). Las partes fijan domicilio convencional en la comuna y ciudad de Santiago.");
                 }
                 break;
 
@@ -627,7 +652,7 @@ class DocumentPdfService {
                     self::printClause($pdf, 'PRIMERO: DECLARACION SOLEMNE BAJO FE DE JURAMENTO', "El declarante manifiesta de forma libre, espontanea y bajo juramento de decir verdad ante las leyes de la Republica de Chile.");
                     self::printClause($pdf, 'SEGUNDO: FIJACION Y ACREDITACION DE RESIDENCIA HABITUAL', "Que su residencia fija, permanente y morada habitual corresponde a la ubicada en: {$declDom}, habitando en ella desde hace: {$antiguedad}.");
                     self::printClause($pdf, 'TERCERO: DESTINO Y FINALIDAD DEL INSTRUMENTO', "Que la presente declaracion jurada se extiende para ser presentada ante: {$declFin}.");
-                    self::printClause($pdf, 'CUARTO: APERCIBIMIENTO PENAL POR FALSO TESTIMONIO (ART. 210 CP)', "El declarante manifiesta conocer que prestar declaracion jurada falsa ante la autoridad o para efectos publicos constituye delito de perjurio penado por el Articulo 210 del Codigo Penal chileno con penas de presidio menor y multas legales, ratificando la autenticidad integra de sus dichos mediante firma digital (Ley N° 19.799).");
+                    self::printClause($pdf, 'CUARTO: APERCIBIMIENTO PENAL POR FALSO TESTIMONIO (ART. 210 CP)', "El declarante manifiesta conocer que prestar declaracion jurada falsa ante la autoridad o para efectos publicos constituye delito de perjurio penado por el Articulo 210 del Codigo Penal chileno con penas de presidio menor y multas legales, emitiendo este instrumento bajo su exclusiva responsabilidad (vigencia referencial: 60 dias) mediante firma digital (Ley N° 19.799).");
                 }
                 break;
 
@@ -663,7 +688,7 @@ class DocumentPdfService {
                     self::printClause($pdf, 'PRIMERO: DECLARACION SOLEMNE BAJO FE DE JURAMENTO', "El declarante comparece libre, voluntariamente y bajo juramento de decir verdad ante las leyes de la Republica de Chile.");
                     self::printClause($pdf, 'SEGUNDO: DECLARACION DE ACTIVIDADES E INGRESOS PERCIBIDOS', "Que percibe legitimamente ingresos de caracter independiente derivados de: {$activ} por un promedio mensual liquido de: {$montIng}, careciendo de relacion de dependencia laboral subordinada.");
                     self::printClause($pdf, 'TERCERO: DESTINO Y FINALIDAD DEL DOCUMENTO', "Que la presente declaracion jurada se otorga exclusivamente para ser presentada ante: {$destIng}.");
-                    self::printClause($pdf, 'CUARTO: APERCIBIMIENTO LEGAL Y RESPONSABILIDAD PENAL (ART. 210 CP)', "El declarante manifiesta tener pleno conocimiento de que falsear antecedentes en una declaracion jurada constituye delito de perjurio sancionado por el Articulo 210 del Codigo Penal con penas de presidio menor y multas legales, ratificando la total veracidad de sus dichos mediante firma electronica (Ley N° 19.799).");
+                    self::printClause($pdf, 'CUARTO: APERCIBIMIENTO LEGAL Y RESPONSABILIDAD PENAL (ART. 210 CP)', "El declarante manifiesta tener pleno conocimiento de que falsear antecedentes en una declaracion jurada constituye delito de perjurio sancionado por el Articulo 210 del Codigo Penal con penas de presidio menor y multas legales, asumiendo exclusiva responsabilidad ante la entidad receptora (vigencia referencial: 60 dias) mediante firma electronica (Ley N° 19.799).");
                 }
                 break;
 
