@@ -272,8 +272,80 @@ if (isset($_POST['save_pricing_settings'])) {
     $msgPricingSuccess = '¡Precios de trámites y tarifas del catálogo oficial actualizadas exitosamente!';
 }
 
-// Procesar actualización de integraciones del sistema (Mercado Pago, Khipu, Google OAuth, SMTP)
+// Procesar actualización de integraciones del sistema (Mercado Pago, Khipu, Google OAuth, SMTP, FirmaYa/IDOK)
 $msgIntegrationsSuccess = '';
+$msgFesDiagnostic = null;
+
+// Diagnóstico seguro (0 firmas consumidas) o generación de Bearer Token FES v1.2 (:8443)
+if (isset($_POST['firmaya_fes_action'])) {
+    require_once __DIR__ . '/src/Services/Signing/IdokFirmaYaProvider.php';
+    $fesAction = trim((string)$_POST['firmaya_fes_action']);
+
+    // Leer settings actuales o recién posteados en el mismo formulario
+    $stmtTmpSets = $pdo->query("SELECT key, value FROM system_settings WHERE key LIKE 'firmaya_%'");
+    $curFy = $stmtTmpSets ? $stmtTmpSets->fetchAll(PDO::FETCH_KEY_PAIR) : [];
+
+    if ($fesAction === 'test_prod' || $fesAction === 'test_qa') {
+        $isSb = ($fesAction === 'test_qa');
+        $urlKey = $isSb ? 'firmaya_fes_url_sandbox' : 'firmaya_fes_url_production';
+        $tokKey = $isSb ? 'firmaya_fes_token_sandbox' : 'firmaya_fes_token_production';
+        $targetUrl = isset($_POST[$urlKey]) && trim((string)$_POST[$urlKey]) !== ''
+            ? trim((string)$_POST[$urlKey])
+            : ($curFy[$urlKey] ?? '');
+        $targetTok = isset($_POST[$tokKey]) && trim((string)$_POST[$tokKey]) !== ''
+            ? trim((string)$_POST[$tokKey])
+            : ($curFy[$tokKey] ?? '');
+
+        $probe = \Services\Signing\IdokFirmaYaProvider::probeFesConnectionSafe($targetUrl, $targetTok, $isSb);
+        $msgFesDiagnostic = [
+            'ok' => !empty($probe['ok']),
+            'title' => $isSb ? 'Diagnóstico FES QA (fes-api-qa.idok.cl:8443)' : 'Diagnóstico FES Producción (fes-api-prod.idok.cl:8443)',
+            'detail' => $probe['message'] ?? '',
+            'endpoint' => $probe['endpoint'] ?? ''
+        ];
+    } elseif ($fesAction === 'gen_token_prod' || $fesAction === 'gen_token_qa') {
+        $isSb = ($fesAction === 'gen_token_qa');
+        $urlKey  = $isSb ? 'firmaya_fes_url_sandbox' : 'firmaya_fes_url_production';
+        $userKey = $isSb ? 'firmaya_fes_user_sandbox' : 'firmaya_fes_user_production';
+        $passKey = $isSb ? 'firmaya_fes_pass_sandbox' : 'firmaya_fes_pass_production';
+        $tokKey  = $isSb ? 'firmaya_fes_token_sandbox' : 'firmaya_fes_token_production';
+
+        $uVal = trim((string)($_POST[$userKey] ?? ($curFy[$userKey] ?? '')));
+        $pVal = (string)($_POST[$passKey] ?? ($curFy[$passKey] ?? ''));
+        $uUrl = trim((string)($_POST[$urlKey] ?? ($curFy[$urlKey] ?? '')));
+
+        if ($uVal === '' || $pVal === '') {
+            $msgFesDiagnostic = [
+                'ok' => false,
+                'title' => 'Generación de Bearer Token FES v1.2 (/user)',
+                'detail' => 'Debes ingresar Usuario y Contraseña de servicio FES para solicitar un nuevo Bearer Token vía POST /BpoWsFes-0.1/user.',
+                'endpoint' => ''
+            ];
+        } else {
+            try {
+                $newBearer = \Services\Signing\IdokFirmaYaProvider::authenticateFESUser($uVal, $pVal, $uUrl, $isSb);
+                $cleanSave = \Services\Signing\IdokFirmaYaProvider::extractCleanJwt($newBearer);
+                $stmtSaveTok = $pdo->prepare("INSERT INTO system_settings (key, value, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP");
+                $stmtSaveTok->execute([$tokKey, 'Bearer ' . $cleanSave]);
+                $stmtSaveTok->execute([$userKey, $uVal]);
+                $msgFesDiagnostic = [
+                    'ok' => true,
+                    'title' => $isSb ? 'Bearer Token FES QA Generado y Guardado' : 'Bearer Token FES Producción Generado y Guardado',
+                    'detail' => 'Token obtenido exitosamente desde /BpoWsFes-0.1/user y almacenado en la bóveda de configuración.',
+                    'endpoint' => \Services\Signing\IdokFirmaYaProvider::resolveFesServiceRoot($uUrl, $isSb) . '/user'
+                ];
+            } catch (\Throwable $eFesAuth) {
+                $msgFesDiagnostic = [
+                    'ok' => false,
+                    'title' => 'Error al Generar Token FES (/user)',
+                    'detail' => $eFesAuth->getMessage(),
+                    'endpoint' => ''
+                ];
+            }
+        }
+    }
+}
+
 if (isset($_POST['save_integrations_settings'])) {
     if (isset($_POST['google_oauth_client_id'])) {
         $gClientId = trim($_POST['google_oauth_client_id']);
@@ -350,10 +422,26 @@ if (isset($_POST['save_integrations_settings'])) {
         'firmaya_fes_url_production', 'firmaya_fes_token_production', 'firmaya_fes_config_id_production', 'firmaya_fes_user_production', 'firmaya_fes_pass_production',
         'firmaya_fes_url_sandbox', 'firmaya_fes_token_sandbox', 'firmaya_fes_config_id_sandbox', 'firmaya_fes_user_sandbox', 'firmaya_fes_pass_sandbox'
     ];
+    require_once __DIR__ . '/src/Services/Signing/IdokFirmaYaProvider.php';
+    $firmayaTokenKeys = [
+        'firmaya_fea_token_production', 'firmaya_fea_token_sandbox',
+        'firmaya_fes_token_production', 'firmaya_fes_token_sandbox'
+    ];
     $stmtFyFields = $pdo->prepare("INSERT INTO system_settings (key, value, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP");
     foreach ($firmayaFields as $ff) {
         if (isset($_POST[$ff])) {
-            $stmtFyFields->execute([$ff, trim($_POST[$ff])]);
+            $rawVal = trim((string)$_POST[$ff]);
+            if (in_array($ff, $firmayaTokenKeys, true) && $rawVal !== '') {
+                $cleanJwt = \Services\Signing\IdokFirmaYaProvider::extractCleanJwt($rawVal);
+                $rawVal = ($ff === 'firmaya_fes_token_production' || $ff === 'firmaya_fes_token_sandbox')
+                    ? ('Bearer ' . $cleanJwt)
+                    : $cleanJwt;
+            } elseif ($ff === 'firmaya_fes_url_production' && $rawVal !== '') {
+                $rawVal = \Services\Signing\IdokFirmaYaProvider::normalizeFesBaseUrlStatic($rawVal, false);
+            } elseif ($ff === 'firmaya_fes_url_sandbox' && $rawVal !== '') {
+                $rawVal = \Services\Signing\IdokFirmaYaProvider::normalizeFesBaseUrlStatic($rawVal, true);
+            }
+            $stmtFyFields->execute([$ff, $rawVal]);
         }
     }
 
@@ -2298,6 +2386,18 @@ function resolvePaymentMethodDetail(array $ord): array {
                         </div>
                     </div>
                 <?php endif; ?>
+                <?php if (!empty($msgFesDiagnostic) && is_array($msgFesDiagnostic)): ?>
+                    <div style="background:<?= $msgFesDiagnostic['ok'] ? '#ECFDF5' : '#FEF2F2' ?>; border:1px solid <?= $msgFesDiagnostic['ok'] ? '#10B981' : '#EF4444' ?>; color:<?= $msgFesDiagnostic['ok'] ? '#065F46' : '#991B1B' ?>; padding:1rem; border-radius:10px; margin-bottom:1.5rem; display:flex; align-items:center; gap:0.75rem;">
+                        <i class="fas <?= $msgFesDiagnostic['ok'] ? 'fa-shield-alt' : 'fa-exclamation-triangle' ?> fa-2x"></i>
+                        <div>
+                            <strong><?= htmlspecialchars($msgFesDiagnostic['title']) ?></strong>
+                            <p style="margin:0.15rem 0 0; font-size:0.88rem;"><?= htmlspecialchars($msgFesDiagnostic['detail']) ?></p>
+                            <?php if (!empty($msgFesDiagnostic['endpoint'])): ?>
+                                <small style="opacity:0.85; font-family:monospace;">Endpoint verificado: <?= htmlspecialchars($msgFesDiagnostic['endpoint']) ?></small>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
 
                 <form method="POST">
                     <div class="card-panel">
@@ -2682,39 +2782,128 @@ function resolvePaymentMethodDetail(array $ord): array {
                                 </div>
                             </div>
 
-                            <!-- Bloque 2: Credenciales FES WebService BpoWsFes-0.1 (Firma Simple X.509 con Time Stamping) -->
+                            <!-- Bloque 2: Credenciales FES WebService BpoWsFes-0.1 v1.2 (:8443 — Firma Simple X.509 con Time Stamping) -->
+                            <?php
+                                require_once __DIR__ . '/src/Services/Signing/IdokFirmaYaProvider.php';
+                                $fesProdJwtMeta = \Services\Signing\IdokFirmaYaProvider::inspectJwtMetadata($fesTokenProdVal);
+                                $fesQaJwtMeta   = \Services\Signing\IdokFirmaYaProvider::inspectJwtMetadata($fesTokenSandVal);
+                                $fesProdUrlDisplay = \Services\Signing\IdokFirmaYaProvider::normalizeFesBaseUrlStatic(
+                                    $sysSettings['firmaya_fes_url_production'] ?? 'https://fes-api-prod.idok.cl:8443/BpoWsFes-0.1/bpoRequest',
+                                    false
+                                );
+                                $fesQaUrlDisplay = \Services\Signing\IdokFirmaYaProvider::normalizeFesBaseUrlStatic(
+                                    $sysSettings['firmaya_fes_url_sandbox'] ?? 'https://fes-api-qa.idok.cl:8443/BpoWsFes-0.1/bpoRequest',
+                                    true
+                                );
+                            ?>
                             <div style="border:1px solid #E2E8F0; border-radius:8px; padding:1rem; background:#F8FAFC;">
                                 <div style="font-size:0.85rem; font-weight:800; color:#059669; margin-bottom:0.75rem; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
                                     <span style="display:flex; align-items:center; gap:6px;">
-                                        <i class="fas fa-file-signature"></i> Credenciales FES BPO-WebService v1.1 (<code>BpoWsFes-0.1/bpoRequest/sign</code>)
+                                        <i class="fas fa-file-signature"></i> Credenciales API FES IDOK v1.2 — Puerto 8443 (<code>BpoWsFes-0.1/bpoRequest/sign</code>)
                                     </span>
-                                    <span style="font-size:0.72rem; color:#64748B;">Header: <code>Authorization: &lt;token&gt;</code> + <code>config_id</code></span>
+                                    <span style="font-size:0.72rem; color:#64748B;">Header: <code>Authorization: Bearer &lt;jwt&gt;</code> &bull; Acepta pegar token directo o JSON <code>{"token":"Bearer ..."}</code></span>
                                 </div>
-                                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:0.9rem;">
-                                    <div class="form-group">
-                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">Base URL FES (Producción)</label>
-                                        <input type="text" name="firmaya_fes_url_production" class="form-control" placeholder="https://fes-api-prod.idok.cl:8080/BpoWsFes-0.1/bpoRequest" value="<?= htmlspecialchars($sysSettings['firmaya_fes_url_production'] ?? 'https://fes-api-prod.idok.cl:8080/BpoWsFes-0.1/bpoRequest') ?>">
+
+                                <!-- Sub-panel FES PRODUCCIÓN -->
+                                <div style="background:#FFFFFF; border:1px solid #D1FAE5; border-radius:8px; padding:0.9rem; margin-bottom:0.85rem;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:0.65rem;">
+                                        <div style="font-size:0.82rem; font-weight:800; color:#065F46; display:flex; align-items:center; gap:6px;">
+                                            <i class="fas fa-server"></i> Ambiente FES PRODUCCIÓN (<code>fes-api-prod.idok.cl:8443</code>)
+                                            <?php if (!empty($fesProdJwtMeta['valid_format'])): ?>
+                                                <span style="background:#DCFCE7; color:#15803D; padding:2px 8px; border-radius:9999px; font-size:0.7rem;">
+                                                    <i class="fas fa-check-circle"></i> JWT Cargado (sub: <code><?= htmlspecialchars($fesProdJwtMeta['sub'] ?: 'ok') ?></code> &bull; <?= htmlspecialchars($fesProdJwtMeta['exp_human']) ?>)
+                                                </span>
+                                            <?php else: ?>
+                                                <span style="background:#FEF3C7; color:#B45309; padding:2px 8px; border-radius:9999px; font-size:0.7rem;">
+                                                    <i class="fas fa-clock"></i> Sin Token Producción
+                                                </span>
+                                            <?php endif; ?>
+                                        </div>
+                                        <button type="submit" name="firmaya_fes_action" value="test_prod" style="background:#059669; color:#FFFFFF; border:none; border-radius:6px; padding:5px 11px; font-size:0.75rem; font-weight:700; cursor:pointer;">
+                                            <i class="fas fa-plug"></i> Probar Token FES PROD (0 firmas)
+                                        </button>
                                     </div>
-                                    <div class="form-group">
-                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">Token Authorization FES (Producción)</label>
-                                        <input type="password" name="firmaya_fes_token_production" class="form-control" placeholder="Token FES Producción" value="<?= htmlspecialchars($fesTokenProdVal) ?>">
+                                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:0.85rem;">
+                                        <div class="form-group" style="margin-bottom:0;">
+                                            <label style="font-size:0.78rem; font-weight:600; color:#334155;">Base URL FES (Producción :8443)</label>
+                                            <input type="text" name="firmaya_fes_url_production" class="form-control" placeholder="https://fes-api-prod.idok.cl:8443/BpoWsFes-0.1/bpoRequest" value="<?= htmlspecialchars($fesProdUrlDisplay) ?>">
+                                        </div>
+                                        <div class="form-group" style="margin-bottom:0;">
+                                            <label style="font-size:0.78rem; font-weight:600; color:#334155;">Bearer Token FES (Producción)</label>
+                                            <input type="password" name="firmaya_fes_token_production" class="form-control" placeholder="Bearer eyJhbGciOiJIUzUxMiJ9..." value="<?= htmlspecialchars($fesTokenProdVal) ?>">
+                                        </div>
+                                        <div class="form-group" style="margin-bottom:0;">
+                                            <label style="font-size:0.78rem; font-weight:600; color:#334155;"><code>config_id</code> Corporativo (Producción)</label>
+                                            <input type="text" name="firmaya_fes_config_id_production" class="form-control" placeholder="023" value="<?= htmlspecialchars($sysSettings['firmaya_fes_config_id_production'] ?? '023') ?>">
+                                        </div>
                                     </div>
-                                    <div class="form-group">
-                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;"><code>config_id</code> FES (Producción)</label>
-                                        <input type="text" name="firmaya_fes_config_id_production" class="form-control" placeholder="027" value="<?= htmlspecialchars($sysSettings['firmaya_fes_config_id_production'] ?? '027') ?>">
+                                    <details style="margin-top:0.6rem; font-size:0.76rem; color:#475569;">
+                                        <summary style="cursor:pointer; font-weight:600; color:#0F766E;">Opcional: Rotar / Generar Token vía Usuario y Contraseña (<code>POST /BpoWsFes-0.1/user</code> — 6.1.1)</summary>
+                                        <div style="display:grid; grid-template-columns: 1fr 1fr auto; gap:0.6rem; align-items:end; margin-top:0.5rem;">
+                                            <div>
+                                                <label style="font-size:0.73rem; font-weight:600;">Usuario API FES (PROD)</label>
+                                                <input type="text" name="firmaya_fes_user_production" class="form-control" placeholder="keystone" value="<?= htmlspecialchars($sysSettings['firmaya_fes_user_production'] ?? '') ?>">
+                                            </div>
+                                            <div>
+                                                <label style="font-size:0.73rem; font-weight:600;">Contraseña API FES (PROD)</label>
+                                                <input type="password" name="firmaya_fes_pass_production" class="form-control" placeholder="••••••••" value="">
+                                            </div>
+                                            <button type="submit" name="firmaya_fes_action" value="gen_token_prod" style="background:#0F766E; color:#FFFFFF; border:none; border-radius:6px; padding:8px 12px; font-size:0.75rem; font-weight:700; cursor:pointer;">
+                                                <i class="fas fa-key"></i> Generar JWT PROD
+                                            </button>
+                                        </div>
+                                    </details>
+                                </div>
+
+                                <!-- Sub-panel FES QA / CERTIFICACIÓN -->
+                                <div style="background:#FFFFFF; border:1px solid #E0E7FF; border-radius:8px; padding:0.9rem;">
+                                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:0.65rem;">
+                                        <div style="font-size:0.82rem; font-weight:800; color:#3730A3; display:flex; align-items:center; gap:6px;">
+                                            <i class="fas fa-vial"></i> Ambiente FES QA / Certificación (<code>fes-api-qa.idok.cl:8443</code>)
+                                            <?php if (!empty($fesQaJwtMeta['valid_format'])): ?>
+                                                <span style="background:#E0E7FF; color:#3730A3; padding:2px 8px; border-radius:9999px; font-size:0.7rem;">
+                                                    <i class="fas fa-check-circle"></i> JWT QA Cargado (sub: <code><?= htmlspecialchars($fesQaJwtMeta['sub'] ?: 'ok') ?></code>)
+                                                </span>
+                                            <?php else: ?>
+                                                <span style="background:#F1F5F9; color:#475569; padding:2px 8px; border-radius:9999px; font-size:0.7rem;">
+                                                    <i class="fas fa-robot"></i> Emulador Sandbox Activo (esperando Token QA o activar Token IDOK)
+                                                </span>
+                                            <?php endif; ?>
+                                        </div>
+                                        <button type="submit" name="firmaya_fes_action" value="test_qa" style="background:#4F46E5; color:#FFFFFF; border:none; border-radius:6px; padding:5px 11px; font-size:0.75rem; font-weight:700; cursor:pointer;">
+                                            <i class="fas fa-plug"></i> Probar Token FES QA (0 firmas)
+                                        </button>
                                     </div>
-                                    <div class="form-group">
-                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">Base URL FES (QA / Certificación)</label>
-                                        <input type="text" name="firmaya_fes_url_sandbox" class="form-control" placeholder="https://wspx.idok.cl:8080/BpoWsFes-0.1/bpoRequest" value="<?= htmlspecialchars($sysSettings['firmaya_fes_url_sandbox'] ?? 'https://wspx.idok.cl:8080/BpoWsFes-0.1/bpoRequest') ?>">
+                                    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:0.85rem;">
+                                        <div class="form-group" style="margin-bottom:0;">
+                                            <label style="font-size:0.78rem; font-weight:600; color:#334155;">Base URL FES (QA :8443)</label>
+                                            <input type="text" name="firmaya_fes_url_sandbox" class="form-control" placeholder="https://fes-api-qa.idok.cl:8443/BpoWsFes-0.1/bpoRequest" value="<?= htmlspecialchars($fesQaUrlDisplay) ?>">
+                                        </div>
+                                        <div class="form-group" style="margin-bottom:0;">
+                                            <label style="font-size:0.78rem; font-weight:600; color:#334155;">Bearer Token FES (QA / Certificación)</label>
+                                            <input type="password" name="firmaya_fes_token_sandbox" class="form-control" placeholder="Dejar vacío para Emulador Sandbox sin consumo" value="<?= htmlspecialchars($fesTokenSandVal) ?>">
+                                        </div>
+                                        <div class="form-group" style="margin-bottom:0;">
+                                            <label style="font-size:0.78rem; font-weight:600; color:#334155;"><code>config_id</code> Corporativo (QA)</label>
+                                            <input type="text" name="firmaya_fes_config_id_sandbox" class="form-control" placeholder="023" value="<?= htmlspecialchars($sysSettings['firmaya_fes_config_id_sandbox'] ?? '023') ?>">
+                                        </div>
                                     </div>
-                                    <div class="form-group">
-                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;">Token Authorization FES (QA)</label>
-                                        <input type="password" name="firmaya_fes_token_sandbox" class="form-control" placeholder="Dejar vacío para Emulador Sandbox" value="<?= htmlspecialchars($fesTokenSandVal) ?>">
-                                    </div>
-                                    <div class="form-group">
-                                        <label style="font-size:0.8rem; font-weight:600; color:#334155;"><code>config_id</code> FES (QA)</label>
-                                        <input type="text" name="firmaya_fes_config_id_sandbox" class="form-control" placeholder="027" value="<?= htmlspecialchars($sysSettings['firmaya_fes_config_id_sandbox'] ?? '027') ?>">
-                                    </div>
+                                    <details style="margin-top:0.6rem; font-size:0.76rem; color:#475569;">
+                                        <summary style="cursor:pointer; font-weight:600; color:#4338CA;">Opcional: Rotar / Generar Token QA vía Usuario y Contraseña (<code>POST /BpoWsFes-0.1/user</code> — 6.1.1)</summary>
+                                        <div style="display:grid; grid-template-columns: 1fr 1fr auto; gap:0.6rem; align-items:end; margin-top:0.5rem;">
+                                            <div>
+                                                <label style="font-size:0.73rem; font-weight:600;">Usuario API FES (QA)</label>
+                                                <input type="text" name="firmaya_fes_user_sandbox" class="form-control" placeholder="keystone" value="<?= htmlspecialchars($sysSettings['firmaya_fes_user_sandbox'] ?? '') ?>">
+                                            </div>
+                                            <div>
+                                                <label style="font-size:0.73rem; font-weight:600;">Contraseña API FES (QA)</label>
+                                                <input type="password" name="firmaya_fes_pass_sandbox" class="form-control" placeholder="••••••••" value="">
+                                            </div>
+                                            <button type="submit" name="firmaya_fes_action" value="gen_token_qa" style="background:#4338CA; color:#FFFFFF; border:none; border-radius:6px; padding:8px 12px; font-size:0.75rem; font-weight:700; cursor:pointer;">
+                                                <i class="fas fa-key"></i> Generar JWT QA
+                                            </button>
+                                        </div>
+                                    </details>
                                 </div>
                             </div>
 
