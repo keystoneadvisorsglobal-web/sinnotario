@@ -848,6 +848,90 @@ class B2BService {
                         "El Arrendatario entrega en este acto {{MESES_GARANTIA}} mes(es) de renta como garantía de conservación del inmueble."
                 ];
 
+            case 'anexo-modificacion-contrato':
+                return [
+                    'titulo' => 'Anexo de Modificación de Contrato (Art. 11 CdT) - Empresa',
+                    'categoria' => 'laboral',
+                    'cuerpo_texto' => "PRIMERO: ANTECEDENTES\nComparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, y don/doña {{NOMBRE}}, RUT {{RUT}}, quienes mantienen contrato de trabajo vigente desde el {{FECHA_CONTRATO_ORIGINAL}}.\n\nSEGUNDO: MODIFICACIONES ACORDADAS (ART. 11 CDT)\nA contar del {{FECHA_VIGENCIA}}, las partes acuerdan modificar el contrato en lo siguiente: {{DETALLE_MODIFICACION}}.\n\nTERCERO: CONTINUIDAD\nEn todo lo no modificado expresamente continúan vigentes las demás cláusulas del contrato original."
+                ];
+
+            case 'pacto-horas-extraordinarias':
+                return [
+                    'titulo' => 'Pacto Trimestral de Horas Extraordinarias (Art. 32 CdT) - Empresa',
+                    'categoria' => 'laboral',
+                    'cuerpo_texto' => "PRIMERO: OBJETO (ART. 32 CODIGO DEL TRABAJO)\nEntre {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, y don/doña {{NOMBRE}}, RUT {{RUT}}, se pactan horas extraordinarias para atender: {{MOTIVO_HORAS_EXTRA}}.\n\nSEGUNDO: TOPE Y RECARGO 50%\nMáximo {{HORAS_MAX_DIA}}, pagadas con el recargo legal del 50%.\n\nTERCERO: VIGENCIA MÁXIMA 3 MESES\nRige desde el {{FECHA_INICIO}} hasta el {{FECHA_TERMINO}}."
+                ];
+
+            case 'comprobante-feriado-legal':
+                return [
+                    'titulo' => 'Comprobante de Feriado Legal / Vacaciones - Empresa',
+                    'categoria' => 'laboral',
+                    'cuerpo_texto' => "PRIMERO: OTORGAMIENTO (ART. 67 CDT)\n{{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, concede a don/doña {{NOMBRE}}, RUT {{RUT}}, {{DIAS_HABILES}} días hábiles de feriado anual.\n\nSEGUNDO: PERÍODO Y SALDO\nSalida: {{FECHA_SALIDA}} | Retorno: {{FECHA_RETORNO}} | Saldo pendiente: {{SALDO_PENDIENTE}}."
+                ];
+
+            case 'carta-amonestacion-laboral':
+                return [
+                    'titulo' => 'Carta de Amonestación Laboral (Art. 154 CdT) - Empresa',
+                    'categoria' => 'laboral',
+                    'cuerpo_texto' => "PRIMERO: AMONESTACIÓN ESCRITA\n{{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, notifica a don/doña {{NOMBRE}}, RUT {{RUT}}, amonestación formal por hechos ocurridos el {{FECHA_HECHOS}}: {{HECHOS_AMONESTACION}}.\n\nSEGUNDO: NORMATIVA INFRINGIDA\nContravención a: {{NORMA_INFRINGIDA}}.\n\nTERCERO: RECEPCIÓN\nLa firma acredita recepción conforme, quedando a salvo su derecho a descargos."
+                ];
+
+            case 'anexo-teletrabajo-ley-21220':
+                return [
+                    'titulo' => 'Anexo de Teletrabajo Ley N° 21.220 - Empresa',
+                    'categoria' => 'laboral',
+                    'cuerpo_texto' => "PRIMERO: MODALIDAD (LEY N° 21.220)\n{{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, y don/doña {{NOMBRE}}, RUT {{RUT}}, pactan modalidad de teletrabajo: {{DISTRIBUCION_TELETRABAJO}}, desde {{LUGAR_TELETRABAJO}}.\n\nSEGUNDO: ASIGNACIÓN Y DESCONEXIÓN\nAsignación mensual de conectividad/energía: {{ASIGNACION_TELETRABAJO}}. Derecho irrenunciable a desconexión digital de {{DESCONEXION_HORAS}}."
+                ];
+
+            case 'constancia-odi-riesgos-ds44':
+                return [
+                    'titulo' => 'Constancia Obligación de Informar Riesgos (ODI DS N° 44) - Empresa',
+                    'categoria' => 'laboral',
+                    'cuerpo_texto' => "PRIMERO: OBLIGACIÓN DE INFORMAR (DS N° 44 / LEY 16.744)\n{{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, instruye a don/doña {{NOMBRE}}, RUT {{RUT}}, cargo {{CARGO}}, sobre los riesgos laborales: {{RIESGOS_IDENTIFICADOS}}.\n\nSEGUNDO: EPP ENTREGADOS\nSe hace entrega conforme de: {{EPP_ENTREGADOS}}."
+                ];
+
+            case 'acta-entrega-activos-ti':
+                return [
+                    'titulo' => 'Acta de Entrega de Activos Corporativos - Empresa',
+                    'categoria' => 'laboral',
+                    'cuerpo_texto' => "PRIMERO: ENTREGA DE ACTIVOS\n{{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, entrega a don/doña {{NOMBRE}}, RUT {{RUT}}, los siguientes activos para uso laboral exclusivo: {{DETALLE_ACTIVOS}} (valor referencial: {{VALOR_REFERENCIAL}}).\n\nSEGUNDO: CUSTODIA Y RESTITUCIÓN\nEl trabajador se obliga a cuidarlos y restituirlos íntegramente al término del contrato."
+                ];
+
+            case 'consentimiento-datos-personales':
+                return [
+                    'titulo' => 'Consentimiento Datos Personales (Ley 21.719) - Empresa',
+                    'categoria' => 'laboral',
+                    'cuerpo_texto' => "PRIMERO: CONSENTIMIENTO INFORMADO (LEYES 19.628 Y 21.719)\nDon/doña {{NOMBRE}}, RUT {{RUT}}, autoriza expresamente a {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, para tratar {{CATEGORIAS_DATOS}} con la finalidad de: {{FINALIDAD_DATOS}}, manteniendo sus derechos ARCO vigentes."
+                ];
+
+            case 'acuerdo-sla-dpa':
+                return [
+                    'titulo' => 'Acuerdo SLA y Protección de Datos (DPA) - Empresa',
+                    'categoria' => 'comercial',
+                    'cuerpo_texto' => "PRIMERO: NIVEL DE SERVICIO (SLA)\nEntre {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, y {{NOMBRE}}, RUT {{RUT}}, se acuerda disponibilidad: {{DISPONIBILIDAD_SLA}} y penalidad: {{PENALIDAD_SLA}}.\n\nSEGUNDO: ENCARGO DE DATOS (DPA LEY 21.719)\nAlcance: {{ALCANCE_DPA}}."
+                ];
+
+            case 'declaracion-conflicto-intereses-compliance':
+                return [
+                    'titulo' => 'Declaración de Conflicto de Intereses y Compliance (Ley 21.595) - Empresa',
+                    'categoria' => 'comercial',
+                    'cuerpo_texto' => "PRIMERO: CUMPLIMIENTO (LEYES 20.393 Y 21.595)\nDon/doña {{NOMBRE}}, RUT {{RUT}}, adhiere al Modelo de Prevención de Delitos de {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}: {{MODELO_PREVENCION}}.\n\nSEGUNDO: DECLARACIÓN DE VÍNCULOS\n{{DECLARACION_VINCULOS}}."
+                ];
+
+            case 'compraventa-bienes-muebles':
+                return [
+                    'titulo' => 'Compraventa de Bienes Muebles B2B - Empresa',
+                    'categoria' => 'comercial',
+                    'cuerpo_texto' => "PRIMERO: OBJETO\n{{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, y {{NOMBRE}}, RUT {{RUT}}, celebran compraventa mercantil de: {{DETALLE_BIENES}}.\n\nSEGUNDO: PRECIO Y GARANTÍA\nPrecio total: {{PRECIO_TOTAL}} | Garantía técnica: {{GARANTIA_BIENES}}."
+                ];
+
+            case 'orden-compra-aceptacion-comercial':
+                return [
+                    'titulo' => 'Orden de Compra y Aceptación Comercial - Empresa',
+                    'categoria' => 'comercial',
+                    'cuerpo_texto' => "PRIMERO: ACEPTACIÓN (ART. 97 CÓDIGO DE COMERCIO)\n{{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, formaliza Orden de Compra N° {{NUMERO_OC}} con {{NOMBRE}}, RUT {{RUT}}, por: {{ALCANCE_PROPUESTA}}.\n\nSEGUNDO: MONTO Y PLAZO\nMonto total: {{MONTO_TOTAL}} | Plazo de entrega: {{PLAZO_ENTREGA}}."
+                ];
+
             default:
                 return [
                     'titulo' => 'Contrato Base Personalizado - Empresa',

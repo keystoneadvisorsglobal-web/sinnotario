@@ -692,6 +692,127 @@ class DocumentPdfService {
                 }
                 break;
 
+            case 'anexo-modificacion-contrato':
+                $fOrig = $formData['fecha_contrato_original'] ?? date('d-m-Y');
+                $modDet = $formData['detalle_modificacion'] ?? ($formData['cambio_acordado'] ?? 'Actualizacion de condiciones laborales, remuneracion y/o jornada');
+                $fVig = $formData['fecha_vigencia'] ?? date('d-m-Y');
+                self::printClause($pdf, 'PRIMERO: ANTECEDENTES DEL CONTRATO VIGENTE', "Las partes mantienen vigente un Contrato Individual de Trabajo suscrito con fecha {$fOrig}, el cual acuerdan modificar de comun acuerdo conforme al Articulo 11 del Codigo del Trabajo.");
+                self::printClause($pdf, 'SEGUNDO: MODIFICACIONES ACORDADAS', "A contar de la fecha de vigencia indicada, se introducen las siguientes modificaciones expresas: {$modDet}.");
+                self::printClause($pdf, 'TERCERO: VIGENCIA Y CONTINUIDAD DE DEMAS CLAUSULAS', "Las modificaciones regiran desde el {$fVig}. En todo lo no modificado expresamente, continuaran vigentes e inalteradas las demas estipulaciones del contrato original.");
+                self::printClause($pdf, 'CUARTO: REGISTRO ELECTRONICO LABORAL (MI DT)', "El Empleador actualizara el presente anexo en el Registro Electronico Laboral de la Direccion del Trabajo (Ley N° 21.327) y las partes lo suscriben bajo Ley N° 19.799.");
+                break;
+
+            case 'pacto-horas-extraordinarias':
+                $motivoHe = $formData['motivo_horas_extra'] ?? 'Atencion de necesidades y situaciones temporales de la empresa';
+                $topeHe = $formData['horas_max_dia'] ?? '2 horas extraordinarias diarias como maximo';
+                $fIniHe = $formData['fecha_inicio'] ?? date('d-m-Y');
+                $fFinHe = $formData['fecha_termino'] ?? date('d-m-Y', strtotime('+90 days'));
+                self::printClause($pdf, 'PRIMERO: NECESIDAD TRANSITORIA Y OBJETO (ART. 32 CODIGO DEL TRABAJO)', "Conforme al Articulo 32 del Codigo del Trabajo, las partes pactan la ejecucion de horas extraordinarias destinadas a atender: {$motivoHe}, sin perjudicar la salud del Trabajador.");
+                self::printClause($pdf, 'SEGUNDO: LIMITE DIARIO Y RECARGO LEGAL DEL 50%', "La jornada extraordinaria tendra un tope de {$topeHe}, pagandose con un recargo minimo del 50% sobre el sueldo convenido para la jornada ordinaria, liquidandose conjuntamente con las remuneraciones del mes respectivo.");
+                self::printClause($pdf, 'TERCERO: VIGENCIA MAXIMA TRIMESTRAL (3 MESES)', "El presente pacto tendra vigencia desde el {$fIniHe} hasta el {$fFinHe} (maximo legal de 3 meses), pudiendo renovarse por acuerdo expreso de las partes mientras subsistan las necesidades temporales.");
+                self::printClause($pdf, 'CUARTO: REGISTRO DE ASISTENCIA', "Las horas extraordinarias efectivamente laboradas deberan quedar registradas en el sistema oficial de control de asistencia autorizado por la Direccion del Trabajo.");
+                break;
+
+            case 'comprobante-feriado-legal':
+                $diasSol = $formData['dias_habiles'] ?? '5 dias habiles';
+                $fSal = $formData['fecha_salida'] ?? date('d-m-Y');
+                $fRet = $formData['fecha_retorno'] ?? date('d-m-Y', strtotime('+7 days'));
+                $saldoVac = $formData['saldo_pendiente'] ?? '10 dias habiles';
+                self::printClause($pdf, 'PRIMERO: OTORGAMIENTO DE FERIADO ANUAL (ART. 67 CODIGO DEL TRABAJO)', "El Empleador concede y el Trabajador hace uso efectivo de {$diasSol} habiles de feriado legal anual remunerado, computados de lunes a viernes conforme al Articulo 69 del Codigo del Trabajo.");
+                self::printClause($pdf, 'SEGUNDO: FECHAS DE SALIDA Y REINCORPORACION', "El periodo de descanso comenzara el dia {$fSal}, debiendo el Trabajador reincorporarse a sus funciones habituales el dia {$fRet}.");
+                self::printClause($pdf, 'TERCERO: REMUNERACION INTEGRA Y SALDO DE DIAS', "Durante el feriado el Trabajador percibira su remuneracion integra (Art. 71 CdT). Una vez hecho uso de este periodo, su saldo pendiente sera de {$saldoVac}.");
+                self::printClause($pdf, 'CUARTO: CONSTANCIA LEGAL (DS N° 969)', "El presente comprobante digital constituye respaldo oficial del otorgamiento y recepcion conforme del feriado ante eventuales fiscalizaciones de la Direccion del Trabajo.");
+                break;
+
+            case 'carta-amonestacion-laboral':
+                $hechosAm = $formData['hechos_amonestacion'] ?? 'Incumplimiento de obligaciones contractuales y normas del Reglamento Interno';
+                $normaAm = $formData['norma_infringida'] ?? 'Reglamento Interno de Orden, Higiene y Seguridad (RIOHS) y Art. 160 N° 7 CdT';
+                $fechaH = $formData['fecha_hechos'] ?? date('d-m-Y');
+                self::printClause($pdf, 'PRIMERO: COMUNICACION FORMAL DE AMONESTACION (ART. 154 N° 10 CDT)', "Por la presente se notifica al Trabajador amonestacion escrita formal en razon de los hechos ocurridos con fecha {$fechaH}, consistentes en: {$hechosAm}.");
+                self::printClause($pdf, 'SEGUNDO: NORMATIVA INTERNA Y CONTRACTUAL INFRINGIDA', "La conducta descrita contraviene lo dispuesto en {$normaAm}, afectando el normal desarrollo de las funciones encomendadas.");
+                self::printClause($pdf, 'TERCERO: EXHORTACION Y APERCIBIMIENTO', "Se insta al Trabajador a corregir de inmediato su desempeno, previniendole que la reiteracion de conductas similares podra dar lugar a las medidas disciplinarias legales correspondientes, incluida la terminacion del contrato.");
+                self::printClause($pdf, 'CUARTO: RECEPCION Y DERECHO A DESCARGOS', "La firma del Trabajador acredita exclusivamente la recepcion conforme de esta comunicacion, dejando a salvo su derecho a formular descargos por escrito dentro de 5 dias habiles.");
+                break;
+
+            case 'anexo-teletrabajo-ley-21220':
+                $distTele = $formData['distribucion_teletrabajo'] ?? 'Modalidad hibrida: 3 dias remotos y 2 dias presenciales';
+                $lugarTele = $formData['lugar_teletrabajo'] ?? 'Domicilio particular del Trabajador';
+                $asigTele = $formData['asignacion_teletrabajo'] ?? '$35.000 CLP mensuales';
+                $desconTele = $formData['desconexion_horas'] ?? '12 horas continuas entre jornadas diarias';
+                self::printClause($pdf, 'PRIMERO: PACTO DE TRABAJO A DISTANCIA O TELETRABAJO (LEY N° 21.220)', "Las partes acuerdan modificar la modalidad de prestacion de servicios al regimen de teletrabajo regulado en los Arts. 152 quater G y siguientes del Codigo del Trabajo, bajo distribucion: {$distTele}, ejecutandose desde {$lugarTele}.");
+                self::printClause($pdf, 'SEGUNDO: HERRAMIENTAS Y COMPENSACION DE COSTOS OPERACIONALES', "El Empleador proporcionara los equipos tecnologicos necesarios y pagara una asignacion compensatoria mensual de {$asigTele} por costos de internet, energia electrica y conectividad (Art. 152 quater L CdT).");
+                self::printClause($pdf, 'TERCERO: DERECHO IRRENUNCIABLE A DESCONEXION DIGITAL', "El Trabajador gozara de un periodo de desconexión digital de al menos {$desconTele}, durante el cual no estara obligado a responder comunicaciones ni requerimientos (Art. 152 quater J CdT).");
+                self::printClause($pdf, 'CUARTO: SEGURIDAD LABORAL Y REVERSIBILIDAD', "El Empleador informara los riesgos especificos del puesto remoto y cualquiera de las partes podra volver unilateralmente a modalidad presencial con aviso escrito de 30 dias corridos.");
+                break;
+
+            case 'constancia-odi-riesgos-ds44':
+                $puestoOdi = $formData['cargo'] ?? ($formData['puesto_trabajo'] ?? 'Cargo operativo / administrativo');
+                $riesgosOdi = $formData['riesgos_identificados'] ?? 'Riesgos ergonomicos, caidas al mismo nivel, riesgo electrico y traslado';
+                $eppOdi = $formData['epp_entregados'] ?? 'Elementos de Proteccion Personal (EPP) certificados segun matriz de riesgos';
+                self::printClause($pdf, 'PRIMERO: CUMPLIMIENTO DE OBLIGACION DE INFORMAR (DS N° 44 Y LEY N° 16.744)', "En cumplimiento del Decreto Supremo N° 44 sobre gestion preventiva de riesgos laborales y la Ley N° 16.744, el Empleador informa oportuna y cabalmente al Trabajador para el puesto de {$puestoOdi}.");
+                self::printClause($pdf, 'SEGUNDO: RIESGOS INHERENTES Y MEDIDAS PREVENTIVAS', "Se detallan y explican los riesgos asociados a la labor: {$riesgosOdi}, junto con los metodos de trabajo seguro y protocolos de emergencia.");
+                self::printClause($pdf, 'TERCERO: ENTREGA Y USO OBLIGATORIO DE EPP', "Se hace entrega de: {$eppOdi}, obligandose el Trabajador a utilizarlos permanentemente durante la jornada y dar aviso inmediato de cualquier desperfecto.");
+                self::printClause($pdf, 'CUARTO: RECEPCION CONFORME', "El Trabajador declara haber recibido la capacitacion e instruccion preventiva completa, comprometiendose a acatar las normas de seguridad e higiene.");
+                break;
+
+            case 'acta-entrega-activos-ti':
+                $activosDet = $formData['detalle_activos'] ?? 'Notebook corporativo, cargador y tarjeta de acceso (N° serie registrado)';
+                $valorAct = $formData['valor_referencial'] ?? 'Valor comercial de reposicion segun inventario interno';
+                self::printClause($pdf, 'PRIMERO: ENTREGA MATERIAL DE HERRAMIENTAS DE TRABAJO', "El Empleador entrega al Trabajador en optimo estado de funcionamiento los siguientes activos corporativos: {$activosDet} (valor referencial: {$valorAct}).");
+                self::printClause($pdf, 'SEGUNDO: USO EXCLUSIVO Y DEBER DE CUSTODIA', "Los bienes se destinan exclusivamente al desempeno de las funciones laborales, obligandose el Trabajador a custodiarlos con diligencia, sin cederlos a terceros ni instalar software no autorizado.");
+                self::printClause($pdf, 'TERCERO: RESTITUCION AL TERMINO DEL CONTRATO', "Al termino de la relacion laboral o ante requerimiento de la empresa, el Trabajador debera restituir integramente los activos en el mismo estado de conservacion, salvo desgaste natural por uso legitimo.");
+                self::printClause($pdf, 'CUARTO: RESPONSABILIDAD POR PERDIDA O DANO IMPUTABLE', "En caso de extravio, hurto no denunciado o dano por dolo o negligencia grave, se dejara constancia en acta para efectos de las acciones civiles o acuerdos legales procedentes (Art. 58 CdT).");
+                break;
+
+            case 'consentimiento-datos-personales':
+                $finDatos = $formData['finalidad_datos'] ?? 'Gestion de recursos humanos, control de asistencia biometrico y seguridad interna';
+                $tipoDatos = $formData['categorias_datos'] ?? 'Datos identificatorios, laborales, previsionales, biometricos y/o imagen corporativa';
+                self::printClause($pdf, 'PRIMERO: CONSENTIMIENTO INFORMADO (LEYES N° 19.628 Y N° 21.719)', "En conformidad a la Ley N° 19.628 y la Ley N° 21.719 sobre Proteccion de Datos Personales, el Titular otorga consentimiento libre, expreso e informado para el tratamiento de sus datos por el Responsable.");
+                self::printClause($pdf, 'SEGUNDO: CATEGORIAS DE DATOS Y FINALIDAD ESPECIFICA', "El tratamiento comprende: {$tipoDatos}, con la finalidad exclusiva y legitima de: {$finDatos}.");
+                self::printClause($pdf, 'TERCERO: DERECHOS ARCO Y SEGURIDAD DE LA INFORMACION', "El Titular podra ejercer en todo momento sus derechos de Acceso, Rectificacion, Supresion, Oposicion y Portabilidad (ARCO) mediante solicitud escrita. El Responsable garantiza medidas tecnicas de resguardo y confidencialidad.");
+                self::printClause($pdf, 'CUARTO: PLAZO DE CONSERVACION', "Los datos se conservaran unicamente durante la vigencia de la relacion contractual y por los plazos legales de prescripcion laboral, tributaria o previsional aplicables.");
+                break;
+
+            case 'acuerdo-sla-dpa':
+                $dispSla = $formData['disponibilidad_sla'] ?? '99.5% mensual (Uptime) con atencion critica en 2 horas';
+                $multaSla = $formData['penalidad_sla'] ?? 'Descuento proporcional de 2% por cada punto bajo el SLA comprometido';
+                $dpaAlc = $formData['alcance_dpa'] ?? 'Tratamiento de datos por encargo exclusivo bajo Ley N° 21.719';
+                self::printClause($pdf, 'PRIMERO: ACUERDOS DE NIVEL DE SERVICIO (SLA)', "El Proveedor compromete los siguientes estandares objetivos de continuidad y soporte: {$dispSla}.");
+                self::printClause($pdf, 'SEGUNDO: CREDITO DE SERVICIO Y PENALIDADES', "El incumplimiento injustificado de los umbrales SLA generara automaticamente a favor del Cliente: {$multaSla}, deducible de la facturacion mensual.");
+                self::printClause($pdf, 'TERCERO: ENCARGADO DE TRATAMIENTO DE DATOS (DPA — LEY N° 21.719)', "En calidad de Encargado del Tratamiento, el Proveedor procesara datos personales unicamente bajo instrucciones documentadas del Cliente: {$dpaAlc}, prohibiendose subcontratacion o transferencia internacional sin autorizacion.");
+                self::printClause($pdf, 'CUARTO: NOTIFICACION DE BRECHAS Y CONFIDENCIALIDAD', "Ante cualquier incidente de seguridad, el Proveedor notificara al Cliente dentro de 24 horas corridas y colaborara en su mitigacion integral.");
+                break;
+
+            case 'declaracion-conflicto-intereses-compliance':
+                $relDecl = $formData['declaracion_vinculos'] ?? 'No poseer participacion societaria ni parentesco con clientes, proveedores o funcionarios relacionados';
+                $progComp = $formData['modelo_prevencion'] ?? 'Modelo de Prevencion de Delitos Ley N° 20.393 y Ley N° 21.595';
+                self::printClause($pdf, 'PRIMERO: COMPROMISO DE PROBIDAD Y COMPLIANCE (LEYES N° 20.393 Y N° 21.595)', "El Declarante manifiesta conocer y adherir irrestrictamente al {$progComp}, comprometiendose a actuar con absoluta integridad y prevenir delitos economicos, cohecho, lavado de activos y administracion desleal.");
+                self::printClause($pdf, 'SEGUNDO: DECLARACION DE CONFLICTO DE INTERESES', "Bajo fe de juramento, el Declarante senala respecto de eventuales conflictos de intereses: {$relDecl}.");
+                self::printClause($pdf, 'TERCERO: DEBER DE ACTUALIZACION INMEDIATA', "Si en el futuro surgiere cualquier vinculacion o interes susceptible de generar conflicto real o aparente, el Declarante se obliga a informarlo por escrito dentro de 5 dias habiles al Oficial de Cumplimiento.");
+                self::printClause($pdf, 'CUARTO: RESPONSABILIDAD LEGAL Y SANCIONES', "La omision o falsedad en esta declaracion constituira incumplimiento grave de obligaciones contractuales y de probidad, dando lugar a las responsabilidades civiles, laborales y penales correspondientes.");
+                break;
+
+            case 'compraventa-bienes-muebles':
+                $bienesDet = $formData['detalle_bienes'] ?? 'Maquinaria, equipamiento o insumos comerciales individualizados';
+                $precioBm = $formData['precio_total'] ?? '$2.500.000 CLP + IVA';
+                $garBm = $formData['garantia_bienes'] ?? '6 meses por defectos de fabricacion o funcionamiento';
+                self::printClause($pdf, 'PRIMERO: OBJETO DE LA COMPRAVENTA MERCANTIL', "El Vendedor vende, cede y transfiere al Comprador, quien compra y acepta para si, los siguientes bienes muebles corporales: {$bienesDet}, libres de prendas, embargos y gravamenes.");
+                self::printClause($pdf, 'SEGUNDO: PRECIO, FACTURACION Y FORMA DE PAGO', "El precio total convenido asciende a {$precioBm}, pagadero mediante transferencia bancaria o documento mercantil contra emision de la factura electronica SII respectiva.");
+                self::printClause($pdf, 'TERCERO: ENTREGA MATERIAL, RIESGOS Y GARANTIA', "La entrega se efectuara en el domicilio acordado mediante guia de despacho. El Vendedor otorga garantia tecnica de: {$garBm}.");
+                self::printClause($pdf, 'CUARTO: JURISDICCION COMERCIAL', "El contrato se rige por el Codigo de Comercio y Codigo Civil de Chile, fijando las partes domicilio en Santiago y prorroga de competencia ante sus Juzgados Civiles.");
+                break;
+
+            case 'orden-compra-aceptacion-comercial':
+                $ocNum = $formData['numero_oc'] ?? ('OC-' . date('Ymd'));
+                $alcOc = $formData['alcance_propuesta'] ?? 'Ejecucion de servicios profesionales / suministro segun propuesta comercial aprobada';
+                $montoOc = $formData['monto_total'] ?? '$1.500.000 CLP + IVA';
+                $plazoOc = $formData['plazo_entrega'] ?? '30 dias corridos desde la aprobacion';
+                self::printClause($pdf, 'PRIMERO: FORMALIZACION DE ORDEN DE COMPRA Y PROPUESTA (ART. 97 C. DE COMERCIO)', "Mediante el presente instrumento (Ref. {$ocNum}), el Cliente acepta pura y simplemente la propuesta comercial del Proveedor relativa a: {$alcOc}, perfeccionandose el consentimiento conforme al Art. 97 del Codigo de Comercio.");
+                self::printClause($pdf, 'SEGUNDO: MONTO TOTAL Y CONDICIONES DE PAGO', "El valor total de la contratacion asciende a {$montoOc}, pagadero contra entrega conforme y emision de la Factura Electronica (DTE 33) correspondiente.");
+                self::printClause($pdf, 'TERCERO: PLAZO DE ENTREGA Y RECEPCION CONFORME', "El Proveedor ejecutara y entregara lo contratado dentro de: {$plazoOc}, sujeto a aprobacion tecnica del Cliente.");
+                self::printClause($pdf, 'CUARTO: FUERZA OBLIGATORIA Y DOMICILIO', "Suscrita electronicamente bajo Ley N° 19.799, esta Orden de Compra constituye contrato vinculante entre las partes, quienes fijan domicilio en Santiago.");
+                break;
+
             default:
                 // Soporte para Plantillas Propias de Empresa (company_templates con variables dinámicas)
                 $customBody = $formData['f_custom_body'] ?? '';
