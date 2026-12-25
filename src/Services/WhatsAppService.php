@@ -234,5 +234,31 @@ class WhatsAppService {
             'linkPreview' => true
         ]);
     }
+
+    /**
+     * Consulta todas las instancias registradas en Evolution API v2 en una sola llamada
+     * y retorna mapa indexado por nombre de instancia [name => ['status', 'owner_phone', 'profile_name']]
+     */
+    public function fetchAllInstancesMap(): array {
+        $res = $this->request('/instance/fetchInstances', 'GET');
+        $map = [];
+        if (!empty($res['success']) && is_array($res['data'])) {
+            foreach ($res['data'] as $inst) {
+                $name = trim((string)($inst['name'] ?? ($inst['instance']['instanceName'] ?? '')));
+                if ($name === '') continue;
+                $status = strtolower((string)($inst['connectionStatus'] ?? ($inst['instance']['state'] ?? 'close')));
+                $ownerJid = (string)($inst['ownerJid'] ?? '');
+                $ownerPhone = $ownerJid !== '' ? ('+' . explode('@', $ownerJid)[0]) : ((string)($inst['number'] ?? ''));
+                $map[$name] = [
+                    'name' => $name,
+                    'status' => $status,
+                    'connected' => in_array($status, ['open', 'connected'], true),
+                    'owner_phone' => $ownerPhone,
+                    'profile_name' => (string)($inst['profileName'] ?? '')
+                ];
+            }
+        }
+        return $map;
+    }
 }
 
