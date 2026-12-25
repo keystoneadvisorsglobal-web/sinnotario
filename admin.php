@@ -3238,13 +3238,18 @@ function resolvePaymentMethodDetail(array $ord): array {
                         </span>
                     </div>
 
+                    <style>
+                        .wa-instance-card { cursor: pointer; transition: all 0.18s ease; position: relative; }
+                        .wa-instance-card:hover { border-color: #0284C7 !important; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.12); transform: translateY(-1px); }
+                        .wa-instance-card.wa-selected { border: 2px solid #0284C7 !important; background: #EFF6FF !important; box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15); }
+                    </style>
                     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:1.25rem;">
                         <!-- Instancia Principal -->
-                        <div style="border:1px solid var(--border); border-radius:10px; padding:1.25rem; background:#F8FAFC;">
+                        <div class="wa-instance-card" data-instance="keystone-general" data-label="keystone-general (Instancia Oficial)" onclick="filterWaLogsByInstance('keystone-general', this)" style="border:1px solid var(--border); border-radius:10px; padding:1.25rem; background:#F8FAFC;" title="Clic para filtrar los mensajes enviados por keystone-general">
                             <div style="display:flex; justify-content:space-between; align-items:flex-start;">
                                 <div>
                                     <h4 style="font-size:1rem; font-weight:700; color:var(--primary); margin:0;">keystone-general</h4>
-                                    <span style="font-size:0.75rem; color:#64748B;">Instancia Oficial SinNotario</span>
+                                    <span style="font-size:0.75rem; color:#64748B;">Instancia Oficial SinNotario &bull; Clic para filtrar</span>
                                 </div>
                                 <span class="badge badge-online">OPEN / CONECTADO</span>
                             </div>
@@ -3255,7 +3260,7 @@ function resolvePaymentMethodDetail(array $ord): array {
                             </div>
                             <div style="margin-top:1rem; padding-top:0.75rem; border-top:1px solid #E2E8F0; display:flex; justify-content:space-between; align-items:center;">
                                 <span style="font-size:0.75rem; color:#059669; font-weight:600;"><i class="fas fa-circle" style="font-size:8px;"></i> Heartbeat OK</span>
-                                <button class="btn-cta" style="background:white; border:1px solid var(--border); color:#334155 !important; font-size:0.75rem; padding:4px 8px;" onclick="alert('Instancia operativa y respondiendo correctamente.')">Probar Ping</button>
+                                <button class="btn-cta" style="background:white; border:1px solid var(--border); color:#334155 !important; font-size:0.75rem; padding:4px 8px;" onclick="event.stopPropagation(); alert('Instancia operativa y respondiendo correctamente.')">Probar Ping</button>
                             </div>
                         </div>
 
@@ -3331,8 +3336,10 @@ function resolvePaymentMethodDetail(array $ord): array {
                                             ? 'FALLBACK MASTER'
                                             : ($isWaOpen ? 'OPEN / CONECTADO' : ($liveInfo ? strtoupper($liveInfo['status']) : 'SIN CONEXIÓN QR'));
                                         $waBadgeClass = $isWaOpen ? 'badge-online' : ($instId === '' ? 'badge-pendiente' : 'badge-offline');
+                                        $filterInstKey = $instId !== '' ? $instId : 'keystone-general';
+                                        $filterInstLabel = $compWa['razon_social'] . ' (' . $filterInstKey . ')';
                                     ?>
-                                    <div style="border:1px solid <?= $isWaOpen ? '#A7F3D0' : '#E2E8F0' ?>; border-radius:10px; padding:1rem; background:<?= $isWaOpen ? '#F0FDF4' : '#F8FAFC' ?>;">
+                                    <div class="wa-instance-card" data-instance="<?= htmlspecialchars($filterInstKey) ?>" data-label="<?= htmlspecialchars($filterInstLabel) ?>" onclick="filterWaLogsByInstance('<?= htmlspecialchars($filterInstKey, ENT_QUOTES) ?>', this)" style="border:1px solid <?= $isWaOpen ? '#A7F3D0' : '#E2E8F0' ?>; border-radius:10px; padding:1rem; background:<?= $isWaOpen ? '#F0FDF4' : '#F8FAFC' ?>;" title="Clic para monitorear los mensajes de <?= htmlspecialchars($filterInstKey) ?>">
                                         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
                                             <div>
                                                 <div style="font-size:0.92rem; font-weight:800; color:#0F2A4A;"><?= htmlspecialchars($compWa['razon_social']) ?></div>
@@ -3364,15 +3371,20 @@ function resolvePaymentMethodDetail(array $ord): array {
                                     Historial en tiempo real de notificaciones enviadas a clientes y comparecientes con su número, documento y estado de entrega.
                                 </p>
                             </div>
-                            <div style="display:flex; gap:10px;">
-                                <span class="badge badge-pagado" style="font-size:0.8rem; padding:5px 10px;">
-                                    <i class="fas fa-paper-plane" style="margin-right:4px;"></i> <?= $totalWaEnviados ?> Enviados
+                            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                                <span id="waFilterBadge" style="display:none; background:#E0F2FE; color:#0369A1; border:1px solid #BAE6FD; font-size:0.78rem; font-weight:700; padding:4px 10px; border-radius:999px; align-items:center; gap:6px;">
+                                    <i class="fas fa-filter"></i> <span id="waFilterLabel"></span>
+                                    <button type="button" onclick="filterWaLogsByInstance('', null)" style="background:none; border:none; color:#0369A1; cursor:pointer; font-weight:900; padding:0 2px; font-size:0.85rem;" title="Mostrar todas las instancias">&times;</button>
                                 </span>
-                                <?php if ($totalWaFallidos > 0): ?>
-                                    <span class="badge badge-offline" style="font-size:0.8rem; padding:5px 10px;">
-                                        <i class="fas fa-exclamation-triangle" style="margin-right:4px;"></i> <?= $totalWaFallidos ?> Fallidos
-                                    </span>
-                                <?php endif; ?>
+                                <button type="button" id="waResetBtn" onclick="filterWaLogsByInstance('', null)" style="display:none; background:#FFFFFF; border:1px solid #CBD5E1; color:#334155; font-size:0.78rem; font-weight:600; padding:4px 10px; border-radius:6px; cursor:pointer;">
+                                    Mostrar Todas
+                                </button>
+                                <span id="waSentCountBadge" class="badge badge-pagado" style="font-size:0.8rem; padding:5px 10px;">
+                                    <i class="fas fa-paper-plane" style="margin-right:4px;"></i> <span id="waSentCountVal"><?= $totalWaEnviados ?></span> Enviados
+                                </span>
+                                <span id="waFailedCountBadge" class="badge badge-offline" style="font-size:0.8rem; padding:5px 10px; <?= $totalWaFallidos > 0 ? '' : 'display:none;' ?>">
+                                    <i class="fas fa-exclamation-triangle" style="margin-right:4px;"></i> <span id="waFailedCountVal"><?= $totalWaFallidos ?></span> Fallidos
+                                </span>
                             </div>
                         </div>
 
@@ -3398,7 +3410,7 @@ function resolvePaymentMethodDetail(array $ord): array {
                                     </thead>
                                     <tbody>
                                         <?php foreach ($allWaLogs as $wLog): ?>
-                                            <tr>
+                                            <tr class="wa-log-row" data-instance="<?= htmlspecialchars($wLog['instance_name']) ?>" data-status="<?= htmlspecialchars($wLog['estado']) ?>">
                                                 <td style="font-weight:700; color:#64748B;">#<?= $wLog['id'] ?></td>
                                                 <td style="font-size:0.82rem; white-space:nowrap; color:#475569;">
                                                     <i class="far fa-clock" style="margin-right:4px;"></i> <?= date('d/m/Y H:i:s', strtotime($wLog['created_at'])) ?>
@@ -3450,11 +3462,80 @@ function resolvePaymentMethodDetail(array $ord): array {
                                                 </td>
                                             </tr>
                                         <?php endforeach; ?>
+                                        <tr id="waEmptyFilterRow" style="display:none;">
+                                            <td colspan="8" style="text-align:center; padding:1.75rem; color:#64748B; font-size:0.88rem;">
+                                                <i class="fab fa-whatsapp" style="font-size:1.5rem; color:#CBD5E1; display:block; margin-bottom:0.4rem;"></i>
+                                                No se registran mensajes enviados para la instancia <strong id="waEmptyInstName" style="color:#0F172A;"></strong>.
+                                            </td>
+                                        </tr>
                                     </tbody>
                                 </table>
                             </div>
                         <?php endif; ?>
                     </div>
+                    <script>
+                    window.activeWaInstanceFilter = '';
+                    function filterWaLogsByInstance(instanceName, cardEl) {
+                        if (instanceName && window.activeWaInstanceFilter === instanceName) {
+                            instanceName = '';
+                            cardEl = null;
+                        }
+                        window.activeWaInstanceFilter = instanceName || '';
+
+                        document.querySelectorAll('.wa-instance-card').forEach(function(c) {
+                            c.classList.remove('wa-selected');
+                        });
+                        if (cardEl) {
+                            cardEl.classList.add('wa-selected');
+                        }
+
+                        var rows = document.querySelectorAll('.wa-log-row');
+                        var sentCount = 0;
+                        var failedCount = 0;
+                        var visibleCount = 0;
+
+                        rows.forEach(function(r) {
+                            var rowInst = r.getAttribute('data-instance') || '';
+                            var match = !window.activeWaInstanceFilter || rowInst === window.activeWaInstanceFilter;
+                            r.style.display = match ? '' : 'none';
+                            if (match) {
+                                visibleCount++;
+                                if ((r.getAttribute('data-status') || '') === 'ENVIADO') {
+                                    sentCount++;
+                                } else {
+                                    failedCount++;
+                                }
+                            }
+                        });
+
+                        var sentVal = document.getElementById('waSentCountVal');
+                        var failedVal = document.getElementById('waFailedCountVal');
+                        var failedBadge = document.getElementById('waFailedCountBadge');
+                        if (sentVal) sentVal.textContent = sentCount;
+                        if (failedVal) failedVal.textContent = failedCount;
+                        if (failedBadge) failedBadge.style.display = failedCount > 0 ? '' : 'none';
+
+                        var filterBadge = document.getElementById('waFilterBadge');
+                        var filterLabel = document.getElementById('waFilterLabel');
+                        var resetBtn = document.getElementById('waResetBtn');
+                        if (window.activeWaInstanceFilter) {
+                            var lbl = cardEl ? (cardEl.getAttribute('data-label') || window.activeWaInstanceFilter) : window.activeWaInstanceFilter;
+                            if (filterLabel) filterLabel.textContent = lbl;
+                            if (filterBadge) filterBadge.style.display = 'inline-flex';
+                            if (resetBtn) resetBtn.style.display = 'inline-block';
+                        } else {
+                            if (filterBadge) filterBadge.style.display = 'none';
+                            if (resetBtn) resetBtn.style.display = 'none';
+                        }
+
+                        var emptyRow = document.getElementById('waEmptyFilterRow');
+                        var emptyName = document.getElementById('waEmptyInstName');
+                        if (emptyRow) {
+                            emptyRow.style.display = (rows.length > 0 && visibleCount === 0) ? '' : 'none';
+                            if (emptyName) emptyName.textContent = window.activeWaInstanceFilter;
+                        }
+                    }
+                    </script>
                 </div>
             </div>
 
