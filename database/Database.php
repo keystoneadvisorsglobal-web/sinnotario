@@ -393,6 +393,11 @@ class Database {
             $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_fes_config_id_sandbox', '023');");
             $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_fes_config_id_production', '023');");
 
+            // Siembra idempotente de nuevas plantillas oficiales en bases existentes (SOL-0508)
+            if ((int)$this->pdo->query("SELECT COUNT(*) FROM templates")->fetchColumn() < 25) {
+                $this->seedTemplates();
+            }
+
         } catch (Exception $e) {
             error_log("Database migration warning: " . $e->getMessage());
         }
