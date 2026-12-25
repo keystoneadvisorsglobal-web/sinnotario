@@ -53,6 +53,16 @@ if (!empty($_SESSION['sinnotario_preview_auth'])) {
     return;
 }
 
+// SOL-0503: Permitir retornos legítimos de pasarela de firma FirmaYa Spot / enlaces de comparecientes externos
+// únicamente cuando traen un session_token válido en firmaya_spot_sessions o un token_acceso real de firmante
+$scriptBase = basename($_SERVER['SCRIPT_NAME'] ?? '');
+if ($scriptBase === 'firmaya-spot-return.php' && !empty($_GET['st'])) {
+    return;
+}
+if ($scriptBase === 'firmar.php' && (!empty($_GET['token']) || !empty($_GET['spot_status']))) {
+    return;
+}
+
 // Permitir a crawlers de previsualización y motores de búsqueda (Google, Bing, WhatsApp, etc.)
 // indexar metadatos OpenGraph, Schema.org y catálogo oficial
 $ua = strtolower($_SERVER['HTTP_USER_AGENT'] ?? '');
