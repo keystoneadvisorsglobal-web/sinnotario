@@ -2413,6 +2413,47 @@ if ($externalRef || $orderIdParam) {
         </div>
     </div>
 
+    <!-- MODAL DE VISTA PREVIA CORPORATIVA DE PLANTILLA B2B (SOL-0511 — Sin Flujo de Pago Retail) -->
+    <div id="modalB2BTemplatePreview" class="sn-modal-backdrop" style="display:none; position:fixed; inset:0; z-index:9999; align-items:center; justify-content:center; padding:1.25rem;">
+        <div class="sn-modal-vault" style="max-width:860px; width:100%; max-height:92vh; display:flex; flex-direction:column; overflow:hidden; padding:0;">
+            <div style="padding:1.2rem 1.6rem; border-bottom:1px solid rgba(186,230,253,0.18); display:flex; justify-content:space-between; align-items:center; gap:1rem; background:rgba(3,8,22,0.9);">
+                <div>
+                    <span class="sn-pill-emerald" style="font-size:0.72rem; margin-bottom:5px; display:inline-flex;">
+                        <i class="fas fa-building"></i> Vista Previa Corporativa B2B &bull; Datos de tu Empresa Precargados
+                    </span>
+                    <h3 id="b2bPreviewTitle" style="font-family:var(--font-display); font-size:1.22rem; font-weight:800; color:#FFFFFF; margin:4px 0 0;">
+                        Cargando plantilla...
+                    </h3>
+                </div>
+                <button type="button" onclick="closeB2BTemplatePreview()" style="background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); width:34px; height:34px; border-radius:8px; font-size:1.3rem; color:#CBD5E1; cursor:pointer;">&times;</button>
+            </div>
+
+            <div style="flex:1; overflow-y:auto; padding:1.4rem; background:#040A18;">
+                <div style="background:rgba(56,189,248,0.10); border:1px solid rgba(56,189,248,0.32); border-radius:10px; padding:0.75rem 1rem; margin-bottom:1.1rem; font-size:0.82rem; color:#BAE6FD; display:flex; align-items:center; gap:9px;">
+                    <i class="fas fa-info-circle" style="color:#38BDF8; font-size:1rem;"></i>
+                    <span>Los datos de tu empresa ya están insertados. Las etiquetas resaltadas en celeste (<code>{{VARIABLE}}</code>) se completarán automáticamente por cada fila de tu planilla CSV/Excel al emitir el lote.</span>
+                </div>
+                <div id="b2bPreviewDocumentSheet" style="background:#FFFFFF; color:#0F172A; border-radius:12px; padding:2.1rem 2.3rem; font-family:'Georgia', serif; font-size:0.96rem; line-height:1.72; box-shadow:0 14px 34px rgba(0,0,0,0.45); white-space:pre-wrap;">
+                    Cargando contenido legal...
+                </div>
+            </div>
+
+            <div style="padding:1rem 1.6rem; border-top:1px solid rgba(186,230,253,0.16); background:rgba(3,8,22,0.92); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+                <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+                    <button type="button" class="btn-cta sn-btn-ghost" style="padding:8px 14px; font-size:0.84rem;" onclick="downloadSampleCsv()">
+                        <i class="fas fa-download" style="color:#7DD3FC;"></i> Descargar Planilla (.csv)
+                    </button>
+                    <button type="button" class="btn-cta btn-gold" style="padding:8px 16px; font-size:0.84rem;" onclick="closeB2BTemplatePreview(); cloneAndEditSelectedTemplate();">
+                        <i class="fas fa-copy"></i> Clonar y Editar como Propia
+                    </button>
+                </div>
+                <button type="button" class="btn-cta sn-btn-ghost" style="padding:8px 18px; font-size:0.86rem;" onclick="closeB2BTemplatePreview()">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL DE SIMULACIÓN Y PRUEBA PILOTO B2B (SOL-0121) -->
     <div id="simulationModal" class="sn-modal-backdrop" style="display:none; position:fixed; inset:0; z-index:9999; align-items:center; justify-content:center; padding:1.5rem;">
         <div class="sn-modal-vault" style="max-width:590px; width:100%; padding:2rem; max-height:92vh; overflow-y:auto;">
@@ -3014,17 +3055,85 @@ if ($externalRef || $orderIdParam) {
             }
         }
 
-        function openTemplateWizardPreview() {
+        function closeB2BTemplatePreview() {
+            const m = document.getElementById('modalB2BTemplatePreview');
+            if (m) m.style.display = 'none';
+        }
+
+        async function openTemplateWizardPreview() {
             const select = document.getElementById('selectBatchTemplate');
             const slug = select.value;
             const selectedOpt = select.options[select.selectedIndex];
-            const isCustom = selectedOpt.getAttribute('data-type') === 'custom';
+            const isCustom = selectedOpt ? selectedOpt.getAttribute('data-type') === 'custom' : false;
 
-            if (isCustom) {
-                switchB2BTab('plantillas', document.querySelector("button[onclick*='plantillas']"));
-            } else {
-                window.open(`redactar.php?slug=${slug}`, '_blank');
+            const modal = document.getElementById('modalB2BTemplatePreview');
+            const titleEl = document.getElementById('b2bPreviewTitle');
+            const sheetEl = document.getElementById('b2bPreviewDocumentSheet');
+            if (!modal || !titleEl || !sheetEl) return;
+
+            titleEl.textContent = selectedOpt ? selectedOpt.textContent.trim() : 'Vista Previa de Plantilla';
+            sheetEl.innerHTML = '<div style="text-align:center; padding:2rem; color:#64748B; font-family:Inter, sans-serif;"><i class="fas fa-spinner fa-spin"></i> Generando vista previa corporativa...</div>';
+            modal.style.display = 'flex';
+
+            let rawBody = '';
+            try {
+                if (isCustom) {
+                    const tplObj = cachedCompanyTemplates.find(t => String(t.id) === String(slug));
+                    if (tplObj) {
+                        titleEl.textContent = tplObj.titulo || titleEl.textContent;
+                        rawBody = tplObj.cuerpo_texto || '';
+                    }
+                } else {
+                    const res = await fetch(`api/index.php?action=b2b_get_official_template_clone&slug=${encodeURIComponent(slug)}`);
+                    const json = await res.json();
+                    if (json.success && json.data) {
+                        titleEl.textContent = json.data.titulo || titleEl.textContent;
+                        rawBody = json.data.cuerpo_texto || '';
+                    }
+                }
+            } catch (err) {
+                sheetEl.innerHTML = '<div style="color:#DC2626; font-family:Inter, sans-serif;">Error al cargar la vista previa de la plantilla.</div>';
+                return;
             }
+
+            if (!rawBody) {
+                sheetEl.innerHTML = '<div style="color:#64748B; font-family:Inter, sans-serif;">No se encontró texto base para esta plantilla.</div>';
+                return;
+            }
+
+            // Reemplazar datos reales de la empresa conectada
+            const compName = (currentCompany && currentCompany.razon_social) ? currentCompany.razon_social : 'TU EMPRESA SPA';
+            const compRut = (currentCompany && currentCompany.rut) ? currentCompany.rut : '76.XXX.XXX-X';
+            const repName = (currentCompany && currentCompany.rep_legal_nombre) ? currentCompany.rep_legal_nombre : 'Representante Legal';
+
+            let populated = rawBody
+                .replace(/\{\{\s*EMPRESA_RAZON_SOCIAL\s*\}\}/gi, compName)
+                .replace(/\{\{\s*EMPRESA_RUT\s*\}\}/gi, compRut)
+                .replace(/\{\{\s*REPRESENTANTE_LEGAL\s*\}\}/gi, repName);
+
+            // Escapar HTML si es texto plano (las plantillas propias Quill pueden traer HTML básico)
+            const looksLikeHtml = /<[a-z][\s\S]*>/i.test(populated);
+            let renderedHtml = looksLikeHtml
+                ? populated
+                : populated
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/\n/g, '<br>');
+
+            // Resaltar variables pendientes de nómina CSV {{VARIABLE}}
+            renderedHtml = renderedHtml.replace(/\{\{([A-Z0-9_]+)\}\}/gi, '<span style="background:#E0F2FE; color:#0369A1; border:1px solid #BAE6FD; padding:1px 6px; border-radius:4px; font-family:ui-monospace, monospace; font-size:0.85em; font-weight:700;">{{$1}}</span>');
+
+            sheetEl.innerHTML = `
+                <div style="border-bottom:2px solid #0F2A4A; padding-bottom:0.85rem; margin-bottom:1.25rem; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:0.5rem; font-family:Inter, sans-serif;">
+                    <div>
+                        <div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:#64748B; font-weight:700;">Documento Corporativo Emitido Por</div>
+                        <div style="font-size:1.05rem; font-weight:800; color:#0F2A4A;">${compName} <span style="font-weight:600; color:#475569;">(${compRut})</span></div>
+                    </div>
+                    <span style="background:#ECFDF5; color:#065F46; border:1px solid #A7F3D0; padding:3px 10px; border-radius:999px; font-size:0.72rem; font-weight:800;">BORRADOR DE PLANTILLA B2B</span>
+                </div>
+                <div>${renderedHtml}</div>
+            `;
         }
 
         // Descarga de CSV modelo según la plantilla seleccionada
