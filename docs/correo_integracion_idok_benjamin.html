@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Correo Integración IDOK / FirmaYa — Keystone Advisors SpA (SinNotario.cl)</title>
+    <style>
+        body {
+            background: #0F172A;
+            margin: 0;
+            padding: 28px 16px;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #1E293B;
+        }
+        .toolbar {
+            max-width: 780px;
+            margin: 0 auto 16px auto;
+            background: #1E293B;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 14px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            color: #F8FAFC;
+        }
+        .toolbar-info {
+            font-size: 13px;
+            line-height: 1.45;
+        }
+        .toolbar-info strong {
+            color: #38BDF8;
+        }
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: #0284C7;
+            color: #FFFFFF;
+            border: none;
+            border-radius: 6px;
+            padding: 9px 15px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background: #0369A1;
+        }
+        .btn-sec {
+            background: #334155;
+        }
+        .btn-sec:hover {
+            background: #475569;
+        }
+        .subject-box {
+            max-width: 780px;
+            margin: 0 auto 14px auto;
+            background: #FFFFFF;
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-size: 13px;
+            border-left: 4px solid #0284C7;
+        }
+        .email-canvas {
+            max-width: 780px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border-radius: 10px;
+            padding: 28px 32px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+        .toast {
+            display: none;
+            background: #059669;
+            color: #FFFFFF;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="toolbar">
+    <div class="toolbar-info">
+        <strong>Correo HTML listo para pegar en Gmail / Titan Mail / Outlook</strong><br>
+        Haz clic en <em>"Copiar Cuerpo del Correo"</em> y pégalo directo (<code>Cmd+V</code>) en tu cliente de correo: mantendrá tablas, colores y formato.
+    </div>
+    <div class="btn-group">
+        <span id="copyToast" class="toast">¡Copiado al portapapeles!</span>
+        <button type="button" class="btn btn-sec" onclick="copySubject()">Copiar Asunto</button>
+        <button type="button" class="btn" onclick="copyEmailRichText()">Copiar Cuerpo del Correo</button>
+    </div>
+</div>
+
+<div class="subject-box">
+    <strong>Asunto sugerido:</strong>
+    <span id="emailSubject">RE: Creación Corporativo KEYSTONE ADVISORS SPA — Parámetros Técnicos QA/Prod, Webhook y Solicitud de Skin (SinNotario.cl)</span>
+</div>
+
+<div class="email-canvas">
+    <!-- INICIO DEL BLOQUE COPIABLE PARA CLIENTE DE CORREO -->
+    <div id="emailContent" style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; line-height: 1.6; color: #1E293B;">
+
+        <p style="margin: 0 0 14px 0;">Estimado Benjamín y equipo de IDOK / FirmaYa,</p>
+
+        <p style="margin: 0 0 14px 0;">
+            Muchas gracias por la creación del corporativo <strong>KEYSTONE ADVISORS SPA</strong> y por el envío de las credenciales productivas de <strong>API FES (v1.2)</strong>.
+        </p>
+
+        <p style="margin: 0 0 18px 0;">
+            Les confirmamos que en nuestra plataforma <strong>SinNotario.cl</strong> ya dejamos implementada y homologada la integración tanto para <strong>API FES (<code>BpoWsFes-0.1</code> en puerto <code>8443</code>)</strong> como para <strong>FirmaYa Business API — Firma Spot (<code>v140.0.0</code>, flujo de 6 pasos con ventana de 10 minutos, ClaveÚnica + VIMP + PIN de 2 caracteres)</strong>. Asimismo, confirmamos que nuestra infraestructura opera nativamente sobre <strong>TLS 1.3 (<code>TLS_AES_256_GCM_SHA384</code>)</strong> con piso mínimo estricto <strong>TLS 1.2</strong>, habiendo verificado conectividad exitosa hacia <code>fes-api-qa.idok.cl:8443</code> y <code>fes-api-prod.idok.cl:8443</code>.
+        </p>
+
+        <p style="margin: 0 0 16px 0;">
+            Para iniciar las pruebas integrales de certificación en nuestro ambiente de <strong>QA</strong> sin descontar firmas de nuestra bolsa productiva, ¿nos podrían apoyar confirmando y habilitando los siguientes <strong>4 puntos</strong>?
+        </p>
+
+        <!-- PUNTO 1 -->
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin-bottom: 16px; border: 1px solid #E2E8F0; border-radius: 6px;">
+            <tr>
+                <td style="background-color: #0F172A; color: #FFFFFF; padding: 9px 14px; font-size: 13px; font-weight: bold;">
+                    1. API FES (BpoWsFes-0.1 :8443 — Firma Electrónica Simple)
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 12px 16px; background-color: #F8FAFC; font-size: 13.5px; color: #1E293B;">
+                    <ul style="margin: 0; padding-left: 18px;">
+                        <li style="margin-bottom: 6px;">Confirmar cuál es el código <strong><code>config_id</code></strong> asignado al corporativo <strong>KEYSTONE ADVISORS SPA</strong> para los llamados a <code>/bpoRequest/crtCert</code> y <code>/bpoRequest/sign</code> (en la documentación v1.2 figura <code>"023"</code> como ejemplo).</li>
+                        <li style="margin-bottom: 0;">Enviarnos el <strong>Bearer Token de QA</strong> para <code>https://fes-api-qa.idok.cl:8443/</code> (o confirmarnos si podemos utilizar el mismo token recibido contra el endpoint de QA para pruebas sin que descuente del saldo productivo).</li>
+                    </ul>
+                </td>
+            </tr>
+        </table>
+
+        <!-- PUNTO 2 -->
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin-bottom: 16px; border: 1px solid #E2E8F0; border-radius: 6px;">
+            <tr>
+                <td style="background-color: #0F172A; color: #FFFFFF; padding: 9px 14px; font-size: 13px; font-weight: bold;">
+                    2. API FEA Spot (v140.0.0 — Firma Electrónica Avanzada ClaveÚnica)
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 12px 16px; background-color: #F8FAFC; font-size: 13.5px; color: #1E293B;">
+                    <ul style="margin: 0; padding-left: 18px;">
+                        <li style="margin-bottom: 6px;">Enviarnos el <strong>Bearer Token de Integración Corporativa</strong> para <code>https://firmaya.idok.cl/api/</code> (tanto para <strong>Staging / QA</strong> como para <strong>Producción</strong>).</li>
+                        <li style="margin-bottom: 0;">Confirmarnos que mientras se habilita nuestro skin corporativo (ver Punto 4), podemos iniciar pruebas inmediatas enviando <code>"spot": true</code> y <code>"skin": "bpo_spot"</code> en <code>invitations/create</code> y <code>groups/create</code>.</li>
+                    </ul>
+                </td>
+            </tr>
+        </table>
+
+        <!-- PUNTO 3 -->
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin-bottom: 16px; border: 1px solid #E2E8F0; border-radius: 6px;">
+            <tr>
+                <td style="background-color: #0F172A; color: #FFFFFF; padding: 9px 14px; font-size: 13px; font-weight: bold;">
+                    3. Whitelist de IP y Registro de Webhook Callback (Paso 5 FEA Spot)
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 12px 16px; background-color: #FFFFFF; font-size: 13.5px; color: #1E293B;">
+                    <table width="100%" cellpadding="6" cellspacing="0" border="0" style="border-collapse: collapse; font-size: 13px;">
+                        <tr>
+                            <td width="36%" style="border-bottom: 1px solid #E2E8F0; font-weight: bold; color: #334155;">IP Pública Servidor (Whitelist FES y FEA):</td>
+                            <td style="border-bottom: 1px solid #E2E8F0; font-family: Consolas, monospace; color: #0284C7; font-weight: bold;">156.67.72.209</td>
+                        </tr>
+                        <tr>
+                            <td style="border-bottom: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Webhook Callback — Ambiente QA:</td>
+                            <td style="border-bottom: 1px solid #E2E8F0; font-family: Consolas, monospace; color: #0F172A;">https://qa.sinnotario.cl/api/index.php?action=firmaya_callback</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold; color: #334155;">Webhook Callback — Ambiente Producción:</td>
+                            <td style="font-family: Consolas, monospace; color: #0F172A;">https://sinnotario.cl/api/index.php?action=firmaya_callback</td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+
+        <!-- PUNTO 4 -->
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin-bottom: 18px; border: 1px solid #BAE6FD; border-radius: 6px;">
+            <tr>
+                <td style="background-color: #0284C7; color: #FFFFFF; padding: 9px 14px; font-size: 13px; font-weight: bold;">
+                    4. Solicitud de Creación de Skin Corporativo Personalizado (Flujo FEA Spot — SinNotario.cl)
+                </td>
+            </tr>
+            <tr>
+                <td style="padding: 12px 16px; background-color: #F0F9FF; font-size: 13.5px; color: #1E293B;">
+                    <p style="margin: 0 0 10px 0;">
+                        Solicitamos la creación del <strong>skin visual de nuestra marca</strong> para las pantallas de enrolamiento y firma en FirmaYa Spot (sugerimos el identificador <strong><code>sinnotario_spot</code></strong>), de acuerdo con los siguientes lineamientos gráficos:
+                    </p>
+                    <table width="100%" cellpadding="6" cellspacing="0" border="0" style="border-collapse: collapse; background-color: #FFFFFF; border: 1px solid #E2E8F0; font-size: 13px;">
+                        <tr>
+                            <td width="36%" style="border-bottom: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Nombre Comercial Visible:</td>
+                            <td style="border-bottom: 1px solid #E2E8F0;"><strong>SinNotario.cl</strong> — Bóveda de Firma Digital Ley N° 19.799 <em>(Keystone Advisors SpA)</em></td>
+                        </tr>
+                        <tr>
+                            <td style="border-bottom: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Logotipo Oficial Spatial Vault V2 (SVG &amp; PNG HD transparente):</td>
+                            <td style="border-bottom: 1px solid #E2E8F0;">
+                                <strong>1) Horizontal para cabecera oscura (<code>#030816</code> / <code>#071126</code>):</strong><br>
+                                &bull; PNG HD (1520x336): <a href="https://qa.sinnotario.cl/assets/logos/sinnotario-vault-horizontal-dark.png" style="color: #0284C7;">https://qa.sinnotario.cl/assets/logos/sinnotario-vault-horizontal-dark.png</a><br>
+                                &bull; Vector SVG: <a href="https://qa.sinnotario.cl/assets/logos/sinnotario-vault-horizontal-dark.svg" style="color: #0284C7;">https://qa.sinnotario.cl/assets/logos/sinnotario-vault-horizontal-dark.svg</a><br>
+                                <div style="margin-top: 6px;">
+                                    <strong>2) Horizontal para cabecera / fondo claro:</strong><br>
+                                    &bull; PNG HD (1520x336): <a href="https://qa.sinnotario.cl/assets/logos/sinnotario-vault-horizontal-light.png" style="color: #0284C7;">https://qa.sinnotario.cl/assets/logos/sinnotario-vault-horizontal-light.png</a><br>
+                                    &bull; Vector SVG: <a href="https://qa.sinnotario.cl/assets/logos/sinnotario-vault-horizontal-light.svg" style="color: #0284C7;">https://qa.sinnotario.cl/assets/logos/sinnotario-vault-horizontal-light.svg</a>
+                                </div>
+                                <div style="margin-top: 6px;">
+                                    <strong>3) Emblema / Isotipo 3D Octagonal <code>SN</code> (512x512):</strong><br>
+                                    &bull; PNG HD: <a href="https://qa.sinnotario.cl/assets/logos/sinnotario-vault-emblem.png" style="color: #0284C7;">https://qa.sinnotario.cl/assets/logos/sinnotario-vault-emblem.png</a> &bull; SVG: <a href="https://qa.sinnotario.cl/assets/logos/sinnotario-vault-emblem.svg" style="color: #0284C7;">sinnotario-vault-emblem.svg</a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="border-bottom: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Cabecera / Fondo Corporativo:</td>
+                            <td style="border-bottom: 1px solid #E2E8F0;">
+                                <span style="display: inline-block; width: 12px; height: 12px; background-color: #030816; border: 1px solid #94A3B8; vertical-align: middle; margin-right: 4px;"></span>
+                                <code>#030816</code> (Navy profundo) / Superficie secundaria:
+                                <span style="display: inline-block; width: 12px; height: 12px; background-color: #071126; border: 1px solid #94A3B8; vertical-align: middle; margin: 0 4px;"></span>
+                                <code>#071126</code>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="border-bottom: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Botón Principal (CTA) y Acentos:</td>
+                            <td style="border-bottom: 1px solid #E2E8F0;">
+                                <span style="display: inline-block; width: 12px; height: 12px; background-color: #0284C7; vertical-align: middle; margin-right: 4px;"></span>
+                                <code>#0284C7</code> (Cyan corporativo, texto blanco <code>#FFFFFF</code>) &bull; Éxito / Sello legal:
+                                <span style="display: inline-block; width: 12px; height: 12px; background-color: #059669; vertical-align: middle; margin: 0 4px;"></span>
+                                <code>#059669</code>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="border-bottom: 1px solid #E2E8F0; font-weight: bold; color: #334155;">Alternativa Visor Claro (si aplica):</td>
+                            <td style="border-bottom: 1px solid #E2E8F0;">Cabecera oscura <code>#071126</code>, fondo del área de documento <code>#F8FAFC</code>, textos <code>#0F172A</code> y botones <code>#0284C7</code>.</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold; color: #334155;">Soporte / Pie de Página:</td>
+                            <td><a href="mailto:contacto@sinnotario.cl" style="color: #0284C7;">contacto@sinnotario.cl</a> &bull; <a href="https://sinnotario.cl" style="color: #0284C7;">https://sinnotario.cl</a></td>
+                        </tr>
+                    </table>
+                    <p style="margin: 8px 0 0 0; font-size: 12.5px; color: #475569;">
+                        <em>* Todos los enlaces de logotipo anteriores son públicos (acceso directo <code>HTTP 200</code> sin autenticación) tanto en formato vectorial <code>.svg</code> como en <code>.png</code> de alta resolución con fondo transparente.</em>
+                    </p>
+                </td>
+            </tr>
+        </table>
+
+        <p style="margin: 0 0 16px 0;">
+            Quedamos muy atentos a sus comentarios y a las credenciales de QA / FEA Spot para coordinar las primeras pruebas integradas junto a su equipo.
+        </p>
+
+        <p style="margin: 0;">
+            Saludos cordiales,<br><br>
+            <strong>Rodrigo Díaz</strong><br>
+            Keystone Advisors SpA — <strong>SinNotario.cl</strong><br>
+            <a href="https://sinnotario.cl" style="color: #0284C7; text-decoration: none;">www.sinnotario.cl</a> &bull; <a href="mailto:contacto@sinnotario.cl" style="color: #0284C7; text-decoration: none;">contacto@sinnotario.cl</a>
+        </p>
+
+    </div>
+    <!-- FIN DEL BLOQUE COPIABLE -->
+</div>
+
+<script>
+function showToast(msg) {
+    var t = document.getElementById('copyToast');
+    t.textContent = msg;
+    t.style.display = 'inline-block';
+    setTimeout(function() { t.style.display = 'none'; }, 2600);
+}
+
+function copySubject() {
+    var text = document.getElementById('emailSubject').innerText.trim();
+    navigator.clipboard.writeText(text).then(function() {
+        showToast('¡Asunto copiado!');
+    });
+}
+
+function copyEmailRichText() {
+    var node = document.getElementById('emailContent');
+    var html = node.outerHTML;
+    var text = node.innerText;
+
+    if (navigator.clipboard && window.ClipboardItem) {
+        var blobHtml = new Blob([html], { type: 'text/html' });
+        var blobText = new Blob([text], { type: 'text/plain' });
+        var item = new ClipboardItem({ 'text/html': blobHtml, 'text/plain': blobText });
+        navigator.clipboard.write([item]).then(function() {
+            showToast('¡Correo HTML copiado con formato!');
+        }).catch(function() {
+            fallbackSelectCopy(node);
+        });
+    } else {
+        fallbackSelectCopy(node);
+    }
+}
+
+function fallbackSelectCopy(node) {
+    var range = document.createRange();
+    range.selectNodeContents(node);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    document.execCommand('copy');
+    sel.removeAllRanges();
+    showToast('¡Correo copiado!');
+}
+</script>
+</body>
+</html>
