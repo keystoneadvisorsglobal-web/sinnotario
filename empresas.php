@@ -1380,7 +1380,7 @@ if ($externalRef || $orderIdParam) {
                             <span style="background:rgba(56,189,248,0.18); color:#BAE6FD; border:1px solid rgba(125,211,252,0.45); font-size:0.74rem; font-weight:800; padding:2px 9px; border-radius:999px;" id="dispModalidadCobro">PREPAGO</span>
                         </div>
                         <div style="font-size: 0.86rem; color: #CBD5E1; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:4px;">
-                            <span>RUT: <strong style="color:#FFFFFF;" id="dispRutEmpresa">78.089.686-8</strong> · Tarifa Base: <strong style="color:#7DD3FC;" id="dispTarifaTramo">$7.990 CLP</strong></span>
+                            <span>RUT: <strong style="color:#FFFFFF;" id="dispRutEmpresa">78.089.686-8</strong> &bull; Bolsas desde: <strong style="color:#7DD3FC;" id="dispTarifaTramo">$990 FES &middot; $1.990 FEA (+ IVA)</strong></span>
                             <a href="https://www.keystoneadvisors.cl/trust/?domain=sinnotario.cl" target="_blank" rel="noopener" title="Ver Telemetría en Vivo de Ciberseguridad TrustZero" style="display:inline-flex; align-items:center;">
                                 <img src="https://www.keystoneadvisors.cl/api/trust/badge.php?domain=sinnotario.cl" alt="TrustZero Verified" style="height:20px; border-radius:3px; vertical-align:middle;">
                             </a>
@@ -2586,7 +2586,7 @@ if ($externalRef || $orderIdParam) {
         function updateCompanyUI() {
             document.getElementById('dispRazonSocial').textContent = currentCompany.razon_social || '';
             document.getElementById('dispRutEmpresa').textContent = currentCompany.rut || '';
-            document.getElementById('dispTarifaTramo').textContent = '$' + Number(currentCompany.tarifa_tramo_clp || 7990).toLocaleString('es-CL') + ' CLP';
+            document.getElementById('dispTarifaTramo').textContent = '$990 FES · $1.990 FEA (+ IVA)';
             document.getElementById('dispPlanEstado').textContent = currentCompany.plan_estado || 'ACTIVO';
             
             const modalidad = currentCompany.modalidad_cobro || 'PREPAGO';
