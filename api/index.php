@@ -317,11 +317,26 @@ try {
                     }
                 }
 
-                // 2. Validar si es el usuario dueño autenticado en sesión
+                // 2. Validar si es el usuario dueño autenticado en sesión o firmante del documento
                 if (!$isAuthorized) {
                     $sessionUser = AuthService::getCurrentUser();
-                    if ($sessionUser && ((int)$sessionUser['id'] === (int)$doc['user_id'])) {
-                        $isAuthorized = true;
+                    if ($sessionUser) {
+                        if ((int)$sessionUser['id'] === (int)$doc['user_id']) {
+                            $isAuthorized = true;
+                        } else {
+                            $sessEmail = strtolower(trim((string)($sessionUser['email'] ?? '')));
+                            $sessRutNorm = preg_replace('/[^0-9K]/', '', strtoupper((string)($sessionUser['rut'] ?? '')));
+                            $stmtSigAuth = $pdo->prepare("
+                                SELECT id FROM document_signers
+                                WHERE document_id = ?
+                                  AND (LOWER(email) = ? OR (? != '' AND REPLACE(REPLACE(UPPER(rut), '.', ''), '-', '') = ?))
+                                LIMIT 1
+                            ");
+                            $stmtSigAuth->execute([$doc['id'], $sessEmail, $sessRutNorm, $sessRutNorm]);
+                            if ($stmtSigAuth->fetch()) {
+                                $isAuthorized = true;
+                            }
+                        }
                     }
                 }
 
@@ -1118,9 +1133,10 @@ try {
                 jsonResponse(false, null, 'Acceso no autorizado', 401);
             }
 
-            // Buscar documentos asociados por user_id O por correo del usuario en firmantes
-            $userEmail = strtolower($user['email']);
+            // Buscar documentos asociados por user_id, correo o RUT del usuario en firmantes
+            $userEmail = strtolower(trim((string)$user['email']));
             $userId = (int)$user['id'];
+            $userRutNorm = preg_replace('/[^0-9K]/', '', strtoupper((string)($user['rut'] ?? '')));
 
             $stmtDocs = $pdo->prepare("
                 SELECT DISTINCT 
@@ -1139,10 +1155,12 @@ try {
                 FROM documents d
                 LEFT JOIN templates t ON d.template_id = t.id
                 LEFT JOIN document_signers s ON s.document_id = d.id
-                WHERE d.user_id = ? OR LOWER(s.email) = ?
+                WHERE d.user_id = ?
+                   OR LOWER(s.email) = ?
+                   OR (? != '' AND REPLACE(REPLACE(UPPER(s.rut), '.', ''), '-', '') = ?)
                 ORDER BY d.id DESC
             ");
-            $stmtDocs->execute([$userId, $userEmail]);
+            $stmtDocs->execute([$userId, $userEmail, $userRutNorm, $userRutNorm]);
             $docs = $stmtDocs->fetchAll(PDO::FETCH_ASSOC);
 
             // Obtener estado de firmantes para cada documento
@@ -1151,13 +1169,31 @@ try {
                     SELECT 
                         id, rol_firmante, rut, tipo_documento, nombre_completo, 
                         email, telefono, estado_firma, fecha_firma, es_representante,
-                        empresa_razon_social, empresa_rut
+                        empresa_razon_social, empresa_rut, token_acceso
                     FROM document_signers
                     WHERE document_id = ?
                     ORDER BY orden_firma ASC, id ASC
                 ");
                 $stmtSig->execute([$doc['id']]);
-                $doc['signers'] = $stmtSig->fetchAll(PDO::FETCH_ASSOC);
+                $signersRows = $stmtSig->fetchAll(PDO::FETCH_ASSOC);
+
+                $mySignerToken = null;
+                $mySignerStatus = null;
+                foreach ($signersRows as &$sr) {
+                    $srEmail = strtolower(trim((string)($sr['email'] ?? '')));
+                    $srRutNorm = preg_replace('/[^0-9K]/', '', strtoupper((string)($sr['rut'] ?? '')));
+                    if (($userEmail !== '' && $srEmail === $userEmail) || ($userRutNorm !== '' && $srRutNorm === $userRutNorm)) {
+                        $mySignerToken = $sr['token_acceso'] ?? null;
+                        $mySignerStatus = $sr['estado_firma'] ?? null;
+                    }
+                    unset($sr['token_acceso']); // No exponer tokens ajenos en la lista
+                }
+                unset($sr);
+
+                $doc['signers'] = $signersRows;
+                $doc['my_signer_token'] = $mySignerToken;
+                $doc['my_signer_status'] = $mySignerStatus;
+                $doc['is_b2b_doc'] = (strpos((string)($doc['codigo_verificacion'] ?? ''), 'SN-B2B-') === 0);
 
                 // SOL-0502: Vincular orden pagada (si existe) para acceso directo a Comprobante SII desde Mi Bóveda
                 $stOrd = $pdo->prepare("SELECT external_reference, mp_payment_id FROM payment_orders WHERE document_id = ? AND estado IN ('PAGADO', 'APROBADO', 'CONCILIADO') ORDER BY id DESC LIMIT 1");
@@ -1198,6 +1234,19 @@ try {
                 WHERE id = ?
             ");
             $stmtUpd->execute([$nombre, $apellido, $telefono, $rut, $empresaNombre, $empresaRut, $user['id']]);
+
+            // Sincronizar también con companies si el usuario tiene perfil empresa vinculado
+            $fullNameRep = trim($nombre . ' ' . $apellido);
+            $stmtSyncComp = $pdo->prepare("
+                UPDATE companies
+                SET razon_social = CASE WHEN ? != '' THEN ? ELSE razon_social END,
+                    rut = CASE WHEN ? != '' THEN ? ELSE rut END,
+                    rep_legal_nombre = CASE WHEN ? != '' THEN ? ELSE rep_legal_nombre END,
+                    rep_legal_rut = CASE WHEN ? != '' THEN ? ELSE rep_legal_rut END,
+                    updated_at = datetime('now')
+                WHERE user_id = ?
+            ");
+            $stmtSyncComp->execute([$empresaNombre, $empresaNombre, $empresaRut, $empresaRut, $fullNameRep, $fullNameRep, $rut, $rut, $user['id']]);
 
             jsonResponse(true, ['message' => 'Perfil actualizado exitosamente']);
             break;

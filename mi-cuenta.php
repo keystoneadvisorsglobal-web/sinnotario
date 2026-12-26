@@ -26,6 +26,27 @@ $userRut = htmlspecialchars($currentUser['rut'] ?? '');
 $userTel = htmlspecialchars($currentUser['telefono'] ?? '');
 $userEmpresaNombre = htmlspecialchars($currentUser['empresa_razon_social'] ?? '');
 $userEmpresaRut = htmlspecialchars($currentUser['empresa_rut'] ?? '');
+$userNombreForm = $currentUser['nombre'] ?? '';
+$userApellidoForm = $currentUser['apellido'] ?? '';
+
+if ($isB2bUser) {
+    require_once __DIR__ . '/database/Database.php';
+    $pdoVaultComp = Database::getInstance();
+    $stmtVaultComp = $pdoVaultComp->prepare("SELECT razon_social, rut, rep_legal_nombre, rep_legal_rut FROM companies WHERE user_id = ? OR (? != '' AND rut = ?) LIMIT 1");
+    $empRutRaw = trim((string)($currentUser['empresa_rut'] ?? ''));
+    $stmtVaultComp->execute([$currentUser['id'], $empRutRaw, $empRutRaw]);
+    $vaultCompRow = $stmtVaultComp->fetch(PDO::FETCH_ASSOC);
+    if ($vaultCompRow) {
+        if (!empty($vaultCompRow['razon_social'])) $userEmpresaNombre = htmlspecialchars($vaultCompRow['razon_social']);
+        if (!empty($vaultCompRow['rut'])) $userEmpresaRut = htmlspecialchars($vaultCompRow['rut']);
+        if (!empty($vaultCompRow['rep_legal_rut'])) $userRut = htmlspecialchars($vaultCompRow['rep_legal_rut']);
+        if (!empty($vaultCompRow['rep_legal_nombre'])) {
+            $partsRep = preg_split('/\s+/', trim($vaultCompRow['rep_legal_nombre']), 2);
+            $userNombreForm = $partsRep[0] ?? $userNombreForm;
+            $userApellidoForm = $partsRep[1] ?? '';
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -909,6 +930,12 @@ $userEmpresaRut = htmlspecialchars($currentUser['empresa_rut'] ?? '');
 
         <!-- TAB 1: LISTA DE DOCUMENTOS -->
         <div id="portalSectionDocs">
+            <div id="vaultFilterBar" style="display:none; flex-wrap:wrap; gap:8px; margin-bottom:1.1rem;">
+                <button type="button" class="tab-btn active vault-filter-btn" data-filter="all" onclick="filterVaultDocs('all', this)" style="padding:7px 14px; font-size:0.82rem;">Todos</button>
+                <button type="button" class="tab-btn vault-filter-btn" data-filter="personal" onclick="filterVaultDocs('personal', this)" style="padding:7px 14px; font-size:0.82rem;">Mis Trámites Personales</button>
+                <button type="button" class="tab-btn vault-filter-btn" data-filter="b2b" onclick="filterVaultDocs('b2b', this)" style="padding:7px 14px; font-size:0.82rem;">Emisiones B2B</button>
+                <button type="button" class="tab-btn vault-filter-btn" data-filter="pending_me" onclick="filterVaultDocs('pending_me', this)" style="padding:7px 14px; font-size:0.82rem;">Pendientes de mi Firma</button>
+            </div>
             <div id="docsLoading" style="text-align:center; padding:3.5rem 1.5rem; color:#94A3B8;">
                 <i class="fas fa-spinner fa-spin fa-2x" style="color:#38BDF8;"></i>
                 <p style="margin-top:1rem; font-size:0.92rem;">Desencriptando e indexando tu bóveda personal...</p>
@@ -944,11 +971,11 @@ $userEmpresaRut = htmlspecialchars($currentUser['empresa_rut'] ?? '');
                     <div class="profile-grid-2">
                         <div>
                             <label class="profile-label" for="profNombre">Nombre *</label>
-                            <input type="text" id="profNombre" class="form-control profile-input" value="<?= htmlspecialchars($currentUser['nombre'] ?? '') ?>" required>
+                            <input type="text" id="profNombre" class="form-control profile-input" value="<?= htmlspecialchars($userNombreForm) ?>" required>
                         </div>
                         <div>
                             <label class="profile-label" for="profApellido">Apellidos *</label>
-                            <input type="text" id="profApellido" class="form-control profile-input" value="<?= htmlspecialchars($currentUser['apellido'] ?? '') ?>" required>
+                            <input type="text" id="profApellido" class="form-control profile-input" value="<?= htmlspecialchars($userApellidoForm) ?>" required>
                         </div>
                     </div>
 
@@ -1064,15 +1091,21 @@ $userEmpresaRut = htmlspecialchars($currentUser['empresa_rut'] ?? '');
                     empty.style.display = 'none';
                     container.style.display = 'block';
                     container.innerHTML = '';
+                    const filterBar = document.getElementById('vaultFilterBar');
+                    if (filterBar) filterBar.style.display = 'flex';
 
                     docs.forEach(doc => {
                         const rawEstado = String(doc.estado || '').toUpperCase();
                         const isCompletado = rawEstado === 'COMPLETADO' || rawEstado === 'FIRMADO';
+                        const isB2bDoc = !!doc.is_b2b_doc || String(doc.codigo_verificacion || '').indexOf('SN-B2B-') === 0;
+                        const isPendingMe = !!(doc.my_signer_token && doc.my_signer_status && doc.my_signer_status !== 'FIRMADO');
                         if (isCompletado) countListos++;
                         else countPendientes++;
 
                         const card = document.createElement('div');
                         card.className = 'doc-card';
+                        card.setAttribute('data-b2b', isB2bDoc ? '1' : '0');
+                        card.setAttribute('data-pending-me', isPendingMe ? '1' : '0');
 
                         let statusBadge = '';
                         if (isCompletado) {
@@ -1110,7 +1143,15 @@ $userEmpresaRut = htmlspecialchars($currentUser['empresa_rut'] ?? '');
                         }
 
                         // Botones de acción
-                        let actionButtons = `
+                        let actionButtons = '';
+                        if (isPendingMe) {
+                            actionButtons += `
+                                <a href="firmar.php?code=${encodeURIComponent(doc.codigo_verificacion)}&token=${encodeURIComponent(doc.my_signer_token)}" class="btn-action btn-action-primary" style="background:linear-gradient(135deg,#059669,#10B981);">
+                                    <i class="fas fa-pen-nib"></i> Firmar Ahora
+                                </a>
+                            `;
+                        }
+                        actionButtons += `
                             <a href="firmar.php?code=${encodeURIComponent(doc.codigo_verificacion)}" class="btn-action btn-action-secondary">
                                 <i class="fas fa-file-signature" style="color:#38BDF8;"></i> ${isCompletado ? 'Ver Expediente de Firma' : 'Ir a Firmar / Estado'}
                             </a>
@@ -1130,7 +1171,7 @@ $userEmpresaRut = htmlspecialchars($currentUser['empresa_rut'] ?? '');
                         if (doc.pdf_r2_key || isCompletado) {
                             actionButtons += `
                                 <a href="api/index.php?action=download_pdf&code=${encodeURIComponent(doc.codigo_verificacion)}" class="btn-action btn-action-primary" target="_blank">
-                                    <i class="fas fa-file-pdf"></i> Descargar PDF Oficial
+                                    <i class="fas fa-file-pdf"></i> ${isCompletado ? 'Descargar PDF Certificado' : 'Descargar Borrador (PDF)'}
                                 </a>
                             `;
                         }
@@ -1214,6 +1255,20 @@ $userEmpresaRut = htmlspecialchars($currentUser['empresa_rut'] ?? '');
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-save"></i> Guardar Cambios';
             }
+        }
+
+        function filterVaultDocs(mode, btn) {
+            document.querySelectorAll('.vault-filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.querySelectorAll('#docsContainer .doc-card').forEach(c => {
+                const isB2b = c.getAttribute('data-b2b') === '1';
+                const isPend = c.getAttribute('data-pending-me') === '1';
+                let show = true;
+                if (mode === 'personal') show = !isB2b;
+                else if (mode === 'b2b') show = isB2b;
+                else if (mode === 'pending_me') show = isPend;
+                c.style.display = show ? '' : 'none';
+            });
         }
 
         async function logoutPortal() {
