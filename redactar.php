@@ -1277,11 +1277,11 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                     <div class="step-label" id="lblStep2">Contraparte B</div>
                 </div>
                 <div id="pStep3" class="step-item" onclick="goToUniversalStep(3)">
-                    <div class="step-bubble">3</div>
+                    <div class="step-bubble" id="bubbleStep3">3</div>
                     <div class="step-label" id="lblStep3">Condiciones</div>
                 </div>
                 <div id="pStep4" class="step-item" onclick="goToUniversalStep(4)">
-                    <div class="step-bubble">4</div>
+                    <div class="step-bubble" id="bubbleStep4">4</div>
                     <div class="step-label" id="lblStep4">Revisión y Firma</div>
                 </div>
             </div>
@@ -1514,7 +1514,7 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
 
                 <!-- PASO 3: DETALLES, CONDICIONES Y VARIABLES ESPECÍFICAS -->
                 <div id="step3" class="wizard-step">
-                    <h2>
+                    <h2 id="step3Title">
                         Paso 3: Condiciones del Documento
                     </h2>
                     <p>
@@ -1535,7 +1535,7 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
 
                 <!-- PASO 4: REVISIÓN Y DESPACHO -->
                 <div id="step4" class="wizard-step">
-                    <h2>
+                    <h2 id="step4Title">
                         Paso 4: Certificación y Emisión
                     </h2>
                     <p>
@@ -2605,7 +2605,13 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
             const unipersonalNotice = document.getElementById('unipersonalNotice');
             const signBWrap = document.getElementById('pv_sign_parte_b_wrap');
 
-            // Ajustar si es unipersonal
+            // Restaurar numeración visual estándar 1-2-3-4 antes de aplicar modo unipersonal
+            setSafeText('bubbleStep3', '3');
+            setSafeText('bubbleStep4', '4');
+            setSafeText('step3Title', 'Paso 3: Condiciones del Documento');
+            setSafeText('step4Title', 'Paso 4: Certificación y Emisión');
+
+            // Ajustar si es unipersonal (numeración visual continua 1 -> 2 -> 3 sin romper IDs internos 1,3,4)
             if (isUnipersonal) {
                 if (parteBWrap) parteBWrap.style.display = 'none';
                 if (unipersonalNotice) unipersonalNotice.style.display = 'block';
@@ -2614,7 +2620,11 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                 if (p2) p2.style.display = 'none';
                 setSafeText('lblStep1', 'Declarante');
                 setSafeText('lblStep3', 'Declaración');
+                setSafeText('bubbleStep3', '2');
+                setSafeText('bubbleStep4', '3');
                 setSafeText('step1Title', 'Paso 1: Datos del Declarante');
+                setSafeText('step3Title', 'Paso 2: Condiciones de la Declaración');
+                setSafeText('step4Title', 'Paso 3: Certificación y Emisión');
             } else if (CURRENT_TEMPLATE.slug === 'contrato-individual-trabajo') {
                 // Personalización para Contrato Individual de Trabajo (Código del Trabajo Art. 10)
                 setSafeText('lblStep1', 'Empleador');
