@@ -551,6 +551,24 @@ try {
                 jsonResponse(false, null, 'El archivo cargado no tiene encabezado de formato PDF legítimo.', 400);
             }
 
+            // Validar tamaño máximo real (15 MB)
+            if (strlen($binaryPdf) > 15 * 1024 * 1024) {
+                jsonResponse(false, null, 'El archivo PDF supera el límite máximo permitido de 15 MB. Comprímelo antes de subirlo.', 400);
+            }
+
+            // Rechazar PDFs cifrados o protegidos con contraseña (impide estampado FirmaYa)
+            if (preg_match('/\/Encrypt\b/', $binaryPdf)) {
+                jsonResponse(false, null, 'El archivo PDF está protegido con contraseña o restricciones de cifrado. Quita la clave antes de subirlo.', 400);
+            }
+
+            // Verificar que contenga al menos una página válida
+            if (!preg_match('/\/Type\s*\/Page\b/', $binaryPdf) && !preg_match('/\/Count\s+[1-9]/', $binaryPdf)) {
+                jsonResponse(false, null, 'El archivo PDF no contiene páginas legibles o está dañado.', 400);
+            }
+
+            $sessionUser = AuthService::getCurrentUser();
+            $currentUserId = $sessionUser ? (int)$sessionUser['id'] : null;
+
             $sha256 = !empty($payload['sha256']) ? strtolower($payload['sha256']) : hash('sha256', $binaryPdf);
             $fileName = !empty($payload['file_name']) ? basename($payload['file_name']) : 'documento_propio.pdf';
             $titulo = trim($payload['titulo']);
@@ -600,7 +618,7 @@ try {
             $r2Upload = $r2Adapter->uploadDocument($r2Key, $binaryPdf, 'application/pdf');
 
             // Determinar si hay template o asociar a NULL
-            $stmtInsert = $pdo->prepare("INSERT INTO documents (codigo_verificacion, template_id, titulo, estado, pdf_r2_key, pdf_sha256, datos_formulario, tipo_firma, monto_pagado, estado_pago) VALUES (?, NULL, ?, 'PENDIENTE_FIRMAS', ?, ?, ?, ?, ?, 'PENDIENTE')");
+            $stmtInsert = $pdo->prepare("INSERT INTO documents (user_id, codigo_verificacion, template_id, titulo, estado, pdf_r2_key, pdf_sha256, datos_formulario, tipo_firma, monto_pagado, estado_pago) VALUES (?, ?, NULL, ?, 'PENDIENTE_FIRMAS', ?, ?, ?, ?, ?, 'PENDIENTE')");
             $formData = [
                 'tipo_origen' => 'DOCUMENTO_PROPIO_PDF',
                 'nombre_archivo_original' => $fileName,
@@ -614,6 +632,7 @@ try {
                 'firmantes_total' => $numSigners
             ];
             $stmtInsert->execute([
+                $currentUserId,
                 $verifCode,
                 $titulo,
                 $r2Key,
@@ -1403,21 +1422,32 @@ try {
             }
             break;
 
-        // 20C. Eliminar lote B2B (Especialmente pruebas/simulaciones para no ensuciar la vista)
+        // 20C. Eliminar lote B2B (SOLO pruebas/simulaciones sin firmas; prohibido eliminar documentos oficiales o firmados)
         case 'b2b_delete_batch':
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
                 jsonResponse(false, null, 'Método no permitido', 405);
             }
 
             $user = AuthService::getCurrentUser();
-            $userId = $user ? $user['id'] : null;
+            if (!$user && empty($_SESSION['admin_auth'])) {
+                jsonResponse(false, null, 'Debes iniciar sesión para ejecutar esta acción.', 401);
+            }
 
             $input = json_decode(file_get_contents('php://input'), true);
             $batchId = (int)($input['batch_id'] ?? 0);
             $companyId = (int)($input['company_id'] ?? 0);
 
-            if ($batchId <= 0) {
-                jsonResponse(false, null, 'ID de lote inválido', 400);
+            if ($batchId <= 0 || $companyId <= 0) {
+                jsonResponse(false, null, 'ID de lote o empresa inválido.', 400);
+            }
+
+            // Validar propiedad de la empresa contra el usuario autenticado
+            if (empty($_SESSION['admin_auth'])) {
+                $stmtOwner = $pdo->prepare("SELECT id FROM companies WHERE id = ? AND user_id = ?");
+                $stmtOwner->execute([$companyId, (int)$user['id']]);
+                if (!$stmtOwner->fetch()) {
+                    jsonResponse(false, null, 'No tienes permisos para gestionar lotes de esta empresa.', 403);
+                }
             }
 
             try {
