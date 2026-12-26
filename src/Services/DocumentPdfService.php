@@ -430,18 +430,38 @@ class DocumentPdfService {
 
             case 'contrato-individual-trabajo':
                 $modJornada = $formData['f_trab_modalidad_jornada'] ?? 'ordinaria';
+                $nacTrab = $formData['f_trab_nacionalidad'] ?? 'Chilena';
+                $fechaNacTrab = $formData['f_trab_fecha_nac'] ?? '';
+                $estCivilTrab = $formData['f_trab_estado_civil'] ?? 'Soltero/a';
+                $profTrab = $formData['f_trab_profesion'] ?? 'Profesional / Técnico';
+                $procTrab = $formData['f_trab_procedencia'] ?? '';
+
                 $cargo = $formData['cargo'] ?? ($formData['f_trab_cargo'] ?? 'Desarrollador Full Stack / Consultor TI');
                 $lugar = $formData['lugar'] ?? ($formData['f_trab_lugar'] ?? 'Las Condes, Santiago');
-                $sueldo = !empty($formData['sueldo']) ? '$' . number_format($formData['sueldo'], 0, ',', '.') . ' CLP' : '$1.200.000 CLP';
+                $funciones = $formData['f_trab_funciones'] ?? 'Diseno, ejecucion y mantencion operativa de tareas inherentes al cargo y funciones conexas.';
+                $sueldoNum = (int)($formData['sueldo'] ?? ($formData['f_trab_sueldo'] ?? 1200000));
+                $sueldo = '$' . number_format($sueldoNum, 0, ',', '.') . ' CLP (' . self::montoEnPalabras($sueldoNum) . ')';
                 $grat = $formData['gratificacion'] ?? ($formData['f_trab_gratificacion'] ?? 'Artículo 50 (25% mensual con tope 4,75 IMM)');
-                $colacion = !empty($formData['colacion']) ? '$' . number_format($formData['colacion'], 0, ',', '.') . ' CLP' : '$60.000 CLP';
-                $movil = !empty($formData['movilizacion']) ? '$' . number_format($formData['movilizacion'], 0, ',', '.') . ' CLP' : '$40.000 CLP';
+                $colacionNum = (int)($formData['colacion'] ?? ($formData['f_trab_colacion_monto'] ?? 60000));
+                $colacion = '$' . number_format($colacionNum, 0, ',', '.') . ' CLP';
+                $movilNum = (int)($formData['movilizacion'] ?? ($formData['f_trab_movilizacion_monto'] ?? 40000));
+                $movil = '$' . number_format($movilNum, 0, ',', '.') . ' CLP';
+                $otrosBenef = trim((string)($formData['f_trab_otros_beneficios'] ?? ''));
+                $diaPago = $formData['f_trab_dia_pago'] ?? 'Último día hábil de cada mes';
+                $bancoDatos = $formData['f_trab_banco_datos'] ?? 'Transferencia electrónica a cuenta del Trabajador';
+                $afp = $formData['f_trab_afp'] ?? 'AFP correspondiente';
+                $salud = $formData['f_trab_salud'] ?? 'FONASA / ISAPRE';
                 $jornada = $formData['jornada'] ?? ($formData['f_trab_horas_sem'] ?? '40 horas semanales distribuidas de lunes a viernes');
                 $colacionTiempo = $formData['f_trab_colacion_tiempo'] ?? '60 minutos diarios';
                 $asistenciaSist = $formData['f_trab_asistencia_sist'] ?? 'Reloj control digital con registro biometrico autorizado por la DT';
                 $duracion = $formData['duracion'] ?? ($formData['f_trab_duracion_tipo'] ?? 'Indefinida');
+                $fechaInicio = !empty($formData['f_trab_fecha_inicio']) ? $formData['f_trab_fecha_inicio'] : date('Y-m-d');
+                $fechaTermino = $formData['f_trab_fecha_termino'] ?? '';
+                $plazoCausal = $formData['f_trab_plazo_causal'] ?? '1_ANO';
+                $riohsMode = $formData['f_trab_riohs'] ?? 'ENTREGA';
 
-                self::printClause($pdf, 'PRIMERO: NATURALEZA DE LOS SERVICIOS Y CARGO', "El Trabajador se compromete a prestar servicios personales y subordinados para el Empleador desempenando el cargo de {$cargo}. Las funciones comprenden el diseno, ejecucion y mantenimiento operativo de tareas inherentes al cargo, y aquellas tareas conexas y complementarias que resulten necesarias para su adecuada ejecucion.");
+                $indivDetalle = "Nacionalidad {$nacTrab}" . ($fechaNacTrab ? ", nacido(a) el {$fechaNacTrab}" : "") . ", estado civil {$estCivilTrab}, profesión u oficio {$profTrab}" . ($procTrab ? ", procedente de {$procTrab}" : "");
+                self::printClause($pdf, 'PRIMERO: INDIVIDUALIZACION, NATURALEZA DE LOS SERVICIOS Y CARGO', "Complementando la comparecencia conforme al Art. 10 N° 2 del Código del Trabajo, el Trabajador ({$indivDetalle}) se compromete a prestar servicios personales y subordinados para el Empleador desempeñando el cargo de {$cargo}. Funciones principales: {$funciones}");
                 self::printClause($pdf, 'SEGUNDO: LUGAR DE PRESTACION DE SERVICIOS (ART. 12 COD. DEL TRABAJO)', "El Trabajador prestara sus servicios en las dependencias ubicadas en {$lugar}. De conformidad con el articulo 12 del Codigo del Trabajo, el Empleador podra alterar la naturaleza de los servicios o el recinto laboral siempre que se trate de labores similares y dentro de la misma localidad sin menoscabo para el Trabajador.");
 
                 if ($modJornada === 'art22') {
@@ -454,20 +474,66 @@ class DocumentPdfService {
                     $teleDescon = $formData['f_trab_teletrabajo_desconexion'] ?? 'Desconexion total garantizada de al menos 12 horas continuas entre jornadas';
 
                     self::printClause($pdf, 'TERCERO: JORNADA Y TRABAJO A DISTANCIA (LEY N° 21.220 Y ART. 152 QUATER)', "Las partes acuerdan que las labores se ejecutaran bajo modalidad de trabajo a distancia o teletrabajo regulada por el Capitulo IX del Titulo II del Libro I del Codigo del Trabajo, con distribucion: {$teleDist}. La jornada semanal se regira por {$jornada} con control de conexion digital y colacion diaria de {$colacionTiempo}.");
+                } else if ($modJornada === 'a_trato') {
+                    // Opción D: Contrato a Trato (Modelo Oficial DT)
+                    $tratoPiezas = $formData['f_trab_trato_piezas'] ?? 'Confección y ejecución de piezas o unidades operativas asignadas.';
+                    $tratoMinimo = $formData['f_trab_trato_minimo'] ?? '50 unidades semanales';
+                    self::printClause($pdf, 'TERCERO: MODALIDAD A TRATO, PIEZAS Y JORNADA DE TRABAJO (MODELO DT)', "El Trabajador deberá confeccionar o ejecutar las siguientes piezas o unidades: {$tratoPiezas} El Trabajador tendrá como obligación rendir semanalmente un mínimo de {$tratoMinimo}. La jornada de trabajo será de {$jornada}, con descanso de colación de {$colacionTiempo} no imputable a la jornada y registro mediante {$asistenciaSist}.");
                 } else {
                     // Opción A: Jornada Ordinaria Ley 40 Horas (12 Cláusulas - Recomendado)
-                    self::printClause($pdf, 'TERCERO: JORNADA DE TRABAJO (LEY N° 21.561 DE 40 HORAS)', "La jornada ordinaria semanal sera de {$jornada}. El Trabajador dispondra de un tiempo diario para colacion de {$colacionTiempo}, no imputable a la jornada. El control de asistencia y computo de horas se efectuara mediante {$asistenciaSist}.");
+                    self::printClause($pdf, 'TERCERO: JORNADA DE TRABAJO (LEY N° 21.561 DE 40 HORAS)', "La jornada ordinaria semanal será de {$jornada}. El Trabajador dispondrá de un tiempo diario para colación de {$colacionTiempo}, no imputable a la jornada. El control de asistencia y cómputo de horas se efectuará mediante {$asistenciaSist}.");
                 }
 
-                self::printClause($pdf, 'CUARTO: REMUNERACION Y BENEFICIOS', "El Empleador pagara al Trabajador: a) Sueldo Base mensual de {$sueldo}; b) Gratificacion Legal segun modalidad de {$grat}; c) Asignacion no remuneracional de colacion de {$colacion}; d) Asignacion no remuneracional de movilizacion de {$movil}. Las remuneraciones se pagaran mensualmente mediante transferencia bancaria.");
-                self::printClause($pdf, 'QUINTO: DESCUENTOS LEGALES Y SEGURIDAD SOCIAL', "De las remuneraciones se deduciran los impuestos aplicables, las cotizaciones previsionales de AFP, salud (FONASA/ISAPRE), Seguro de Cesantia (Ley N° 19.728) y demas autorizados por el articulo 58 del Codigo del Trabajo.");
-                self::printClause($pdf, 'SEXTO: DURACION DEL CONTRATO', "El presente contrato tendra una duracion de modalidad {$duracion}, rigiendo con plena vigencia a contar de la fecha de incorporacion efectiva.");
-                self::printClause($pdf, 'SEPTIMO: OBLIGACIONES Y PROHIBICIONES', "El Trabajador se compromete a desempenar sus labores con probidad, lealtad y cuidado, acatando las ordenes del Empleador, el Reglamento Interno de Orden, Higiene y Seguridad, y las normas de prevencion de riesgos y EPP.");
-                self::printClause($pdf, 'OCTAVO: CONFIDENCIALIDAD Y PROPIEDAD INTELECTUAL', "El Trabajador mantendra estricta reserva de toda informacion tecnica, comercial o confidencial. Toda obra intelectual, invencion o programa computacional desarrollado correspondera exclusivamente al Empleador (Leyes 17.336 y 19.039).");
-                self::printClause($pdf, 'NOVENO: PREVENCION, ACOSO Y VIOLENCIA EN EL TRABAJO (LEY KARIN N° 21.643)', "Las partes adhieren a una politica de tolerancia cero frente al acoso laboral, acoso sexual y violencia en el trabajo, obligandose al estricto cumplimiento del protocolo de prevencion, investigacion y sancion establecido en la Ley N° 21.643 (Ley Karin).");
-                self::printClause($pdf, 'DECIMO: TERMINACION DEL CONTRATO', "El contrato terminara por las causales legales estipuladas en los articulos 159, 160 y 161 del Codigo del Trabajo, cumpliendo con las formalidades del articulo 162.");
-                self::printClause($pdf, 'DECIMO PRIMERO: DOMICILIO Y JURISDICCION', "Para todos los efectos legales, las partes fijan su domicilio en la ciudad del lugar de prestacion de servicios y se someten a la competencia de los Juzgados de Letras del Trabajo correspondientes.");
-                self::printClause($pdf, 'DECIMO SEGUNDO: REGISTRO ELECTRONICO LABORAL (REL) Y EJEMPLARES', "El Empleador registrara el presente contrato en el portal electronico Mi DT de la Direccion del Trabajo (Art. 9 Cod. del Trabajo y Ley 21.327). El documento se suscribe con firma electronica conforme a la Ley N° 19.799.");
+                if ($modJornada === 'a_trato') {
+                    $tratoValorNum = (int)($formData['f_trab_trato_valor'] ?? 8500);
+                    $tratoValor = '$' . number_format($tratoValorNum, 0, ',', '.') . ' CLP (' . self::montoEnPalabras($tratoValorNum) . ')';
+                    $tratoPeriodo = $formData['f_trab_trato_periodo'] ?? 'Mensual';
+                    $remuTxt = "a) Remuneración a Trato: Por cada pieza fabricada o trabajo específico ejecutado recibirá la cantidad de {$tratoValor}, pagada con periodicidad {$tratoPeriodo}, garantizando en todo caso el ingreso mínimo mensual proporcional y semana corrida (Art. 45 CdT); ";
+                } else {
+                    $remuTxt = "a) Sueldo Base mensual de {$sueldo}, liquidado y pagado por períodos vencidos y en forma proporcional a los días trabajados; ";
+                }
+                $remuTxt .= "b) Gratificación Legal según modalidad de {$grat}; c) Asignación no remuneracional de colación de {$colacion}; d) Asignación no remuneracional de movilización de {$movil}";
+                if ($otrosBenef !== '') {
+                    $remuTxt .= "; e) Otros beneficios pactados: {$otrosBenef}";
+                }
+                $remuTxt .= ". Pago el {$diaPago} mediante transferencia a: {$bancoDatos}.";
+                self::printClause($pdf, 'CUARTO: REMUNERACION Y BENEFICIOS', "El Empleador pagará al Trabajador: {$remuTxt}");
+
+                self::printClause($pdf, 'QUINTO: DESCUENTOS LEGALES Y SEGURIDAD SOCIAL', "De las remuneraciones se deducirán los impuestos aplicables, las cotizaciones previsionales ({$afp}), salud ({$salud}), Seguro de Cesantía (Ley N° 19.728) y demás autorizados por el artículo 58 del Código del Trabajo.");
+
+                if ($duracion === 'Plazo Fijo') {
+                    $topeTxt = ($plazoCausal === '2_ANOS') ? '2 años por tratarse de gerente o profesional/técnico superior' : '1 año';
+                    $terminoLabel = $fechaTermino ?: '[Fecha de Término]';
+                    self::printClause($pdf, 'SEXTO: DURACION A PLAZO FIJO Y FECHA DE INGRESO (ART. 159 N° 4 CDT)', "El presente contrato durará hasta el {$terminoLabel}, rigiéndose por el artículo 159 N° 4 del Código del Trabajo: tope legal de {$topeTxt}; solo admite una renovación (la segunda renovación o continuación de servicios tras expirar el plazo lo transforma en indefinido); en contratos de 30 días o menos se entiende incluido el feriado proporcional. Se deja constancia que el Trabajador ingresó al servicio del Empleador el {$fechaInicio}.");
+                } else {
+                    self::printClause($pdf, 'SEXTO: DURACION DEL CONTRATO Y FECHA DE INGRESO', "El presente contrato tendrá una duración de modalidad {$duracion}. Se deja expresa constancia que el Trabajador ingresó a prestar servicios al Empleador el {$fechaInicio}.");
+                }
+
+                $riohsTxt = ($riohsMode === 'ENTREGA')
+                    ? "y acatar en todas sus partes el Reglamento Interno de Orden, Higiene y Seguridad (RIOHS) de la empresa, cuyas normas declara conocer y cuyo ejemplar recibe en este acto, "
+                    : "";
+                self::printClause($pdf, 'SEPTIMO: OBLIGACIONES, PROHIBICIONES Y REGLAMENTO INTERNO', "El Trabajador se compromete a desempeñar sus labores con probidad, lealtad y cuidado, acatando las órdenes de su jefe inmediato o gerencia, {$riohsTxt}y las normas de prevención de riesgos y EPP.");
+
+                if ($modJornada === 'a_trato') {
+                    $tratoReemplazo = $formData['f_trab_trato_reemplazo'] ?? 'SI';
+                    $tratoProhib = $formData['f_trab_trato_prohibicion'] ?? 'SI';
+                    $pactosTxt = '';
+                    if ($tratoReemplazo === 'SI') {
+                        $pactosTxt .= "1) Pacto de Reemplazo Compatible: El Trabajador se compromete a reemplazar a otro trabajador cuando por enfermedad u otras razones no concurra a sus labores en trabajo compatible, manteniendo su trato sin percibir menos remuneración. ";
+                    }
+                    if ($tratoProhib === 'SI') {
+                        $pactosTxt .= "2) Prohibición en el Giro (Art. 160 N° 2 CdT): Se prohíbe ejecutar negociaciones dentro del giro del negocio del Empleador o divulgar antecedentes técnicos o materiales a la competencia, siendo causal de término inmediato.";
+                    }
+                    if ($pactosTxt !== '') {
+                        self::printClause($pdf, 'PACTOS ESPECIALES DEL CONTRATO A TRATO (ART. 10 N° 7 CDT)', trim($pactosTxt));
+                    }
+                }
+
+                self::printClause($pdf, 'OCTAVO: CONFIDENCIALIDAD Y PROPIEDAD INTELECTUAL', "El Trabajador mantendrá estricta reserva de toda información técnica, comercial o confidencial. Toda obra intelectual, invención o programa computacional desarrollado corresponderá exclusivamente al Empleador (Leyes 17.336 y 19.039).");
+                self::printClause($pdf, 'NOVENO: PREVENCION, ACOSO Y VIOLENCIA EN EL TRABAJO (LEY KARIN N° 21.643)', "Las partes adhieren a una política de tolerancia cero frente al acoso laboral, acoso sexual y violencia en el trabajo, obligándose al estricto cumplimiento del protocolo de prevención, investigación y sanción establecido en la Ley N° 21.643 (Ley Karin).");
+                self::printClause($pdf, 'DECIMO: TERMINACION DEL CONTRATO', "El contrato terminará por las causales legales estipuladas en los artículos 159, 160 y 161 del Código del Trabajo, cumpliendo con las formalidades del artículo 162.");
+                self::printClause($pdf, 'DECIMO PRIMERO: DOMICILIO Y JURISDICCION', "Para todos los efectos legales, las partes fijan su domicilio en la ciudad del lugar de prestación de servicios y se someten a la competencia de los Juzgados de Letras del Trabajo correspondientes.");
+                self::printClause($pdf, 'DECIMO SEGUNDO: REGISTRO ELECTRONICO LABORAL (REL) Y ENTREGA DE EJEMPLARES', "El Empleador registrará el presente contrato en el portal electrónico Mi DT de la Dirección del Trabajo (Art. 9 Cód. del Trabajo y Ley 21.327). El documento se firma en dos ejemplares mediante firma electrónica (Ley N° 19.799), declarando el Trabajador haber recibido en este acto su ejemplar íntegro como fiel reflejo de la relación laboral.");
 
                 if ($modJornada === 'teletrabajo') {
                     self::printClause($pdf, 'DECIMO TERCERO: DERECHO A DESCONEXION DIGITAL Y COSTOS OPERACIONALES (LEY 21.220)', "1. Conforme al Art. 152 quater J del Codigo del Trabajo, el Trabajador gozara de: {$teleDescon}. 2. El Empleador proporcionara herramientas operativas y pagara asignacion mensual compensatoria de {$teleCosto} por internet y electricidad.");
@@ -896,5 +962,36 @@ class DocumentPdfService {
             '09' => 'septiembre', '10' => 'octubre', '11' => 'noviembre', '12' => 'diciembre'
         ];
         return $meses[$mesNum] ?? 'mes';
+    }
+
+    private static function montoEnPalabras(int $num): string {
+        if ($num <= 0) return 'cero pesos';
+        $unidades = ['', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
+        $especiales = ['diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve'];
+        $decenas = ['', '', 'veinte', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
+        $centenas = ['', 'ciento', 'doscientos', 'trescientos', 'cuatrocientos', 'quinientos', 'seiscientos', 'setecientos', 'ochocientos', 'novecientos'];
+        $convMenor1000 = function (int $x) use ($unidades, $especiales, $decenas, $centenas): string {
+            if ($x === 0) return '';
+            if ($x === 100) return 'cien';
+            $res = '';
+            $c = intdiv($x, 100);
+            $rest = $x % 100;
+            if ($c > 0) $res .= $centenas[$c] . ($rest > 0 ? ' ' : '');
+            if ($rest >= 10 && $rest <= 19) return $res . $especiales[$rest - 10];
+            $d = intdiv($rest, 10);
+            $u = $rest % 10;
+            if ($d === 2 && $u > 0) return $res . 'veinti' . $unidades[$u];
+            if ($d > 0) $res .= $decenas[$d] . ($u > 0 ? ' y ' : '');
+            if ($u > 0) $res .= $unidades[$u];
+            return $res;
+        };
+        $millones = intdiv($num, 1000000);
+        $miles = intdiv($num % 1000000, 1000);
+        $resto = $num % 1000;
+        $txt = '';
+        if ($millones > 0) $txt .= ($millones === 1 ? 'un millón' : $convMenor1000($millones) . ' millones');
+        if ($miles > 0) $txt .= ($txt ? ' ' : '') . ($miles === 1 ? 'mil' : $convMenor1000($miles) . ' mil');
+        if ($resto > 0) $txt .= ($txt ? ' ' : '') . $convMenor1000($resto);
+        return (trim($txt) ?: 'cero') . ' pesos';
     }
 }

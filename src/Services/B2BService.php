@@ -943,7 +943,7 @@ class B2BService {
                     'titulo' => 'Contrato Individual de Trabajo - Empresa',
                     'categoria' => 'laboral',
                     'cuerpo_texto' => "CONTRATO INDIVIDUAL DE TRABAJO (CÓDIGO DEL TRABAJO)\n\n" .
-                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, comparecen por una parte {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada legalmente por don/doña {{REPRESENTANTE_LEGAL}}, en adelante el \"Empleador\", y por la otra don/doña {{NOMBRE}}, cédula nacional de identidad N° {{RUT}}, correo electrónico {{EMAIL}}, en adelante el \"Trabajador\", quienes convienen el siguiente Contrato Individual de Trabajo:\n\n" .
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, comparecen por una parte {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada legalmente por don/doña {{REPRESENTANTE_LEGAL}}, en adelante el \"Empleador\", y por la otra don/doña {{NOMBRE}}, de nacionalidad {{NACIONALIDAD}}, nacido(a) el {{FECHA_NACIMIENTO}}, estado civil {{ESTADO_CIVIL}}, profesión u oficio {{PROFESION}}, cédula nacional de identidad N° {{RUT}}, correo electrónico {{EMAIL}}, en adelante el \"Trabajador\", quienes convienen el siguiente Contrato Individual de Trabajo:\n\n" .
                         "PRIMERO: NATURALEZA DE LOS SERVICIOS Y CARGO\n" .
                         "El Trabajador se compromete a prestar servicios personales bajo vínculo de subordinación y dependencia para el Empleador, desempeñando el cargo de {{CARGO}}, ejecutando todas las funciones inherentes a dicho puesto con diligencia y probidad.\n\n" .
                         "SEGUNDO: LUGAR DE PRESTACIÓN DE SERVICIOS\n" .
@@ -951,13 +951,13 @@ class B2BService {
                         "TERCERO: JORNADA DE TRABAJO (LEY N° 21.561 DE 40 HORAS)\n" .
                         "La jornada ordinaria semanal será de 40 horas semanales distribuidas de lunes a viernes, con un descanso diario de colación no imputable a la jornada.\n\n" .
                         "CUARTO: REMUNERACIONES Y BENEFICIOS\n" .
-                        "El Empleador pagará al Trabajador un Sueldo Base mensual bruto de {{SUELDO}}, pagadero dentro de los últimos días hábiles de cada mes mediante transferencia electrónica, más la gratificación legal conforme al Artículo 50 del Código del Trabajo cuando proceda.\n\n" .
+                        "El Empleador pagará al Trabajador un Sueldo Base mensual bruto de {{SUELDO}} ({{SUELDO_EN_LETRAS}}), liquidado y pagado por períodos mensuales vencidos y en forma proporcional a los días trabajados mediante transferencia electrónica, más la gratificación legal conforme al Artículo 50 del Código del Trabajo cuando proceda.\n\n" .
                         "QUINTO: DESCUENTOS LEGALES Y SEGURIDAD SOCIAL\n" .
-                        "De las remuneraciones se deducirán los impuestos aplicables, cotizaciones previsionales (AFP, Fonasa/Isapre) y Seguro de Cesantía (Ley N° 19.728).\n\n" .
-                        "SEXTO: CONFIDENCIALIDAD, LEY KARIN (N° 21.643) Y REGLAMENTO INTERNO\n" .
-                        "El Trabajador se obliga a guardar estricta reserva de la información comercial y técnica del Empleador y declara conocer los protocolos de prevención del acoso sexual, laboral y violencia en el trabajo (Ley N° 21.643).\n\n" .
-                        "SÉPTIMO: DURACIÓN, VIGENCIA Y JURISDICCIÓN\n" .
-                        "El presente contrato rige desde la fecha de suscripción con duración indefinida. Para todos los efectos legales, las partes fijan domicilio en {{CIUDAD_FIRMA}} y se someten a sus Juzgados de Letras del Trabajo." . $sigBilateral
+                        "De las remuneraciones se deducirán los impuestos aplicables, las cotizaciones previsionales (AFP, Fonasa/Isapre) y Seguro de Cesantía (Ley N° 19.728) conforme al Art. 58 del Código del Trabajo.\n\n" .
+                        "SEXTO: REGLAMENTO INTERNO (RIOHS), CONFIDENCIALIDAD Y LEY KARIN (N° 21.643)\n" .
+                        "El Trabajador se obliga a acatar las órdenes de su jefatura y las normas del Reglamento Interno de Orden, Higiene y Seguridad (cuyo ejemplar declara recibir en este acto), guardar estricta reserva de la información comercial y técnica del Empleador y cumplir los protocolos de prevención del acoso sexual, laboral y violencia en el trabajo (Ley N° 21.643).\n\n" .
+                        "SÉPTIMO: DURACIÓN, FECHA DE INGRESO, REGISTRO MI DT Y JURISDICCIÓN\n" .
+                        "El presente contrato tendrá una duración {{DURACION_CONTRATO}} (si fuere a Plazo Fijo, se regirá íntegramente por el Art. 159 N° 4 del Código del Trabajo). Se deja constancia expresa de que el Trabajador ingresó a prestar servicios al Empleador el {{FECHA_INGRESO}}. El Empleador registrará el contrato en el portal Mi DT (Ley N° 21.327), declarando el Trabajador recibir su ejemplar íntegro en este acto. Para todos los efectos legales, las partes fijan domicilio en {{CIUDAD_FIRMA}} y se someten a sus Juzgados de Letras del Trabajo." . $sigBilateral
                 ];
 
             case 'finiquito-laboral-mutuo-acuerdo':

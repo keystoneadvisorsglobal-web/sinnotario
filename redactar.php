@@ -2222,14 +2222,16 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
             updateUniversalPreview();
         }
 
-                function toggleTrabajoFields() {
+        function toggleTrabajoFields() {
             const sel = document.getElementById('f_trab_modalidad_jornada');
             if (!sel) return;
             const val = sel.value;
             const wrapC = document.getElementById('wrap_trab_opcion_c');
+            const wrapD = document.getElementById('wrap_trab_opcion_d');
             const help = document.getElementById('trab_modalidad_help');
 
             if (wrapC) wrapC.style.display = (val === 'teletrabajo') ? 'block' : 'none';
+            if (wrapD) wrapD.style.display = (val === 'a_trato') ? 'block' : 'none';
 
             if (help) {
                 if (val === 'ordinaria') {
@@ -2238,9 +2240,49 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                     help.innerText = 'Exclusión de limitación horaria conforme al Art. 22 inc. 2° del Código del Trabajo (sin fiscalización inmediata).';
                 } else if (val === 'teletrabajo') {
                     help.innerText = 'Modalidad a distancia o híbrida conforme a la Ley N° 21.220 con asignación de costos y derecho a desconexión digital.';
+                } else if (val === 'a_trato') {
+                    help.innerText = 'Modelo oficial DT Contrato a Trato: remuneración por pieza/unidad producida, rendimiento mínimo semanal y pactos Art. 10 N° 7 CdT.';
                 }
             }
             updateUniversalPreview();
+        }
+
+        function toggleTrabajoDuracion() {
+            const sel = document.getElementById('f_trab_duracion_tipo');
+            const wrapPF = document.getElementById('wrap_trab_plazo_fijo');
+            if (!sel || !wrapPF) return;
+            wrapPF.style.display = (sel.value === 'Plazo Fijo') ? 'block' : 'none';
+            updateUniversalPreview();
+        }
+
+        function numeroALetrasClp(num) {
+            const n = parseInt(num, 10);
+            if (isNaN(n) || n <= 0) return 'cero pesos';
+            const unidades = ['', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
+            const especiales = ['diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve'];
+            const decenas = ['', '', 'veinte', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
+            const centenas = ['', 'ciento', 'doscientos', 'trescientos', 'cuatrocientos', 'quinientos', 'seiscientos', 'setecientos', 'ochocientos', 'novecientos'];
+            function convMenor1000(x) {
+                if (x === 0) return '';
+                if (x === 100) return 'cien';
+                let res = '';
+                const c = Math.floor(x / 100), rest = x % 100;
+                if (c > 0) res += centenas[c] + (rest > 0 ? ' ' : '');
+                if (rest >= 10 && rest <= 19) return res + especiales[rest - 10];
+                const d = Math.floor(rest / 10), u = rest % 10;
+                if (d === 2 && u > 0) return res + 'veinti' + unidades[u];
+                if (d > 0) res += decenas[d] + (u > 0 ? ' y ' : '');
+                if (u > 0) res += unidades[u];
+                return res;
+            }
+            const millones = Math.floor(n / 1000000);
+            const miles = Math.floor((n % 1000000) / 1000);
+            const resto = n % 1000;
+            let txt = '';
+            if (millones > 0) txt += (millones === 1 ? 'un millón' : convMenor1000(millones) + ' millones');
+            if (miles > 0) txt += (txt ? ' ' : '') + (miles === 1 ? 'mil' : convMenor1000(miles) + ' mil');
+            if (resto > 0) txt += (txt ? ' ' : '') + convMenor1000(resto);
+            return (txt.trim() || 'cero') + ' pesos';
         }
 
         function toggleServiciosFields() {
@@ -2442,6 +2484,7 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                                 <option value="ordinaria" selected>Opción A: Jornada Ordinaria Ley 40 Horas (12 Cláusulas - Recomendado)</option>
                                 <option value="art22">Opción B: Exento de Jornada Art. 22 Inciso 2° CdT (11 Cláusulas)</option>
                                 <option value="teletrabajo">Opción C: Teletrabajo / Híbrido Ley N° 21.220 con Derecho a Desconexión (13 Cláusulas)</option>
+                                <option value="a_trato">Opción D: Contrato a Trato (Por Pieza/Unidad — Modelo Oficial DT)</option>
                             </select>
                             <small class="form-text text-muted" id="trab_modalidad_help" style="display:block; margin-top:0.4rem; font-size:0.78rem;">Jornada ordinaria semanal sujeta a control de asistencia y límite legal de la Ley N° 21.561 (40 Horas).</small>
                         </div>
@@ -3421,11 +3464,44 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                 case 'contrato-individual-trabajo':
                     fieldsHtml = `
                         <div style="background:#F0FDF4; border:1px solid #BBF7D0; border-radius:6px; padding:0.8rem; margin-bottom:1.2rem; font-size:0.85rem; color:#166534;">
-                            <i class="fas fa-balance-scale"></i> <strong>Contrato Legal Art. 10 Código del Trabajo y Ley 40 Horas (Ley 21.561)</strong>:
-                            Estipulaciones obligatorias, jornada de trabajo, régimen de gratificaciones y registro obligatorio en el portal Mi DT.
+                            <i class="fas fa-balance-scale"></i> <strong>Contrato Legal Art. 10 Código del Trabajo, Ley 40 Horas (Ley 21.561) y Modelos Oficiales DT</strong>:
+                            Individualización completa del trabajador, estipulaciones obligatorias, Plazo Fijo (Art. 159 N° 4), Contrato a Trato, gratificaciones y registro Mi DT.
                         </div>
 
                         <h4 style="font-size:0.95rem; font-weight:700; color:var(--primary); margin-bottom:0.75rem; border-bottom:1px solid #E2E8F0; padding-bottom:0.35rem;">
+                            0. Individualización Legal del Trabajador (Art. 10 N° 2 CdT / DT)
+                        </h4>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Nacionalidad *</label>
+                                <input type="text" id="f_trab_nacionalidad" class="form-control" value="Chilena">
+                            </div>
+                            <div class="form-group">
+                                <label>Fecha de Nacimiento *</label>
+                                <input type="date" id="f_trab_fecha_nac" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Estado Civil *</label>
+                                <select id="f_trab_estado_civil" class="form-control">
+                                    <option value="Soltero/a" selected>Soltero/a</option>
+                                    <option value="Casado/a">Casado/a</option>
+                                    <option value="Viudo/a">Viudo/a</option>
+                                    <option value="Divorciado/a">Divorciado/a</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Profesión u Oficio *</label>
+                                <input type="text" id="f_trab_profesion" class="form-control" value="Profesional / Técnico">
+                            </div>
+                            <div class="form-group">
+                                <label>Procedencia (Ciudad de origen)</label>
+                                <input type="text" id="f_trab_procedencia" class="form-control" value="Santiago">
+                            </div>
+                        </div>
+
+                        <h4 style="font-size:0.95rem; font-weight:700; color:var(--primary); margin:1.25rem 0 0.75rem 0; border-bottom:1px solid #E2E8F0; padding-bottom:0.35rem;">
                             1. Cargo, Funciones y Lugar de Prestación
                         </h4>
                         <div class="form-row">
@@ -3484,6 +3560,52 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                             </div>
                         </div>
 
+                        <!-- Campos específicos para Opción D (Contrato a Trato - Modelo Oficial DT) -->
+                        <div id="wrap_trab_opcion_d" style="display:none; background:#FFFBEB; border:1px solid #FDE68A; border-radius:6px; padding:0.85rem; margin-top:1rem;">
+                            <h5 style="font-size:0.9rem; font-weight:700; color:#92400E; margin-bottom:0.5rem;">
+                                <i class="fas fa-tools"></i> Condiciones Específicas del Contrato a Trato (Modelo Oficial DT)
+                            </h5>
+                            <div class="form-group">
+                                <label>Detalle de Piezas, Unidades o Trabajos Específicos a Ejecutar *</label>
+                                <textarea id="f_trab_trato_piezas" class="form-control" rows="2">a.- Confección / ejecución de unidades operativas según orden de producción asignada.
+b.- Terminación, control de calidad y entrega conforme a especificaciones técnicas.</textarea>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Rendimiento Mínimo Semanal (Unidades) *</label>
+                                    <input type="text" id="f_trab_trato_minimo" class="form-control" value="50 unidades semanales">
+                                </div>
+                                <div class="form-group">
+                                    <label>Valor por Pieza o Trabajo Ejecutado ($ CLP) *</label>
+                                    <input type="number" id="f_trab_trato_valor" class="form-control" value="8500">
+                                </div>
+                                <div class="form-group">
+                                    <label>Periodicidad de Pago del Trato *</label>
+                                    <select id="f_trab_trato_periodo" class="form-control">
+                                        <option value="Mensual" selected>Mensual</option>
+                                        <option value="Quincenal">Quincenal</option>
+                                        <option value="Semanal">Semanal</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Pacto de Reemplazo Compatible (Art. 10 N° 7 CdT)</label>
+                                    <select id="f_trab_trato_reemplazo" class="form-control">
+                                        <option value="SI" selected>Sí, reemplazar en labores compatibles manteniendo remuneración</option>
+                                        <option value="NO">No aplica pacto de reemplazo</option>
+                                    </select>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Prohibición de Negociaciones en el Giro (Art. 160 N° 2 CdT)</label>
+                                    <select id="f_trab_trato_prohibicion" class="form-control">
+                                        <option value="SI" selected>Sí, prohibido negociar dentro del giro o divulgar técnicas/materiales</option>
+                                        <option value="NO">No incluir pacto especial</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
                         <h4 style="font-size:0.95rem; font-weight:700; color:var(--primary); margin:1.25rem 0 0.75rem 0; border-bottom:1px solid #E2E8F0; padding-bottom:0.35rem;">
                             3. Remuneración, Beneficios y Cuenta de Pago
                         </h4>
@@ -3521,6 +3643,11 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                             </div>
                         </div>
 
+                        <div class="form-group">
+                            <label>Otros Beneficios Adicionales Pactados (a, b, c — Opcional)</label>
+                            <input type="text" id="f_trab_otros_beneficios" class="form-control" placeholder="Ej: a) Seguro complementario de salud; b) Bono de producción mensual; c) Ropa de trabajo y EPP">
+                        </div>
+
                         <h4 style="font-size:0.95rem; font-weight:700; color:var(--primary); margin:1.25rem 0 0.75rem 0; border-bottom:1px solid #E2E8F0; padding-bottom:0.35rem;">
                             4. Previsión, Salud y Duración del Contrato
                         </h4>
@@ -3537,16 +3664,38 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                         <div class="form-row">
                             <div class="form-group">
                                 <label>Modalidad de Duración *</label>
-                                <select id="f_trab_duracion_tipo" class="form-control">
+                                <select id="f_trab_duracion_tipo" class="form-control" onchange="toggleTrabajoDuracion()">
                                     <option value="Indefinida" selected>Indefinida</option>
                                     <option value="Plazo Fijo">Plazo Fijo</option>
                                     <option value="Por Obra o Faena">Por Obra o Faena Determinada</option>
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label>Fecha de Inicio de Labores *</label>
+                                <label>Fecha de Inicio / Ingreso Efectivo *</label>
                                 <input type="date" id="f_trab_fecha_inicio" class="form-control">
                             </div>
+                        </div>
+                        <div id="wrap_trab_plazo_fijo" style="display:none; background:#EFF6FF; border:1px solid #BFDBFE; border-radius:6px; padding:0.85rem; margin-top:0.5rem;">
+                            <div class="form-row">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Fecha de Término del Plazo Fijo *</label>
+                                    <input type="date" id="f_trab_fecha_termino" class="form-control">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Tope Legal Aplicable (Art. 159 N° 4 CdT)</label>
+                                    <select id="f_trab_plazo_causal" class="form-control">
+                                        <option value="1_ANO" selected>Regla General (Duración máxima 1 año)</option>
+                                        <option value="2_ANOS">Gerente o Título Profesional/Técnico Superior (Hasta 2 años)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-top:0.75rem;">
+                            <label>Reglamento Interno de Orden, Higiene y Seguridad (RIOHS) *</label>
+                            <select id="f_trab_riohs" class="form-control">
+                                <option value="ENTREGA" selected>Existe en la empresa y se entrega ejemplar al Trabajador en este acto</option>
+                                <option value="NO_APLICA">No exigible actualmente por dotación (aplica normativa laboral general)</option>
+                            </select>
                         </div>
                     `;
                     break;
@@ -4553,6 +4702,12 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                         `;
                     }
                 } else if (CURRENT_TEMPLATE.slug === 'contrato-individual-trabajo') {
+                    const nacTrab = document.getElementById('f_trab_nacionalidad')?.value || 'Chilena';
+                    const fechaNacTrab = document.getElementById('f_trab_fecha_nac')?.value || 'no informada';
+                    const estCivilTrab = document.getElementById('f_trab_estado_civil')?.value || 'Soltero/a';
+                    const profTrab = document.getElementById('f_trab_profesion')?.value || (profB || 'Profesional / Técnico');
+                    const procTrab = document.getElementById('f_trab_procedencia')?.value || (comB || 'Santiago');
+
                     const cargo = document.getElementById('f_trab_cargo')?.value || 'Desarrollador Full Stack';
                     const lugar = document.getElementById('f_trab_lugar')?.value || 'Av. Andrés Bello 2711, Las Condes';
                     const funciones = document.getElementById('f_trab_funciones')?.value || 'Funciones asignadas al cargo';
@@ -4564,14 +4719,28 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                     const grat = document.getElementById('f_trab_gratificacion')?.value || 'Artículo 50';
                     const colacionMonto = document.getElementById('f_trab_colacion_monto')?.value || '60000';
                     const movilizacionMonto = document.getElementById('f_trab_movilizacion_monto')?.value || '40000';
+                    const otrosBenef = document.getElementById('f_trab_otros_beneficios')?.value || '';
                     const diaPago = document.getElementById('f_trab_dia_pago')?.value || 'Último día hábil de cada mes';
                     const bancoDatos = document.getElementById('f_trab_banco_datos')?.value || 'Banco de Chile - Cta Corriente';
                     const afp = document.getElementById('f_trab_afp')?.value || 'AFP Habitat';
                     const salud = document.getElementById('f_trab_salud')?.value || 'FONASA';
                     const durTipo = document.getElementById('f_trab_duracion_tipo')?.value || 'Indefinida';
                     const fechaInicio = document.getElementById('f_trab_fecha_inicio')?.value || new Date().toISOString().split('T')[0];
+                    const fechaTermino = document.getElementById('f_trab_fecha_termino')?.value || '';
+                    const plazoCausal = document.getElementById('f_trab_plazo_causal')?.value || '1_ANO';
+                    const riohsMode = document.getElementById('f_trab_riohs')?.value || 'ENTREGA';
+
+                    const tratoPiezas = document.getElementById('f_trab_trato_piezas')?.value || 'Confección/ejecución de unidades asignadas';
+                    const tratoMinimo = document.getElementById('f_trab_trato_minimo')?.value || '50 unidades semanales';
+                    const tratoValor = document.getElementById('f_trab_trato_valor')?.value || '8500';
+                    const tratoPeriodo = document.getElementById('f_trab_trato_periodo')?.value || 'Mensual';
+                    const tratoReemplazo = document.getElementById('f_trab_trato_reemplazo')?.value || 'SI';
+                    const tratoProhib = document.getElementById('f_trab_trato_prohibicion')?.value || 'SI';
 
                     const sueldoFmt = new Intl.NumberFormat('es-CL').format(sueldo);
+                    const sueldoLetras = numeroALetrasClp(sueldo);
+                    const tratoValorFmt = new Intl.NumberFormat('es-CL').format(tratoValor);
+                    const tratoValorLetras = numeroALetrasClp(tratoValor);
                     const colacionFmt = new Intl.NumberFormat('es-CL').format(colacionMonto);
                     const movilFmt = new Intl.NumberFormat('es-CL').format(movilizacionMonto);
 
@@ -4581,6 +4750,7 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
 
                     let jornadaClausulaHtml = '';
                     let extraTeletrabajoHtml = '';
+                    let extraTratoPactosHtml = '';
 
                     if (modJornada === 'art22') {
                         jornadaClausulaHtml = `
@@ -4598,6 +4768,24 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                             <p>1. <strong>Derecho a Desconexión Digital:</strong> En estricto cumplimiento del artículo 152 quáter J del Código del Trabajo, el Trabajador tendrá derecho a desconexión digital garantizada consistente en: <span class="highlight-var">${escapeHtml(teleDescon)}</span>, tiempo durante el cual no estará obligado a responder correos, llamados ni mensajes.<br>
                             2. <strong>Asignación y Equipamiento:</strong> El Empleador proporcionará los equipos necesarios y pagará una asignación mensual compensatoria no remuneracional de <span class="highlight-var">${escapeHtml(teleCosto)}</span> por los mayores costos de energía eléctrica y conectividad a internet incurridos con ocasión del trabajo remoto.</p>
                         `;
+                    } else if (modJornada === 'a_trato') {
+                        jornadaClausulaHtml = `
+                            <p><strong>Modalidad de Trabajo a Trato (Modelo Oficial DT):</strong><br>
+                            La jornada de trabajo será de <span class="highlight-var">${escapeHtml(horasSem)}</span>, con descanso diario de colación de <span class="highlight-var">${escapeHtml(colacionTiempo)}</span> no imputable a la jornada y registro mediante <span class="highlight-var">${escapeHtml(sistAsistencia)}</span>.<br>
+                            <strong>Piezas / Unidades y Rendimiento Mínimo:</strong> El Trabajador deberá confeccionar o ejecutar:<br>
+                            <span class="highlight-var" style="white-space:pre-line;">${escapeHtml(tratoPiezas)}</span><br>
+                            El Trabajador tendrá como obligación rendir semanalmente un mínimo de <strong><span class="highlight-var">${escapeHtml(tratoMinimo)}</span></strong>.</p>
+                        `;
+                        if (tratoReemplazo === 'SI' || tratoProhib === 'SI') {
+                            extraTratoPactosHtml = `<div class="preview-clause-title">PACTOS ESPECIALES DEL CONTRATO A TRATO (ART. 10 N° 7 CDT)</div><p>`;
+                            if (tratoReemplazo === 'SI') {
+                                extraTratoPactosHtml += `1. <strong>Pacto de Reemplazo Compatible:</strong> El Trabajador, aparte del trabajo específico encomendado, se compromete a reemplazar a otro trabajador cuando por razones de enfermedad u otras no concurra a sus labores y se trate de un trabajo compatible con el suyo, no percibiendo menos remuneración, manteniendo su trato.<br>`;
+                            }
+                            if (tratoProhib === 'SI') {
+                                extraTratoPactosHtml += `2. <strong>Prohibición de Negociaciones dentro del Giro (Art. 160 N° 2 CdT):</strong> Queda estrictamente prohibido al Trabajador ejecutar negociaciones dentro del giro del negocio del Empleador o divulgar antecedentes de técnicas o materiales a la competencia. La infracción de esta prohibición dará lugar al término inmediato del contrato de trabajo sin derecho a indemnización.`;
+                            }
+                            extraTratoPactosHtml += `</p>`;
+                        }
                     } else {
                         jornadaClausulaHtml = `
                             <p><strong>Modalidad de Jornada Ordinaria (Ley N° 21.561 de 40 Horas):</strong><br>
@@ -4607,9 +4795,21 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                         `;
                     }
 
+                    const remuBaseHtml = (modJornada === 'a_trato')
+                        ? `1. <strong>Remuneración a Trato:</strong> Por cada pieza fabricada o trabajo específico ejecutado, el Trabajador recibirá la suma de <span class="highlight-var">$${tratoValorFmt} CLP (${escapeHtml(tratoValorLetras)})</span>, pagada con periodicidad <span class="highlight-var">${escapeHtml(tratoPeriodo)}</span> (garantizándose en todo caso el ingreso mínimo mensual proporcional a la jornada pactada y semana corrida conforme al Art. 45 del Código del Trabajo).<br>`
+                        : `1. <strong>Sueldo Base:</strong> Una suma mensual fija de <span class="highlight-var">$${sueldoFmt} CLP (${escapeHtml(sueldoLetras)})</span>, que será liquidada y pagada por períodos mensuales vencidos y en forma proporcional a los días efectivamente trabajados.<br>`;
+
+                    const duracionHtml = (durTipo === 'Plazo Fijo')
+                        ? `El presente contrato tendrá una duración a <strong>Plazo Fijo</strong> desde el <span class="highlight-var">${escapeHtml(fechaInicio)}</span> hasta el <strong><span class="highlight-var">${escapeHtml(fechaTermino || '[Definir Fecha de Término]')}</span></strong>, rigiéndose íntegramente por el <strong>Art. 159 N° 4 del Código del Trabajo</strong> (tope legal de ${plazoCausal === '2_ANOS' ? '2 años por tratarse de gerente o profesional/técnico superior' : '1 año'}; admite una sola renovación; la segunda renovación o continuación de servicios tras expirar el plazo lo transforma en indefinido; y en contratos de 30 días o menos se entiende incluido el feriado proporcional). Se deja constancia expresa que el Trabajador ingresó al servicio del Empleador el <span class="highlight-var">${escapeHtml(fechaInicio)}</span>.`
+                        : `El presente contrato tendrá una duración de modalidad <strong><span class="highlight-var">${escapeHtml(durTipo)}</span></strong>. Se deja expresa constancia de que el Trabajador ingresó a prestar servicios al Empleador el día <span class="highlight-var">${escapeHtml(fechaInicio)}</span>.`;
+
+                    const riohsHtml = (riohsMode === 'ENTREGA')
+                        ? ` y acatar en todas sus partes las normas del <strong>Reglamento Interno de Orden, Higiene y Seguridad (RIOHS)</strong> de la empresa, las que declara conocer, forman parte integrante del presente contrato y cuyo ejemplar recibe en este acto;`
+                        : `;`;
+
                     html = `
                         <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                            CONTRATO INDIVIDUAL DE TRABAJO
+                            CONTRATO INDIVIDUAL DE TRABAJO ${modJornada === 'a_trato' ? '(MODALIDAD A TRATO)' : (durTipo === 'Plazo Fijo' ? '(PLAZO FIJO)' : '')}
                         </div>
                         <p>En la ciudad de <strong>${escapeHtml(comA || 'Santiago')}</strong>, a <strong>${new Date().toLocaleDateString('es-CL')}</strong>, entre:</p>
                         
@@ -4618,7 +4818,7 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                         </p>
                         
                         <p style="margin-top:0.6rem;">
-                            <strong>TRABAJADOR:</strong> Nombre Completo: <span class="highlight-var">${escapeHtml(nomB)}</span>, Cédula Nacional de Identidad: <span class="highlight-var">${escapeHtml(rutB)}</span>, Antecedentes: <span class="highlight-var">${escapeHtml(civilB)}</span>, Profesión: <span class="highlight-var">${escapeHtml(profB)}</span>, Domicilio: <span class="highlight-var">${escapeHtml(domB)}</span>, Comuna y Ciudad: <span class="highlight-var">${escapeHtml(comB)}</span>, Correo Electrónico: <span class="highlight-var">${escapeHtml(emailB)}</span>, Teléfono: <span class="highlight-var">${escapeHtml(telB)}</span>, en adelante el <strong>«Trabajador»</strong>.
+                            <strong>TRABAJADOR:</strong> Nombre Completo: <span class="highlight-var">${escapeHtml(nomB)}</span>, Nacionalidad: <span class="highlight-var">${escapeHtml(nacTrab)}</span>, Fecha de Nacimiento: <span class="highlight-var">${escapeHtml(fechaNacTrab)}</span>, Cédula Nacional de Identidad: <span class="highlight-var">${escapeHtml(rutB)}</span>, Estado Civil: <span class="highlight-var">${escapeHtml(estCivilTrab)}</span>, Profesión u Oficio: <span class="highlight-var">${escapeHtml(profTrab)}</span>, Procedencia: <span class="highlight-var">${escapeHtml(procTrab)}</span>, Domicilio: <span class="highlight-var">${escapeHtml(domB)}</span>, Comuna y Ciudad: <span class="highlight-var">${escapeHtml(comB)}</span>, Correo Electrónico: <span class="highlight-var">${escapeHtml(emailB)}</span>, Teléfono: <span class="highlight-var">${escapeHtml(telB)}</span>, en adelante el <strong>«Trabajador»</strong>.
                         </p>
 
                         <p style="margin-top:0.6rem;">
@@ -4640,29 +4840,31 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
 
                         <div class="preview-clause-title">CUARTO: REMUNERACIÓN Y BENEFICIOS</div>
                         <p>El Empleador pagará al Trabajador las siguientes prestaciones por concepto de remuneración y asignaciones no remuneracionales:<br>
-                        1. <strong>Sueldo Base:</strong> Una suma mensual fija de <span class="highlight-var">$${sueldoFmt} CLP</span>, pagadera por períodos mensuales vencidos.<br>
+                        ${remuBaseHtml}
                         2. <strong>Gratificación Legal:</strong> Se conviene el pago de gratificación legal conforme a la modalidad de <span class="highlight-var">${escapeHtml(grat)}</span> del Código del Trabajo.<br>
                         3. <strong>Asignación de Colación (No Remuneracional):</strong> Una asignación mensual de <span class="highlight-var">$${colacionFmt} CLP</span> por concepto de reembolso de gastos de alimentación (Art. 41 del Código del Trabajo).<br>
                         4. <strong>Asignación de Movilización (No Remuneracional):</strong> Una asignación mensual de <span class="highlight-var">$${movilFmt} CLP</span> por concepto de traslado entre el domicilio y el lugar de trabajo.<br>
+                        ${otrosBenef ? `5. <strong>Otros Beneficios Pactados:</strong> <span class="highlight-var">${escapeHtml(otrosBenef)}</span>.<br>` : ''}
                         <strong>Forma y Fecha de Pago:</strong> Las remuneraciones se pagarán el <span class="highlight-var">${escapeHtml(diaPago)}</span> mediante transferencia bancaria a la cuenta personal del Trabajador: <span class="highlight-var">${escapeHtml(bancoDatos)}</span>.</p>
 
                         <div class="preview-clause-title">QUINTO: DESCUENTOS LEGALES Y PREVISIONALES</div>
                         <p>De las remuneraciones a pagar, el Empleador deducirá los impuestos que las graven, las cotizaciones de seguridad social (AFP, FONASA/ISAPRE, y Seguro de Cesantía de la Ley N° 19.728), y demás descuentos legalmente obligatorios o expresamente autorizados por escrito por el Trabajador en conformidad con el artículo 58 del Código del Trabajo.<br>
                         * Institución Previsional: <span class="highlight-var">${escapeHtml(afp)}</span> | Institución de Salud: <span class="highlight-var">${escapeHtml(salud)}</span>.</p>
 
-                        <div class="preview-clause-title">SEXTO: DURACIÓN DEL CONTRATO</div>
-                        <p>El presente contrato tendrá una duración de modalidad: <strong><span class="highlight-var">${escapeHtml(durTipo)}</span></strong>, a contar del día <span class="highlight-var">${escapeHtml(fechaInicio)}</span>.</p>
+                        <div class="preview-clause-title">SEXTO: DURACIÓN DEL CONTRATO Y FECHA DE INGRESO</div>
+                        <p>${duracionHtml}</p>
 
-                        <div class="preview-clause-title">SÉPTIMO: OBLIGACIONES Y PROHIBICIONES</div>
-                        <p>El Trabajador se compromete a: desempeñar sus labores con la debida diligencia, lealtad y cuidado; cumplir estrictamente con las órdenes e instrucciones que imparta el Empleador o sus representantes; observar rigurosamente el Reglamento Interno de Orden, Higiene y Seguridad de la empresa; y cumplir con las normativas sobre prevención de riesgos y uso de elementos de protección personal (EPP).</p>
+                        <div class="preview-clause-title">SÉPTIMO: OBLIGACIONES, PROHIBICIONES Y REGLAMENTO INTERNO</div>
+                        <p>El Trabajador se compromete a desempeñar sus labores con la debida diligencia, lealtad y cuidado; cumplir estrictamente con las órdenes e instrucciones que imparta su jefe inmediato o la gerencia${riohsHtml} y cumplir con las normativas sobre prevención de riesgos y uso de elementos de protección personal (EPP).</p>
+                        ${extraTratoPactosHtml}
 
                         <div class="preview-clause-title">OCTAVO: CONFIDENCIALIDAD, PROPIEDAD INTELECTUAL Y DATOS PERSONALES</div>
                         <p>1. <strong>Confidencialidad:</strong> El Trabajador guardará estricta reserva y secreto profesional respecto de toda información técnica, financiera, comercial o secretos del negocio del Empleador.<br>
                         2. <strong>Propiedad Intelectual / Industrial:</strong> Todas las creaciones, desarrollos o programas computacionales generados pertenecerán al Empleador conforme a las Leyes 17.336 y 19.039.<br>
                         3. <strong>Protección de Datos Personales:</strong> El Empleador tratará los datos personales exclusivamente para los fines de la relación laboral y cumplimiento legal.</p>
 
-                        <div class="preview-clause-title">NOVENO: PREVENCIÓN, ACOSO Y CONVIVENCIA LABORAL</div>
-                        <p>La empresa mantiene un compromiso de tolerancia cero frente a toda conducta de acoso laboral, acoso sexual o violencia en el trabajo. Las partes se comprometen a respetar los protocolos de prevención y de investigación de la normativa legal vigente.</p>
+                        <div class="preview-clause-title">NOVENO: PREVENCIÓN, ACOSO Y CONVIVENCIA LABORAL (LEY KARIN N° 21.643)</div>
+                        <p>La empresa mantiene un compromiso de tolerancia cero frente a toda conducta de acoso laboral, acoso sexual o violencia en el trabajo. Las partes se comprometen a respetar los protocolos de prevención y de investigación de la Ley N° 21.643.</p>
 
                         <div class="preview-clause-title">DÉCIMO: TERMINACIÓN DEL CONTRATO</div>
                         <p>El presente contrato terminará por cualquiera de las causales señaladas en los artículos 159, 160 y 161 del Código del Trabajo, rigiendo los plazos, formalidades y comunicaciones prescritos en el artículo 162 del mismo cuerpo legal.</p>
@@ -4670,8 +4872,8 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                         <div class="preview-clause-title">DÉCIMO PRIMERO: DOMICILIO Y JURISDICCIÓN</div>
                         <p>Para todos los efectos legales derivados del presente contrato, las partes fijan su domicilio en la ciudad y comuna del lugar de prestación de servicios y se someten a la jurisdicción de los Juzgados de Letras del Trabajo competentes.</p>
 
-                        <div class="preview-clause-title">DÉCIMO SEGUNDO: REGISTRO ELECTRÓNICO LABORAL (REL) Y EJEMPLARES</div>
-                        <p>De conformidad con el artículo 9° del Código del Trabajo y la Ley N° 21.327, el Empleador registrará el presente contrato en el sitio electrónico de la Dirección del Trabajo (portal Mi DT) dentro de los plazos legales establecidos. El presente contrato se firma electrónicamente mediante firma digital con valor probatorio pleno (Ley N° 19.799), quedando copia íntegra y fehaciente a disposición de cada una de las partes en la plataforma SinNotario.cl.</p>
+                        <div class="preview-clause-title">DÉCIMO SEGUNDO: REGISTRO ELECTRÓNICO LABORAL (REL) Y ENTREGA DE EJEMPLARES</div>
+                        <p>De conformidad con el artículo 9° del Código del Trabajo y la Ley N° 21.327, el Empleador registrará el presente contrato en el sitio electrónico de la Dirección del Trabajo (portal Mi DT) dentro de los plazos legales. El presente contrato se suscribe en dos ejemplares de idéntico tenor mediante firma electrónica certificada (Ley N° 19.799), declarando expresamente el Trabajador haber recibido su ejemplar íntegro en este acto como fiel reflejo de la relación laboral convenida.</p>
                         ${extraTeletrabajoHtml}
                     `;
                 } else if (CURRENT_TEMPLATE.slug === 'reconocimiento-deuda-pagare-privado') {
@@ -5744,7 +5946,42 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                     f_ing_aporte_familiar: document.getElementById('f_ing_aporte_familiar')?.value,
                     f_ing_programa_estatal: document.getElementById('f_ing_programa_estatal')?.value,
                     f_ing_depositos: document.getElementById('f_ing_depositos')?.value,
-                    f_ing_costos: document.getElementById('f_ing_costos')?.value
+                    f_ing_costos: document.getElementById('f_ing_costos')?.value,
+                    f_trab_nacionalidad: document.getElementById('f_trab_nacionalidad')?.value,
+                    f_trab_fecha_nac: document.getElementById('f_trab_fecha_nac')?.value,
+                    f_trab_estado_civil: document.getElementById('f_trab_estado_civil')?.value,
+                    f_trab_profesion: document.getElementById('f_trab_profesion')?.value,
+                    f_trab_procedencia: document.getElementById('f_trab_procedencia')?.value,
+                    f_trab_modalidad_jornada: document.getElementById('f_trab_modalidad_jornada')?.value,
+                    f_trab_cargo: document.getElementById('f_trab_cargo')?.value,
+                    f_trab_lugar: document.getElementById('f_trab_lugar')?.value,
+                    f_trab_funciones: document.getElementById('f_trab_funciones')?.value,
+                    f_trab_horas_sem: document.getElementById('f_trab_horas_sem')?.value,
+                    f_trab_colacion_tiempo: document.getElementById('f_trab_colacion_tiempo')?.value,
+                    f_trab_asistencia_sist: document.getElementById('f_trab_asistencia_sist')?.value,
+                    f_trab_teletrabajo_dist: document.getElementById('f_trab_teletrabajo_dist')?.value,
+                    f_trab_teletrabajo_costo: document.getElementById('f_trab_teletrabajo_costo')?.value,
+                    f_trab_teletrabajo_desconexion: document.getElementById('f_trab_teletrabajo_desconexion')?.value,
+                    f_trab_trato_piezas: document.getElementById('f_trab_trato_piezas')?.value,
+                    f_trab_trato_minimo: document.getElementById('f_trab_trato_minimo')?.value,
+                    f_trab_trato_valor: document.getElementById('f_trab_trato_valor')?.value,
+                    f_trab_trato_periodo: document.getElementById('f_trab_trato_periodo')?.value,
+                    f_trab_trato_reemplazo: document.getElementById('f_trab_trato_reemplazo')?.value,
+                    f_trab_trato_prohibicion: document.getElementById('f_trab_trato_prohibicion')?.value,
+                    f_trab_sueldo: document.getElementById('f_trab_sueldo')?.value,
+                    f_trab_gratificacion: document.getElementById('f_trab_gratificacion')?.value,
+                    f_trab_colacion_monto: document.getElementById('f_trab_colacion_monto')?.value,
+                    f_trab_movilizacion_monto: document.getElementById('f_trab_movilizacion_monto')?.value,
+                    f_trab_otros_beneficios: document.getElementById('f_trab_otros_beneficios')?.value,
+                    f_trab_dia_pago: document.getElementById('f_trab_dia_pago')?.value,
+                    f_trab_banco_datos: document.getElementById('f_trab_banco_datos')?.value,
+                    f_trab_afp: document.getElementById('f_trab_afp')?.value,
+                    f_trab_salud: document.getElementById('f_trab_salud')?.value,
+                    f_trab_duracion_tipo: document.getElementById('f_trab_duracion_tipo')?.value,
+                    f_trab_fecha_inicio: document.getElementById('f_trab_fecha_inicio')?.value,
+                    f_trab_fecha_termino: document.getElementById('f_trab_fecha_termino')?.value,
+                    f_trab_plazo_causal: document.getElementById('f_trab_plazo_causal')?.value,
+                    f_trab_riohs: document.getElementById('f_trab_riohs')?.value
                 }
             };
 
