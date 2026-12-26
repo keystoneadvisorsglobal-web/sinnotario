@@ -5095,11 +5095,9 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
             }
 
             const fechaFirmaHoy = new Date().toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
-            const isUnipersonal = (typeof CURRENT_TEMPLATE !== 'undefined' && CURRENT_TEMPLATE.slug && (
-                CURRENT_TEMPLATE.slug.indexOf('declaracion-') === 0 ||
-                CURRENT_TEMPLATE.slug === 'salvoconducto' ||
-                (CURRENT_TEMPLATE.slug === 'autorizacion-domicilio-tributario-sii' && document.getElementById('f_sii_modalidad')?.value === 'opcion_c')
-            ));
+            const isUnipersonalSig = (typeof isUnipersonal !== 'undefined' && isUnipersonal) || (
+                typeof CURRENT_TEMPLATE !== 'undefined' && CURRENT_TEMPLATE.slug === 'autorizacion-domicilio-tributario-sii' && document.getElementById('f_sii_modalidad')?.value === 'opcion_c'
+            );
 
             html += `
                 <div class="preview-clause-title">VALIDEZ LEGAL Y JURISDICCIÓN</div>
@@ -5111,14 +5109,14 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                     <div style="font-size:0.8rem; color:#475569; margin-bottom:1.5rem;">
                         Otorgado en <strong>${escapeHtml(comA || 'Santiago de Chile')}</strong>, con fecha de firma: <strong>${escapeHtml(fechaFirmaHoy)}</strong>.
                     </div>
-                    <div style="display:grid; grid-template-columns: ${isUnipersonal ? '1fr' : '1fr 1fr'}; gap:1.5rem; text-align:center;">
+                    <div style="display:grid; grid-template-columns: ${isUnipersonalSig ? '1fr' : '1fr 1fr'}; gap:1.5rem; text-align:center;">
                         <div style="padding-top:1.5rem;">
                             <div style="border-top:1.5px solid #0F2A4A; width:82%; margin:0 auto 0.45rem;"></div>
                             <div style="font-size:0.82rem; font-weight:700; color:#0F2A4A;">${escapeHtml(nomA || 'Compareciente A')}</div>
                             <div style="font-size:0.74rem; color:#64748B;">RUT: ${escapeHtml(rutA || 'Por definir')}</div>
                             <div style="font-size:0.7rem; color:#94A3B8; margin-top:2px;">Firma Electrónica &bull; ${escapeHtml(fechaFirmaHoy)}</div>
                         </div>
-                        ${isUnipersonal ? '' : `
+                        ${isUnipersonalSig ? '' : `
                         <div style="padding-top:1.5rem;">
                             <div style="border-top:1.5px solid #0F2A4A; width:82%; margin:0 auto 0.45rem;"></div>
                             <div style="font-size:0.82rem; font-weight:700; color:#0F2A4A;">${escapeHtml(nomB || 'Compareciente B')}</div>
