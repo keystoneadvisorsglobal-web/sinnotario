@@ -930,11 +930,12 @@ if ($isB2bUser) {
 
         <!-- TAB 1: LISTA DE DOCUMENTOS -->
         <div id="portalSectionDocs">
-            <div id="vaultFilterBar" style="display:none; flex-wrap:wrap; gap:8px; margin-bottom:1.1rem;">
-                <button type="button" class="tab-btn active vault-filter-btn" data-filter="all" onclick="filterVaultDocs('all', this)" style="padding:7px 14px; font-size:0.82rem;">Todos</button>
-                <button type="button" class="tab-btn vault-filter-btn" data-filter="personal" onclick="filterVaultDocs('personal', this)" style="padding:7px 14px; font-size:0.82rem;">Mis Trámites Personales</button>
-                <button type="button" class="tab-btn vault-filter-btn" data-filter="b2b" onclick="filterVaultDocs('b2b', this)" style="padding:7px 14px; font-size:0.82rem;">Emisiones B2B</button>
-                <button type="button" class="tab-btn vault-filter-btn" data-filter="pending_me" onclick="filterVaultDocs('pending_me', this)" style="padding:7px 14px; font-size:0.82rem;">Pendientes de mi Firma</button>
+            <div id="vaultFilterBar" style="display:none; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:1.25rem; padding:0.75rem 1rem; background:rgba(7,17,38,0.65); border:1px solid rgba(148,163,184,0.18); border-radius:12px;">
+                <span style="font-size:0.78rem; font-weight:700; color:#94A3B8; text-transform:uppercase; letter-spacing:0.5px; margin-right:4px;"><i class="fas fa-filter"></i> Filtrar lista:</span>
+                <button type="button" class="vault-filter-btn active" data-filter="all" onclick="filterVaultDocs('all', this)" style="padding:5px 12px; font-size:0.8rem; border-radius:999px; border:1px solid rgba(56,189,248,0.45); background:rgba(2,132,199,0.22); color:#E0F2FE; font-weight:700; cursor:pointer;">Todos (<span id="fCountAll">0</span>)</button>
+                <button type="button" class="vault-filter-btn" data-filter="personal" onclick="filterVaultDocs('personal', this)" style="padding:5px 12px; font-size:0.8rem; border-radius:999px; border:1px solid rgba(148,163,184,0.25); background:rgba(15,23,42,0.7); color:#CBD5E1; font-weight:600; cursor:pointer;">Mis Trámites Personales (<span id="fCountPersonal">0</span>)</button>
+                <button type="button" class="vault-filter-btn" data-filter="b2b" onclick="filterVaultDocs('b2b', this)" style="padding:5px 12px; font-size:0.8rem; border-radius:999px; border:1px solid rgba(148,163,184,0.25); background:rgba(15,23,42,0.7); color:#CBD5E1; font-weight:600; cursor:pointer;">Emisiones B2B (<span id="fCountB2b">0</span>)</button>
+                <button type="button" class="vault-filter-btn" data-filter="pending_me" onclick="filterVaultDocs('pending_me', this)" style="padding:5px 12px; font-size:0.8rem; border-radius:999px; border:1px solid rgba(148,163,184,0.25); background:rgba(15,23,42,0.7); color:#CBD5E1; font-weight:600; cursor:pointer;">Pendientes de mi Firma (<span id="fCountPendMe">0</span>)</button>
             </div>
             <div id="docsLoading" style="text-align:center; padding:3.5rem 1.5rem; color:#94A3B8;">
                 <i class="fas fa-spinner fa-spin fa-2x" style="color:#38BDF8;"></i>
@@ -1093,12 +1094,15 @@ if ($isB2bUser) {
                     container.innerHTML = '';
                     const filterBar = document.getElementById('vaultFilterBar');
                     if (filterBar) filterBar.style.display = 'flex';
+                    let cntPersonal = 0, cntB2b = 0, cntPendMe = 0;
 
                     docs.forEach(doc => {
                         const rawEstado = String(doc.estado || '').toUpperCase();
                         const isCompletado = rawEstado === 'COMPLETADO' || rawEstado === 'FIRMADO';
                         const isB2bDoc = !!doc.is_b2b_doc || String(doc.codigo_verificacion || '').indexOf('SN-B2B-') === 0;
                         const isPendingMe = !!(doc.my_signer_token && doc.my_signer_status && doc.my_signer_status !== 'FIRMADO');
+                        if (isB2bDoc) cntB2b++; else cntPersonal++;
+                        if (isPendingMe) cntPendMe++;
                         if (isCompletado) countListos++;
                         else countPendientes++;
 
@@ -1145,9 +1149,10 @@ if ($isB2bUser) {
                         // Botones de acción
                         let actionButtons = '';
                         if (isPendingMe) {
+                            const roleLbl = doc.my_signer_role ? ` (${escapeVaultHtml(doc.my_signer_role)})` : '';
                             actionButtons += `
                                 <a href="firmar.php?code=${encodeURIComponent(doc.codigo_verificacion)}&token=${encodeURIComponent(doc.my_signer_token)}" class="btn-action btn-action-primary" style="background:linear-gradient(135deg,#059669,#10B981);">
-                                    <i class="fas fa-pen-nib"></i> Firmar Ahora
+                                    <i class="fas fa-pen-nib"></i> Firmar Ahora${roleLbl}
                                 </a>
                             `;
                         }
@@ -1180,6 +1185,7 @@ if ($isB2bUser) {
                             <div class="doc-card-header">
                                 <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
                                     <span class="doc-folio"><i class="fas fa-fingerprint"></i> ${escapeVaultHtml(doc.codigo_verificacion)}</span>
+                                    <span style="font-size:0.74rem; font-weight:700; padding:2px 8px; border-radius:999px; ${isB2bDoc ? 'background:rgba(56,189,248,0.14); color:#7DD3FC; border:1px solid rgba(56,189,248,0.3);' : 'background:rgba(16,185,129,0.14); color:#6EE7B7; border:1px solid rgba(52,211,153,0.3);'}">${isB2bDoc ? '🏢 Emisión B2B' : '👤 Trámite Personal'}</span>
                                     <span style="font-size:0.8rem; color:#94A3B8;"><i class="far fa-calendar-alt"></i> ${escapeVaultHtml(doc.created_at || '')}</span>
                                 </div>
                                 <div>${statusBadge}</div>
@@ -1208,6 +1214,11 @@ if ($isB2bUser) {
 
                     document.getElementById('metricPendientes').textContent = countPendientes;
                     document.getElementById('metricListos').textContent = countListos;
+                    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+                    setTxt('fCountAll', docs.length);
+                    setTxt('fCountPersonal', cntPersonal);
+                    setTxt('fCountB2b', cntB2b);
+                    setTxt('fCountPendMe', cntPendMe);
                 } else {
                     empty.style.display = 'block';
                 }
@@ -1258,8 +1269,18 @@ if ($isB2bUser) {
         }
 
         function filterVaultDocs(mode, btn) {
-            document.querySelectorAll('.vault-filter-btn').forEach(b => b.classList.remove('active'));
-            if (btn) btn.classList.add('active');
+            document.querySelectorAll('.vault-filter-btn').forEach(b => {
+                b.classList.remove('active');
+                b.style.borderColor = 'rgba(148,163,184,0.25)';
+                b.style.background = 'rgba(15,23,42,0.7)';
+                b.style.color = '#CBD5E1';
+            });
+            if (btn) {
+                btn.classList.add('active');
+                btn.style.borderColor = 'rgba(56,189,248,0.45)';
+                btn.style.background = 'rgba(2,132,199,0.22)';
+                btn.style.color = '#E0F2FE';
+            }
             document.querySelectorAll('#docsContainer .doc-card').forEach(c => {
                 const isB2b = c.getAttribute('data-b2b') === '1';
                 const isPend = c.getAttribute('data-pending-me') === '1';
