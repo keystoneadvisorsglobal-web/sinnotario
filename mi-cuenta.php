@@ -981,13 +981,21 @@ if ($vaultCompRow) {
 
                     <div class="profile-grid-2">
                         <div>
-                            <label class="profile-label" for="profRut">RUT Personal</label>
-                            <input type="text" id="profRut" class="form-control profile-input" value="<?= $userRut ?>" placeholder="12.345.678-9" maxlength="12">
+                            <label class="profile-label" for="profTipoDoc">Tipo de Identificación</label>
+                            <select id="profTipoDoc" class="form-control profile-input" onchange="toggleProfileDocType()">
+                                <option value="RUT" <?= strtoupper($currentUser['tipo_documento'] ?? 'RUT') !== 'PASAPORTE' ? 'selected' : '' ?>>Cédula / RUT (Chile)</option>
+                                <option value="PASAPORTE" <?= strtoupper($currentUser['tipo_documento'] ?? 'RUT') === 'PASAPORTE' ? 'selected' : '' ?>>Pasaporte Extranjero</option>
+                            </select>
                         </div>
                         <div>
-                            <label class="profile-label" for="profTel">Teléfono WhatsApp</label>
-                            <input type="text" id="profTel" class="form-control profile-input" value="<?= $userTel ?>" placeholder="+56 9 1234 5678">
+                            <label class="profile-label" for="profRut" id="lblProfRut"><?= strtoupper($currentUser['tipo_documento'] ?? 'RUT') === 'PASAPORTE' ? 'N° de Pasaporte / Doc. Extranjero' : 'RUT Personal' ?></label>
+                            <input type="text" id="profRut" class="form-control profile-input" value="<?= $userRut ?>" placeholder="<?= strtoupper($currentUser['tipo_documento'] ?? 'RUT') === 'PASAPORTE' ? 'Ej: P12345678' : '12.345.678-9' ?>" maxlength="<?= strtoupper($currentUser['tipo_documento'] ?? 'RUT') === 'PASAPORTE' ? '25' : '12' ?>">
                         </div>
+                    </div>
+
+                    <div style="margin-bottom:1.15rem;">
+                        <label class="profile-label" for="profTel">Teléfono WhatsApp</label>
+                        <input type="text" id="profTel" class="form-control profile-input" value="<?= $userTel ?>" placeholder="+56 9 1234 5678">
                     </div>
 
                     <div style="margin-bottom:1.35rem;">
@@ -1237,6 +1245,7 @@ if ($vaultCompRow) {
             const payload = {
                 nombre: document.getElementById('profNombre').value.trim(),
                 apellido: document.getElementById('profApellido').value.trim(),
+                tipo_documento: document.getElementById('profTipoDoc')?.value || 'RUT',
                 rut: document.getElementById('profRut').value.trim(),
                 telefono: document.getElementById('profTel').value.trim(),
                 empresa_razon_social: document.getElementById('profEmpresaNombre').value.trim(),
@@ -1298,12 +1307,39 @@ if ($vaultCompRow) {
             window.location.href = '/';
         }
 
+        function toggleProfileDocType() {
+            const sel = document.getElementById('profTipoDoc');
+            const lbl = document.getElementById('lblProfRut');
+            const inp = document.getElementById('profRut');
+            if (!sel || !inp) return;
+            if (sel.value === 'PASAPORTE') {
+                if (lbl) lbl.textContent = 'N° de Pasaporte / Doc. Extranjero';
+                inp.placeholder = 'Ej: P12345678';
+                inp.maxLength = 25;
+            } else {
+                if (lbl) lbl.textContent = 'RUT Personal';
+                inp.placeholder = '12.345.678-9';
+                inp.maxLength = 12;
+                if (typeof RutHelper !== 'undefined' && inp.value.trim()) {
+                    inp.value = RutHelper.format(inp.value);
+                }
+            }
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             loadDocuments();
 
             const profRut = document.getElementById('profRut');
             if (profRut && typeof RutHelper !== 'undefined') {
-                RutHelper.attachToInput(profRut);
+                const formatIfRut = () => {
+                    const sel = document.getElementById('profTipoDoc');
+                    if (!sel || sel.value !== 'PASAPORTE') {
+                        const clean = RutHelper.clean(profRut.value);
+                        if (clean.length >= 2) profRut.value = RutHelper.format(profRut.value);
+                    }
+                };
+                profRut.addEventListener('blur', formatIfRut);
+                profRut.addEventListener('change', formatIfRut);
             }
             const empRut = document.getElementById('profEmpresaRut');
             if (empRut && typeof RutHelper !== 'undefined') {

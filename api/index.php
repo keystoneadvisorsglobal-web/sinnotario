@@ -326,7 +326,7 @@ try {
                         } else {
                             $sessEmail = strtolower(trim((string)($sessionUser['email'] ?? '')));
                             $sessIsCorp = (($sessionUser['tipo_persona'] ?? '') === 'JURIDICA') || !empty($sessionUser['empresa_rut']) || !empty($sessionUser['empresa_razon_social']);
-                            $sessRutNorm = $sessIsCorp ? '' : preg_replace('/[^0-9K]/', '', strtoupper((string)($sessionUser['rut'] ?? '')));
+                            $sessRutNorm = $sessIsCorp ? '' : preg_replace('/[^0-9A-Za-z]/', '', strtoupper((string)($sessionUser['rut'] ?? '')));
                             $stmtSigAuth = $pdo->prepare("
                                 SELECT id FROM document_signers
                                 WHERE document_id = ?
@@ -1139,7 +1139,7 @@ try {
             $userEmail = strtolower(trim((string)$user['email']));
             $userId = (int)$user['id'];
             $isCorpVaultUser = (($user['tipo_persona'] ?? '') === 'JURIDICA') || !empty($user['empresa_rut']) || !empty($user['empresa_razon_social']);
-            $userRutNorm = $isCorpVaultUser ? '' : preg_replace('/[^0-9K]/', '', strtoupper((string)($user['rut'] ?? '')));
+            $userRutNorm = $isCorpVaultUser ? '' : preg_replace('/[^0-9A-Za-z]/', '', strtoupper((string)($user['rut'] ?? '')));
 
             $stmtDocs = $pdo->prepare("
                 SELECT DISTINCT 
@@ -1185,7 +1185,7 @@ try {
                 $mySignerRole = null;
                 foreach ($signersRows as &$sr) {
                     $srEmail = strtolower(trim((string)($sr['email'] ?? '')));
-                    $srRutNorm = preg_replace('/[^0-9K]/', '', strtoupper((string)($sr['rut'] ?? '')));
+                    $srRutNorm = preg_replace('/[^0-9A-Za-z]/', '', strtoupper((string)($sr['rut'] ?? '')));
                     $matchesByRut = ($userRutNorm !== '' && $srRutNorm !== '' && $srRutNorm === $userRutNorm);
                     $matchesByEmail = ($userRutNorm === '' || $srRutNorm === '') && ($userEmail !== '' && $srEmail === $userEmail);
                     if ($matchesByRut || $matchesByEmail) {
@@ -1235,16 +1235,18 @@ try {
             $nombre = trim($input['nombre'] ?? $user['nombre']);
             $apellido = trim($input['apellido'] ?? $user['apellido']);
             $telefono = trim($input['telefono'] ?? ($user['telefono'] ?? ''));
+            $tipoDoc = strtoupper(trim($input['tipo_documento'] ?? ($user['tipo_documento'] ?? 'RUT')));
+            if (!in_array($tipoDoc, ['RUT', 'PASAPORTE'], true)) $tipoDoc = 'RUT';
             $rut = trim($input['rut'] ?? ($user['rut'] ?? ''));
             $empresaNombre = trim($input['empresa_razon_social'] ?? ($user['empresa_razon_social'] ?? ''));
             $empresaRut = trim($input['empresa_rut'] ?? ($user['empresa_rut'] ?? ''));
 
             $stmtUpd = $pdo->prepare("
                 UPDATE users 
-                SET nombre = ?, apellido = ?, telefono = ?, rut = ?, empresa_razon_social = ?, empresa_rut = ?, updated_at = datetime('now')
+                SET nombre = ?, apellido = ?, telefono = ?, tipo_documento = ?, rut = ?, empresa_razon_social = ?, empresa_rut = ?, updated_at = datetime('now')
                 WHERE id = ?
             ");
-            $stmtUpd->execute([$nombre, $apellido, $telefono, $rut, $empresaNombre, $empresaRut, $user['id']]);
+            $stmtUpd->execute([$nombre, $apellido, $telefono, $tipoDoc, $rut, $empresaNombre, $empresaRut, $user['id']]);
 
             // Sincronizar también con companies si el usuario tiene perfil empresa vinculado
             $fullNameRep = trim($nombre . ' ' . $apellido);
