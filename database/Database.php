@@ -59,6 +59,7 @@ class Database {
                 'avatar_url' => "ALTER TABLE users ADD COLUMN avatar_url TEXT;",
                 'empresa_razon_social' => "ALTER TABLE users ADD COLUMN empresa_razon_social VARCHAR(200);",
                 'empresa_rut' => "ALTER TABLE users ADD COLUMN empresa_rut VARCHAR(20);",
+                'tipo_documento' => "ALTER TABLE users ADD COLUMN tipo_documento VARCHAR(20) DEFAULT 'RUT';",
                 'email_verificado' => "ALTER TABLE users ADD COLUMN email_verificado BOOLEAN DEFAULT 0;",
                 'ultimo_login' => "ALTER TABLE users ADD COLUMN ultimo_login DATETIME;"
             ];
