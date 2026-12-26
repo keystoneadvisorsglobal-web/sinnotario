@@ -10,8 +10,37 @@ require_once __DIR__ . '/src/Services/AuthService.php';
 
 $currentUser = AuthService::getCurrentUser();
 $isB2bUser = $currentUser && (($currentUser['tipo_persona'] ?? '') === 'JURIDICA' || !empty($currentUser['empresa_rut']) || !empty($currentUser['empresa_razon_social']));
+$userCompanyInfo = null;
 $slug = isset($_GET['slug']) ? trim($_GET['slug']) : (isset($_GET['doc']) ? trim($_GET['doc']) : 'contrato-arriendo-ley-21461');
 $pdo = Database::getInstance();
+
+if ($currentUser) {
+    $stmtUc = $pdo->prepare("SELECT razon_social, rut, rep_legal_nombre, rep_legal_rut, rep_legal_email FROM companies WHERE user_id = ? OR (? != '' AND rut = ?) LIMIT 1");
+    $uEmpRut = trim((string)($currentUser['empresa_rut'] ?? ''));
+    $stmtUc->execute([$currentUser['id'], $uEmpRut, $uEmpRut]);
+    $userCompanyInfo = $stmtUc->fetch(PDO::FETCH_ASSOC) ?: null;
+}
+
+$prefillPersonNombre = '';
+$prefillPersonRut = '';
+$prefillPersonEmail = '';
+$prefillPersonTel = '';
+$prefillCompNombre = '';
+$prefillCompRut = '';
+if ($currentUser) {
+    $rawUserFullName = trim(($currentUser['nombre'] ?? '') . ' ' . ($currentUser['apellido'] ?? ''));
+    $prefillCompNombre = trim((string)(($userCompanyInfo['razon_social'] ?? '') ?: ($currentUser['empresa_razon_social'] ?? '')));
+    $prefillCompRut = trim((string)(($userCompanyInfo['rut'] ?? '') ?: ($currentUser['empresa_rut'] ?? '')));
+    // Si el nombre de usuario es igual a la razón social o existe rep_legal_nombre, usar los datos personales del representante
+    if (!empty($userCompanyInfo['rep_legal_nombre']) && ($rawUserFullName === '' || strcasecmp($rawUserFullName, $prefillCompNombre) === 0 || $isB2bUser)) {
+        $prefillPersonNombre = trim((string)$userCompanyInfo['rep_legal_nombre']);
+    } else {
+        $prefillPersonNombre = $rawUserFullName;
+    }
+    $prefillPersonRut = !empty($userCompanyInfo['rep_legal_rut']) ? trim((string)$userCompanyInfo['rep_legal_rut']) : trim((string)($currentUser['rut'] ?? ''));
+    $prefillPersonEmail = !empty($userCompanyInfo['rep_legal_email']) ? trim((string)$userCompanyInfo['rep_legal_email']) : trim((string)($currentUser['email'] ?? ''));
+    $prefillPersonTel = trim((string)($currentUser['telefono'] ?? ''));
+}
 
 $supportWaUrl = 'https://wa.me/' . ($config['support_whatsapp_digits'] ?? '56984180479');
 $supportWaDisplay = $config['support_whatsapp_display'] ?? '+56 9 8418 0479';
@@ -1835,11 +1864,22 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
             if (el) el.value = val;
         }
 
+        const USER_COMPANY_PREFILL = {
+            razon_social: <?= json_encode($prefillCompNombre) ?>,
+            rut: <?= json_encode($prefillCompRut) ?>
+        };
+
         function toggleParteARepresentante() {
             const chk = document.getElementById('f_parte_a_es_rep');
             const wrap = document.getElementById('parteARepFields');
             if (wrap) {
                 wrap.style.display = (chk && chk.checked) ? 'block' : 'none';
+            }
+            if (chk && chk.checked && USER_COMPANY_PREFILL.razon_social) {
+                const empNomA = document.getElementById('f_parte_a_empresa_nombre');
+                const empRutA = document.getElementById('f_parte_a_empresa_rut');
+                if (empNomA && !empNomA.value.trim()) empNomA.value = USER_COMPANY_PREFILL.razon_social;
+                if (empRutA && !empRutA.value.trim() && USER_COMPANY_PREFILL.rut) empRutA.value = USER_COMPANY_PREFILL.rut;
             }
             updateUniversalPreview();
         }
@@ -2136,28 +2176,16 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
             const wrapB = document.getElementById('parteBRepFields');
             if (chkB && wrapB) wrapB.style.display = chkB.checked ? 'block' : 'none';
 
-            // Pre-llenado automático de datos del Titular si el usuario ha iniciado sesión
+            // Pre-llenado automático con datos PERSONALES del Titular/Representante (sin activar empresa por defecto)
             <?php if ($currentUser): ?>
             const nomA = document.getElementById('f_parte_a_nombre');
             const emailA = document.getElementById('f_parte_a_email');
             const rutAEl = document.getElementById('f_parte_a_rut');
             const telAEl = document.getElementById('f_parte_a_telefono');
-            if (nomA) nomA.value = <?= json_encode($currentUser['nombre'] . ' ' . $currentUser['apellido']) ?>;
-            if (emailA) emailA.value = <?= json_encode($currentUser['email']) ?>;
-            if (rutAEl && <?= json_encode(!empty($currentUser['rut'])) ?>) rutAEl.value = <?= json_encode($currentUser['rut'] ?? '') ?>;
-            if (telAEl && <?= json_encode(!empty($currentUser['telefono'])) ?>) telAEl.value = <?= json_encode($currentUser['telefono'] ?? '') ?>;
-
-            <?php if (!empty($currentUser['empresa_razon_social'])): ?>
-            const chkRepA = document.getElementById('f_parte_a_es_rep');
-            const empNomA = document.getElementById('f_parte_a_empresa_nombre');
-            const empRutA = document.getElementById('f_parte_a_empresa_rut');
-            if (chkRepA && !chkRepA.checked) {
-                chkRepA.checked = true;
-                if (wrapA) wrapA.style.display = 'block';
-            }
-            if (empNomA) empNomA.value = <?= json_encode($currentUser['empresa_razon_social']) ?>;
-            if (empRutA) empRutA.value = <?= json_encode($currentUser['empresa_rut'] ?? '') ?>;
-            <?php endif; ?>
+            if (nomA && <?= json_encode($prefillPersonNombre !== '') ?>) nomA.value = <?= json_encode($prefillPersonNombre) ?>;
+            if (emailA && <?= json_encode($prefillPersonEmail !== '') ?>) emailA.value = <?= json_encode($prefillPersonEmail) ?>;
+            if (rutAEl && <?= json_encode($prefillPersonRut !== '') ?>) rutAEl.value = <?= json_encode($prefillPersonRut) ?>;
+            if (telAEl && <?= json_encode($prefillPersonTel !== '') ?>) telAEl.value = <?= json_encode($prefillPersonTel) ?>;
             <?php endif; ?>
 
             bindUniversalPreviewSync();
