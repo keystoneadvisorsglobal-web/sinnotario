@@ -4192,24 +4192,51 @@ if ($externalRef || $orderIdParam) {
                     if (docs.length === 0) {
                         container.innerHTML = `<p style="color:#94A3B8; font-size:0.85rem;">No hay documentos registrados aún.</p>`;
                     } else {
-                        container.innerHTML = docs.map(d => `
-                            <div style="background:rgba(4,10,24,0.85); border:1px solid rgba(186,230,253,0.2); border-radius:12px; padding:0.95rem 1.1rem; margin-bottom:0.65rem; display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
-                                <div>
-                                    <div style="font-weight:800; color:#FFFFFF; font-size:0.94rem;">${d.titulo}</div>
-                                    <div style="font-size:0.8rem; color:#CBD5E1; margin-top:2px;">
-                                        Tipo: <strong style="color:#BAE6FD;">${d.tipo_documento}</strong> · Fecha: ${d.fecha_emision || d.created_at} · Estado: <span style="color:#6EE7B7; font-weight:800;">${d.estado_firma}</span>
+                        container.innerHTML = docs.map(d => {
+                            const isSigned = !!d.is_fully_signed || d.estado_real === 'FIRMADO';
+                            const totalS = parseInt(d.total_signers || 0, 10);
+                            const signedS = parseInt(d.signed_count || 0, 10);
+                            const statusBadge = isSigned
+                                ? `<span style="background:rgba(16,185,129,0.18); color:#6EE7B7; border:1px solid rgba(52,211,153,0.4); font-weight:800; font-size:0.72rem; padding:2px 8px; border-radius:999px;"><i class="fas fa-check-circle"></i> FIRMADO COMPLETO</span>`
+                                : `<span style="background:rgba(245,158,11,0.18); color:#FCD34D; border:1px solid rgba(251,191,36,0.4); font-weight:800; font-size:0.72rem; padding:2px 8px; border-radius:999px;"><i class="fas fa-clock"></i> PENDIENTE (${signedS}/${totalS || 2} firmas)</span>`;
+
+                            const signersHtml = Array.isArray(d.signers) && d.signers.length > 0
+                                ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">` + d.signers.map(s => {
+                                    const ok = s.estado_firma === 'FIRMADO';
+                                    return `<span style="font-size:0.72rem; padding:2px 8px; border-radius:6px; background:${ok ? 'rgba(16,185,129,0.12)' : 'rgba(245,158,11,0.12)'}; color:${ok ? '#A7F3D0' : '#FDE68A'}; border:1px solid ${ok ? 'rgba(52,211,153,0.28)' : 'rgba(251,191,36,0.28)'};">
+                                        ${ok ? '✓' : '⏳'} <strong>${s.rol_firmante}:</strong> ${s.estado_firma}${ok && s.fecha_firma ? ' (' + String(s.fecha_firma).substring(0, 10) + ')' : ''}
+                                    </span>`;
+                                }).join('') + `</div>`
+                                : '';
+
+                            const shaVal = d.doc_sha || d.pdf_sha256 || '';
+                            const codeEsc = d.codigo_verificacion ? encodeURIComponent(d.codigo_verificacion) : '';
+
+                            return `
+                            <div style="background:rgba(4,10,24,0.85); border:1px solid rgba(186,230,253,0.2); border-radius:12px; padding:1rem 1.1rem; margin-bottom:0.75rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.85rem;">
+                                <div style="flex:1; min-width:240px;">
+                                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                        <span style="font-weight:800; color:#FFFFFF; font-size:0.94rem;">${d.titulo}</span>
+                                        ${statusBadge}
                                     </div>
-                                    ${d.pdf_sha256 ? `<div style="font-size:0.72rem; font-family:monospace; color:#94A3B8; margin-top:2px;">Hash: ${d.pdf_sha256.substring(0,24)}...</div>` : ''}
+                                    <div style="font-size:0.8rem; color:#CBD5E1; margin-top:4px;">
+                                        Tipo: <strong style="color:#BAE6FD;">${d.tipo_documento}</strong> · Fecha: ${d.fecha_emision || d.created_at}${d.codigo_verificacion ? ` · Folio: <code style="color:#7DD3FC;">${d.codigo_verificacion}</code>` : ''}
+                                    </div>
+                                    ${signersHtml}
+                                    ${shaVal ? `<div style="font-size:0.72rem; font-family:monospace; color:#94A3B8; margin-top:5px;">SHA-256: ${shaVal.substring(0,24)}...</div>` : ''}
                                 </div>
-                                <div>
+                                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                                     ${d.codigo_verificacion ? `
-                                        <a href="verificar.php?code=${d.codigo_verificacion}" target="_blank" class="btn-cta sn-btn-ghost" style="padding:5px 11px; font-size:0.76rem; text-decoration:none;">
+                                        <a href="api/index.php?action=download_pdf&code=${codeEsc}" target="_blank" class="btn-cta" style="background:linear-gradient(135deg,#0284C7,#10B981); color:#FFFFFF !important; border:none; padding:6px 12px; font-size:0.78rem; font-weight:700; text-decoration:none; border-radius:8px; display:inline-flex; align-items:center; gap:5px;">
+                                            <i class="fas fa-file-pdf"></i> ${isSigned ? 'Descargar PDF Firmado' : 'Descargar PDF'}
+                                        </a>
+                                        <a href="verificar.php?code=${codeEsc}" target="_blank" class="btn-cta sn-btn-ghost" style="padding:5px 11px; font-size:0.76rem; text-decoration:none;">
                                             <i class="fas fa-qrcode" style="color:#34D399;"></i> Verificar
                                         </a>
                                     ` : ''}
                                 </div>
-                            </div>
-                        `).join('');
+                            </div>`;
+                        }).join('');
                     }
 
                     document.getElementById('workerDetailModal').style.display = 'flex';
