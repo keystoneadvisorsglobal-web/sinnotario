@@ -325,7 +325,8 @@ try {
                             $isAuthorized = true;
                         } else {
                             $sessEmail = strtolower(trim((string)($sessionUser['email'] ?? '')));
-                            $sessRutNorm = preg_replace('/[^0-9K]/', '', strtoupper((string)($sessionUser['rut'] ?? '')));
+                            $sessIsCorp = (($sessionUser['tipo_persona'] ?? '') === 'JURIDICA') || !empty($sessionUser['empresa_rut']) || !empty($sessionUser['empresa_razon_social']);
+                            $sessRutNorm = $sessIsCorp ? '' : preg_replace('/[^0-9K]/', '', strtoupper((string)($sessionUser['rut'] ?? '')));
                             $stmtSigAuth = $pdo->prepare("
                                 SELECT id FROM document_signers
                                 WHERE document_id = ?
@@ -1133,10 +1134,12 @@ try {
                 jsonResponse(false, null, 'Acceso no autorizado', 401);
             }
 
-            // Buscar documentos asociados por user_id, correo o RUT del usuario en firmantes
+            // Buscar documentos: cuenta empresa solo por user_id + email corporativo (aislamiento de trámites personales);
+            // cuenta personal (NATURAL) también cruza por su RUT en firmantes.
             $userEmail = strtolower(trim((string)$user['email']));
             $userId = (int)$user['id'];
-            $userRutNorm = preg_replace('/[^0-9K]/', '', strtoupper((string)($user['rut'] ?? '')));
+            $isCorpVaultUser = (($user['tipo_persona'] ?? '') === 'JURIDICA') || !empty($user['empresa_rut']) || !empty($user['empresa_razon_social']);
+            $userRutNorm = $isCorpVaultUser ? '' : preg_replace('/[^0-9K]/', '', strtoupper((string)($user['rut'] ?? '')));
 
             $stmtDocs = $pdo->prepare("
                 SELECT DISTINCT 
