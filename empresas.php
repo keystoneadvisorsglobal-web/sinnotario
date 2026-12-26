@@ -1729,7 +1729,7 @@ if ($externalRef || $orderIdParam) {
                                 Haz clic o arrastra el archivo PDF Único
                             </h4>
                             <p style="color:#CBD5E1; font-size:0.84rem; margin:0;" id="broadcastPdfInfoText">
-                                Archivo en formato PDF estándar (máx. 25 MB).
+                                Archivo PDF estándar sin contraseña (máx. 15 MB). El contenido legal es responsabilidad del emisor; SinNotario certifica integridad SHA-256 y firmas.
                             </p>
                         </div>
 
@@ -3656,14 +3656,31 @@ if ($externalRef || $orderIdParam) {
         let broadcastPdfBase64 = null;
         let broadcastWorkers = [];
 
-        function handleBroadcastPdfUpload(e) {
+        async function handleBroadcastPdfUpload(e) {
             const file = e.target.files[0];
             if (!file) return;
 
             if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
                 alert("Por favor selecciona un archivo PDF válido.");
+                e.target.value = '';
                 return;
             }
+
+            if (file.size > 15 * 1024 * 1024) {
+                alert(`El archivo PDF supera el límite máximo de 15 MB (${(file.size / 1024 / 1024).toFixed(2)} MB). Comprímelo antes de subirlo.`);
+                e.target.value = '';
+                return;
+            }
+
+            try {
+                const buf = await file.slice(0, 4096).arrayBuffer();
+                const head = new TextDecoder('latin1').decode(buf.slice(0, 8));
+                if (!head.startsWith('%PDF')) {
+                    alert("El archivo seleccionado no tiene un encabezado PDF válido.");
+                    e.target.value = '';
+                    return;
+                }
+            } catch (_) {}
 
             broadcastPdfFile = file;
             document.getElementById('broadcastPdfNameText').textContent = file.name;
@@ -3806,7 +3823,7 @@ if ($externalRef || $orderIdParam) {
                 return;
             }
 
-            if (!confirm(`¿Confirmas la emisión y difusión masiva con ${tipoLabel} de "${docTitle}" a ${broadcastWorkers.length} colaboradores?\n\nSe certificarán los documentos, se archivarán en el Expediente Digital de cada uno y se despacharán las convocatorias a firma.`)) {
+            if (!confirm(`¿Confirmas la emisión y difusión masiva con ${tipoLabel}?\n\n• Documento: "${docTitle}" (${broadcastPdfFile ? broadcastPdfFile.name : 'PDF'})\n• Destinatarios: ${broadcastWorkers.length} colaboradores\n• Créditos a descontar: ${broadcastWorkers.length} firma(s) ${tipoFirma}\n\nImportante: Una vez que exista al menos una firma estampada, los documentos son inmutables (Ley N° 19.799) y no podrán eliminarse.`)) {
                 return;
             }
 
@@ -4472,10 +4489,13 @@ if ($externalRef || $orderIdParam) {
                         ${!isSim ? `
                         <a href="api/index.php?action=b2b_export_dt&batch_id=${b.id}" class="btn-cta sn-btn-ghost" style="padding:5px 11px; font-size:0.76rem; margin-right:5px; text-decoration:none;">
                             <i class="fas fa-file-csv" style="color:#7DD3FC;"></i> Descargar DT
-                        </a>` : ''}
-                        <button type="button" class="btn-cta" style="background:rgba(244,63,94,0.2); color:#FECDD3 !important; border:1px solid rgba(251,113,133,0.4); padding:5px 11px; font-size:0.76rem;" onclick="deleteBatchConfirm(${b.id}, ${isSim})" title="Eliminar registro">
-                            <i class="fas fa-trash-alt"></i> ${isSim ? 'Limpiar Prueba' : 'Eliminar'}
-                        </button>
+                        </a>
+                        <span style="display:inline-flex; align-items:center; gap:4px; background:rgba(16,185,129,0.12); color:#6EE7B7; border:1px solid rgba(52,211,153,0.3); font-size:0.72rem; font-weight:700; padding:4px 9px; border-radius:6px;" title="Los lotes oficiales emitidos o firmados son inmutables bajo Ley N° 19.799">
+                            <i class="fas fa-lock"></i> Inmutable
+                        </span>` : `
+                        <button type="button" class="btn-cta" style="background:rgba(244,63,94,0.2); color:#FECDD3 !important; border:1px solid rgba(251,113,133,0.4); padding:5px 11px; font-size:0.76rem;" onclick="deleteBatchConfirm(${b.id}, ${isSim})" title="Limpiar lote piloto de simulación">
+                            <i class="fas fa-trash-alt"></i> Limpiar Prueba
+                        </button>`}
                     </td>
                 </tr>
             `}).join('');

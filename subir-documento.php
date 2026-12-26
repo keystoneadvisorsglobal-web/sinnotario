@@ -999,9 +999,12 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
                     <h2>
                         Paso 1: Sube tu Documento PDF
                     </h2>
-                    <p style="font-size: 0.96rem; color: #CBD5E1; margin-bottom: 1.5rem;">
-                        Arrastra o selecciona tu archivo PDF (hasta 20 MB). Se sellará con huella criptográfica SHA-256 inmutable.
+                    <p style="font-size: 0.96rem; color: #CBD5E1; margin-bottom: 1rem;">
+                        Arrastra o selecciona tu archivo PDF sin contraseña (máx. 15 MB). Se sellará con huella criptográfica SHA-256 inmutable bajo la Ley N° 19.799.
                     </p>
+                    <div style="background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.28); border-radius:10px; padding:0.7rem 0.95rem; margin-bottom:1.25rem; font-size:0.82rem; color:#E2E8F0; line-height:1.45;">
+                        <i class="fas fa-info-circle" style="color:#7DD3FC;"></i> <strong>Consideraciones importantes:</strong> El contenido legal del PDF es responsabilidad de quien lo sube; SinNotario certifica su integridad y las firmas. Si eliges <strong>Firma Avanzada (FEA)</strong>, cada firmante requerirá su <strong>ClaveÚnica vigente y PIN</strong> en FirmaYa.
+                    </div>
 
                     <div class="dropzone-box" id="dropzoneBox" onclick="document.getElementById('fileUploadInput').click()">
                         <div style="width:64px; height:64px; border-radius:18px; background:rgba(56,189,248,0.18); border:1px solid rgba(125,211,252,0.45); display:flex; align-items:center; justify-content:center; margin:0 auto 1rem; color:#7DD3FC; font-size:1.75rem;">
@@ -1015,6 +1018,9 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
                         </p>
                         <input type="file" id="fileUploadInput" accept="application/pdf" style="display: none;" onchange="handleSelectedPdf(this.files[0])">
                     </div>
+
+                    <!-- Aviso dinámico de validación PDF (cifrado, escaneado, peso) -->
+                    <div id="pdfValidationNotice" style="display:none; margin-top:1rem; padding:0.8rem 1rem; border-radius:12px; font-size:0.86rem; line-height:1.45;"></div>
 
                     <!-- Info del archivo cargado -->
                     <div id="fileLoadedDetails" style="display:none; margin-top: 1.5rem; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(52, 211, 153, 0.45); border-radius: 16px; padding: 1.35rem;">
@@ -1544,9 +1550,62 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
         }
 
         async function handleSelectedPdf(file) {
-            if (!file || file.type !== 'application/pdf') {
-                alert('Por favor selecciona un archivo en formato PDF.');
+            const noticeEl = document.getElementById('pdfValidationNotice');
+            if (noticeEl) { noticeEl.style.display = 'none'; noticeEl.innerHTML = ''; }
+
+            if (!file || (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf'))) {
+                alert('Por favor selecciona un archivo en formato PDF válido.');
                 return;
+            }
+
+            const MAX_BYTES = 15 * 1024 * 1024;
+            if (file.size > MAX_BYTES) {
+                alert(`El archivo supera el límite máximo permitido de 15 MB (pesa ${(file.size / 1024 / 1024).toFixed(2)} MB). Comprímelo antes de subirlo.`);
+                return;
+            }
+
+            // Validar estructura PDF, contraseña/cifrado y detectar PDF escaneado mediante PDF.js
+            let arrayBuffer;
+            try {
+                arrayBuffer = await file.arrayBuffer();
+            } catch (eRead) {
+                alert('No se pudo leer el archivo PDF seleccionado.');
+                return;
+            }
+
+            const headBytes = new TextDecoder('latin1').decode(arrayBuffer.slice(0, 8));
+            if (!headBytes.startsWith('%PDF')) {
+                alert('El archivo seleccionado no corresponde a un documento PDF legítimo.');
+                return;
+            }
+
+            if (window.pdfjsLib) {
+                try {
+                    const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer.slice(0) }).promise;
+                    if (!pdfDoc || pdfDoc.numPages < 1) {
+                        alert('El archivo PDF no contiene páginas legibles.');
+                        return;
+                    }
+                    try {
+                        const page1 = await pdfDoc.getPage(1);
+                        const txtContent = await page1.getTextContent();
+                        const extractedLen = (txtContent.items || []).map(i => i.str || '').join('').trim().length;
+                        if (extractedLen < 10 && noticeEl) {
+                            noticeEl.style.display = 'block';
+                            noticeEl.style.background = 'rgba(245, 158, 11, 0.14)';
+                            noticeEl.style.border = '1px solid rgba(251, 191, 36, 0.45)';
+                            noticeEl.style.color = '#FDE68A';
+                            noticeEl.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <strong>PDF escaneado o sin capa de texto detectado:</strong> Puedes firmarlo electrónicamente sin inconvenientes, pero el análisis automático de cláusulas (Smart Legal Check IA) no podrá leer texto de imágenes sin OCR.';
+                        }
+                    } catch (_) { /* Ignorar error menor de texto */ }
+                } catch (pdfErr) {
+                    if (pdfErr && (pdfErr.name === 'PasswordException' || String(pdfErr.message || '').toLowerCase().includes('password'))) {
+                        alert('Este archivo PDF está protegido con contraseña. Por favor quita la clave antes de subirlo para poder estampar la firma electrónica.');
+                    } else {
+                        alert('El archivo PDF está dañado o tiene un formato no compatible. Exporta el documento nuevamente como PDF estándar.');
+                    }
+                    return;
+                }
             }
 
             currentUploadedFile = file;
@@ -1563,7 +1622,6 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
 
             // Cómputo SHA-256 local
             try {
-                const arrayBuffer = await file.arrayBuffer();
                 const hashBuffer = await crypto.subtle.digest('SHA-256', arrayBuffer);
                 const hashArray = Array.from(new Uint8Array(hashBuffer));
                 currentCalculatedHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
@@ -2469,36 +2527,47 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
                 // Convertir archivo a Base64
                 const reader = new FileReader();
                 reader.readAsDataURL(currentUploadedFile);
+                reader.onerror = function () {
+                    alert('No se pudo leer el archivo PDF seleccionado.');
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-paper-plane"></i> Emitir y Enviar a Firmar';
+                };
                 reader.onload = async function () {
-                    const base64Data = reader.result.split(',')[1];
-                    const docTitle = document.getElementById('customDocTitle').value.trim() || currentUploadedFile.name;
+                    try {
+                        const base64Data = reader.result.split(',')[1];
+                        const docTitle = document.getElementById('customDocTitle').value.trim() || currentUploadedFile.name;
 
-                    const payload = {
-                        action: 'upload_custom_document',
-                        titulo: docTitle,
-                        tipo_firma: chosenTipoFirma,
-                        file_name: currentUploadedFile.name,
-                        pdf_base64: base64Data,
-                        sha256: currentCalculatedHash,
-                        signers: signers,
-                        audit_ai: document.getElementById('chkSmartLegalCheck').checked
-                    };
+                        const payload = {
+                            action: 'upload_custom_document',
+                            titulo: docTitle,
+                            tipo_firma: chosenTipoFirma,
+                            file_name: currentUploadedFile.name,
+                            pdf_base64: base64Data,
+                            sha256: currentCalculatedHash,
+                            signers: signers,
+                            audit_ai: document.getElementById('chkSmartLegalCheck').checked
+                        };
 
-                    const response = await fetch('api/index.php?action=upload_custom_document', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
+                        const response = await fetch('api/index.php?action=upload_custom_document', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
 
-                    const json = await response.json();
+                        const json = await response.json();
 
-                    if (json.success && json.data) {
-                        const docId = json.data.document_id;
-                        const vCode = json.data.codigo_verificacion;
-                        pendingSubirDraft = { docId: docId, vCode: vCode, tipoFirma: chosenTipoFirma };
-                        await dispatchSubirGatewayPayment(docId, vCode, btn);
-                    } else {
-                        alert('Error al procesar el documento: ' + (json.error || 'Respuesta inválida del servidor'));
+                        if (json.success && json.data) {
+                            const docId = json.data.document_id;
+                            const vCode = json.data.codigo_verificacion;
+                            pendingSubirDraft = { docId: docId, vCode: vCode, tipoFirma: chosenTipoFirma };
+                            await dispatchSubirGatewayPayment(docId, vCode, btn);
+                        } else {
+                            alert('Error al procesar el documento: ' + (json.error || 'Respuesta inválida del servidor'));
+                            btn.disabled = false;
+                            btn.innerHTML = '<i class="fas fa-paper-plane"></i> Emitir y Enviar a Firmar';
+                        }
+                    } catch (errInner) {
+                        alert('Error de comunicación al subir el PDF: ' + errInner.message);
                         btn.disabled = false;
                         btn.innerHTML = '<i class="fas fa-paper-plane"></i> Emitir y Enviar a Firmar';
                     }

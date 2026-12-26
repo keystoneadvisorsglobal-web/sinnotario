@@ -1405,6 +1405,18 @@ class B2BService {
             throw new Exception("El archivo proporcionado no es un documento PDF válido.");
         }
 
+        if (strlen($binaryPdf) > 15 * 1024 * 1024) {
+            throw new Exception("El archivo PDF supera el tamaño máximo permitido de 15 MB. Comprímelo antes de emitir.");
+        }
+
+        if (preg_match('/\/Encrypt\b/', $binaryPdf)) {
+            throw new Exception("El archivo PDF está protegido con contraseña o cifrado. Quita la clave antes de emitir el lote.");
+        }
+
+        if (!preg_match('/\/Type\s*\/Page\b/', $binaryPdf) && !preg_match('/\/Count\s+[1-9]/', $binaryPdf)) {
+            throw new Exception("El archivo PDF no contiene páginas legibles o se encuentra dañado.");
+        }
+
         $pdfSha256 = hash('sha256', $binaryPdf);
         $totalWorkers = count($workers);
         if ($totalWorkers === 0) {
@@ -1702,7 +1714,8 @@ class B2BService {
     }
 
     /**
-     * Elimina un lote de simulación o lote no firmado para limpiar la vista e historial
+     * Elimina EXCLUSIVAMENTE un lote piloto de simulación sin firmas registradas.
+     * Bloquea cualquier eliminación de lotes oficiales o documentos ya firmados (parcial o totalmente).
      */
     public static function deleteBatch($batchId, $companyId) {
         $pdo = Database::getInstance();
@@ -1714,6 +1727,11 @@ class B2BService {
             throw new Exception("Lote no encontrado o no pertenece a la empresa.");
         }
 
+        // Blindaje 1: Solo se permite limpiar lotes de simulación/piloto
+        if (strtoupper((string)($batch['status'] ?? '')) !== 'SIMULACION') {
+            throw new Exception("Por integridad legal y probatoria, no se pueden eliminar lotes oficiales emitidos. Solo es posible limpiar lotes piloto de simulación.");
+        }
+
         // Obtener documentos asociados
         $stmtDocs = $pdo->prepare("SELECT document_id FROM b2b_batch_items WHERE batch_id = ? AND document_id IS NOT NULL");
         $stmtDocs->execute([$batchId]);
@@ -1721,7 +1739,25 @@ class B2BService {
 
         if (!empty($docIds)) {
             $inClause = implode(',', array_map('intval', $docIds));
-            // Eliminar firmantes y documentos generados en simulación
+
+            // Blindaje 2: Jamás eliminar si algún documento tiene estado firmado o al menos 1 firma estampada
+            $signedDocs = (int)$pdo->query("
+                SELECT COUNT(*) FROM documents
+                WHERE id IN ($inClause)
+                  AND UPPER(COALESCE(estado, '')) IN ('FIRMADO', 'FIRMADO_PARCIAL', 'PARCIAL', 'COMPLETADO', 'SIGNED', 'PARTIAL', 'COMPLETED')
+            ")->fetchColumn();
+
+            $signedSigners = (int)$pdo->query("
+                SELECT COUNT(*) FROM document_signers
+                WHERE document_id IN ($inClause)
+                  AND (UPPER(COALESCE(estado_firma, '')) = 'FIRMADO' OR fecha_firma IS NOT NULL)
+            ")->fetchColumn();
+
+            if ($signedDocs > 0 || $signedSigners > 0) {
+                throw new Exception("Operación bloqueada: el lote contiene documentos con al menos una firma registrada y son inmutables bajo Ley N° 19.799.");
+            }
+
+            // Eliminar firmantes y documentos generados en simulación sin firmas
             $pdo->exec("DELETE FROM document_signers WHERE document_id IN ($inClause)");
             $pdo->exec("DELETE FROM documents WHERE id IN ($inClause)");
         }
