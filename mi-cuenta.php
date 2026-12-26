@@ -846,9 +846,6 @@ if ($vaultCompRow) {
                 <a href="mi-cuenta.php" class="sn-nav-item active">
                     <i class="fas fa-vault" style="color:#0284C7;"></i> Mi Bóveda
                 </a>
-                <a href="empresas.php" class="sn-nav-item">
-                    <i class="fas fa-building" style="color:#FBBF24;"></i> Suite Empresas B2B
-                </a>
             </nav>
 
             <div class="portal-user-badge">
@@ -878,9 +875,6 @@ if ($vaultCompRow) {
                 <p>Monitorea tus instrumentos legales, el estado de tus comparecientes en tiempo real, tus comprobantes electrónicos SII y descarga copias certificadas bajo la Ley N° 19.799.</p>
             </div>
             <div class="portal-hero-actions">
-                <a href="empresas.php" class="btn-b2b-gold">
-                    <i class="fas fa-building"></i> Portal Empresas B2B
-                </a>
                 <a href="/#catalogo" class="btn-new-doc">
                     <i class="fas fa-pen-nib"></i> Redactar Trámite
                 </a>
@@ -1023,13 +1017,10 @@ if ($vaultCompRow) {
                         </div>
                     </div>
 
-                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div style="display:flex; justify-content:flex-start; align-items:center; flex-wrap:wrap; gap:12px;">
                         <button type="submit" id="btnSaveProfile" class="btn-new-doc" style="border:none; cursor:pointer;">
                             <i class="fas fa-save"></i> Guardar Cambios
                         </button>
-                        <a href="empresas.php" class="btn-b2b-gold">
-                            <i class="fas fa-building"></i> Abrir Suite Empresas B2B
-                        </a>
                     </div>
                 </form>
             </div>
