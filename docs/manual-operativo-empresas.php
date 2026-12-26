@@ -5,6 +5,26 @@
  * Generación imprimible y descargable a PDF vía browser nativo / descarga
  */
 require_once __DIR__ . '/../config/app.php';
+require_once __DIR__ . '/../database/Database.php';
+require_once __DIR__ . '/../src/Services/AuthService.php';
+
+$currentUser = AuthService::getCurrentUser();
+if (empty($currentUser)) {
+    $nextUrl = '/docs/manual-operativo-empresas.php' . (!empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : '');
+    header('Location: /login.php?next=' . urlencode($nextUrl));
+    exit;
+}
+
+if (($currentUser['role'] ?? '') !== 'admin') {
+    $pdoAuthCheck = Database::getInstance();
+    $stmtCompCheck = $pdoAuthCheck->prepare("SELECT id FROM companies WHERE user_id = ? OR (? != '' AND rut = ?) LIMIT 1");
+    $empRutCheck = trim((string)($currentUser['empresa_rut'] ?? ''));
+    $stmtCompCheck->execute([$currentUser['id'], $empRutCheck, $empRutCheck]);
+    if (!$stmtCompCheck->fetchColumn()) {
+        header('Location: /empresas.php');
+        exit;
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
