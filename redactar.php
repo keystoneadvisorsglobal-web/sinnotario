@@ -2183,6 +2183,12 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
             const emailA = document.getElementById('f_parte_a_email');
             const rutAEl = document.getElementById('f_parte_a_rut');
             const telAEl = document.getElementById('f_parte_a_telefono');
+            const tipoDocAEl = document.getElementById('f_parte_a_tipo_doc');
+            const userTipoDoc = <?= json_encode(strtoupper($currentUser['tipo_documento'] ?? 'RUT') === 'PASAPORTE' ? 'PASAPORTE' : 'RUT') ?>;
+            if (tipoDocAEl && userTipoDoc === 'PASAPORTE') {
+                tipoDocAEl.value = 'PASAPORTE';
+                if (typeof changeParteADocType === 'function') changeParteADocType();
+            }
             if (nomA && <?= json_encode($prefillPersonNombre !== '') ?>) nomA.value = <?= json_encode($prefillPersonNombre) ?>;
             if (emailA && <?= json_encode($prefillPersonEmail !== '') ?>) emailA.value = <?= json_encode($prefillPersonEmail) ?>;
             if (rutAEl && <?= json_encode($prefillPersonRut !== '') ?>) rutAEl.value = <?= json_encode($prefillPersonRut) ?>;
