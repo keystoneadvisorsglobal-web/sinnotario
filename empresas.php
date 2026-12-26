@@ -4194,11 +4194,14 @@ if ($externalRef || $orderIdParam) {
                     } else {
                         container.innerHTML = docs.map(d => {
                             const isSigned = !!d.is_fully_signed || d.estado_real === 'FIRMADO';
+                            const isUnlinked = d.estado_real === 'SIN_PDF_B2B';
                             const totalS = parseInt(d.total_signers || 0, 10);
                             const signedS = parseInt(d.signed_count || 0, 10);
-                            const statusBadge = isSigned
-                                ? `<span style="background:rgba(16,185,129,0.18); color:#6EE7B7; border:1px solid rgba(52,211,153,0.4); font-weight:800; font-size:0.72rem; padding:2px 8px; border-radius:999px;"><i class="fas fa-check-circle"></i> FIRMADO COMPLETO</span>`
-                                : `<span style="background:rgba(245,158,11,0.18); color:#FCD34D; border:1px solid rgba(251,191,36,0.4); font-weight:800; font-size:0.72rem; padding:2px 8px; border-radius:999px;"><i class="fas fa-clock"></i> PENDIENTE (${signedS}/${totalS || 2} firmas)</span>`;
+                            const statusBadge = isUnlinked
+                                ? `<span style="background:rgba(148,163,184,0.18); color:#CBD5E1; border:1px solid rgba(148,163,184,0.35); font-weight:700; font-size:0.72rem; padding:2px 8px; border-radius:999px;"><i class="fas fa-info-circle"></i> SIN PDF EMITIDO</span>`
+                                : (isSigned
+                                    ? `<span style="background:rgba(16,185,129,0.18); color:#6EE7B7; border:1px solid rgba(52,211,153,0.4); font-weight:800; font-size:0.72rem; padding:2px 8px; border-radius:999px;"><i class="fas fa-check-circle"></i> FIRMADO COMPLETO</span>`
+                                    : `<span style="background:rgba(245,158,11,0.18); color:#FCD34D; border:1px solid rgba(251,191,36,0.4); font-weight:800; font-size:0.72rem; padding:2px 8px; border-radius:999px;"><i class="fas fa-clock"></i> PENDIENTE (${signedS}/${totalS || 2} firmas)</span>`);
 
                             const signersHtml = Array.isArray(d.signers) && d.signers.length > 0
                                 ? `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">` + d.signers.map(s => {
