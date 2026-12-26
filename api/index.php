@@ -1564,6 +1564,55 @@ try {
             jsonResponse(true, $detail);
             break;
 
+        // 25b. Actualizar Datos de Empresa y Representante Legal (SOL-0522)
+        case 'b2b_update_company':
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+                jsonResponse(false, null, 'Método no permitido', 405);
+            }
+            $currUserUpd = AuthService::getCurrentUser();
+            if (empty($currUserUpd)) {
+                jsonResponse(false, null, 'Debes iniciar sesión para actualizar los datos de la empresa.', 401);
+            }
+            $inputUpd = json_decode(file_get_contents('php://input'), true) ?: [];
+            $compIdUpd = (int)($inputUpd['company_id'] ?? 0);
+            $razonUpd = trim((string)($inputUpd['razon_social'] ?? ''));
+            $rutUpd = trim((string)($inputUpd['rut'] ?? ''));
+            $giroUpd = trim((string)($inputUpd['giro'] ?? ''));
+            $repNomUpd = trim((string)($inputUpd['rep_legal_nombre'] ?? ''));
+            $repRutUpd = trim((string)($inputUpd['rep_legal_rut'] ?? ''));
+            $repEmailUpd = trim((string)($inputUpd['rep_legal_email'] ?? ''));
+
+            if ($compIdUpd <= 0 || $razonUpd === '' || $rutUpd === '' || $repNomUpd === '') {
+                jsonResponse(false, null, 'Razón social, RUT de empresa y nombre del representante son obligatorios.', 400);
+            }
+
+            if (($currUserUpd['role'] ?? '') !== 'admin') {
+                $stmtChkOwn = $pdo->prepare("SELECT id FROM companies WHERE id = ? AND (user_id = ? OR (? != '' AND rut = ?)) LIMIT 1");
+                $rutSes = trim((string)($currUserUpd['empresa_rut'] ?? ''));
+                $stmtChkOwn->execute([$compIdUpd, $currUserUpd['id'], $rutSes, $rutSes]);
+                if (!$stmtChkOwn->fetchColumn()) {
+                    jsonResponse(false, null, 'No tienes permisos para modificar esta empresa.', 403);
+                }
+            }
+
+            $stmtUpdComp = $pdo->prepare("
+                UPDATE companies
+                SET razon_social = ?, rut = ?, giro = ?,
+                    rep_legal_nombre = ?, rep_legal_rut = ?, rep_legal_email = ?,
+                    updated_at = datetime('now')
+                WHERE id = ?
+            ");
+            $stmtUpdComp->execute([$razonUpd, $rutUpd, $giroUpd, $repNomUpd, $repRutUpd, $repEmailUpd, $compIdUpd]);
+
+            // Sincronizar también en users si corresponde al usuario dueño
+            $stmtUpdUser = $pdo->prepare("UPDATE users SET empresa_razon_social = ?, empresa_rut = ? WHERE id = (SELECT user_id FROM companies WHERE id = ?)");
+            $stmtUpdUser->execute([$razonUpd, $rutUpd, $compIdUpd]);
+
+            $stmtGetComp = $pdo->prepare("SELECT * FROM companies WHERE id = ?");
+            $stmtGetComp->execute([$compIdUpd]);
+            jsonResponse(true, $stmtGetComp->fetch(PDO::FETCH_ASSOC));
+            break;
+
         // 26. Guardar / Actualizar Plantilla Propia de Empresa (Paso 2)
         case 'b2b_save_company_template':
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

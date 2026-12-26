@@ -2986,6 +2986,14 @@ if ($externalRef || $orderIdParam) {
 
         function openCompanyModal() {
             if (typeof currentCompany === 'object' && currentCompany) {
+                const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; };
+                setVal('cfgRazonSocial', currentCompany.razon_social || '');
+                setVal('cfgRutEmpresa', currentCompany.rut || '');
+                setVal('cfgGiro', currentCompany.giro || '');
+                setVal('cfgRepNombre', currentCompany.rep_legal_nombre || '');
+                setVal('cfgRepRut', currentCompany.rep_legal_rut || '');
+                setVal('cfgRepEmail', currentCompany.rep_legal_email || '');
+
                 const fes = parseInt(currentCompany.saldo_firmas_prepago || 0, 10);
                 const fea = parseInt(currentCompany.saldo_firmas_fea || 0, 10);
                 const used = parseInt(currentCompany.firmas_utilizadas || 0, 10);
@@ -3003,16 +3011,40 @@ if ($externalRef || $orderIdParam) {
             document.getElementById('companyModal').style.display = 'none';
         }
 
-        function saveCompanyData(e) {
+        async function saveCompanyData(e) {
             e.preventDefault();
-            currentCompany.razon_social = document.getElementById('cfgRazonSocial').value.trim();
-            currentCompany.rut = document.getElementById('cfgRutEmpresa').value.trim();
-            currentCompany.rep_legal_nombre = document.getElementById('cfgRepNombre').value.trim();
-            currentCompany.rep_legal_rut = document.getElementById('cfgRepRut').value.trim();
-            currentCompany.rep_legal_email = document.getElementById('cfgRepEmail').value.trim();
-            updateCompanyUI();
-            closeCompanyModal();
-            alert("Datos de la empresa actualizados para los próximos lotes.");
+            const payload = {
+                company_id: (currentCompany && currentCompany.id) ? currentCompany.id : 0,
+                razon_social: document.getElementById('cfgRazonSocial').value.trim(),
+                rut: document.getElementById('cfgRutEmpresa').value.trim(),
+                giro: document.getElementById('cfgGiro').value.trim(),
+                rep_legal_nombre: document.getElementById('cfgRepNombre').value.trim(),
+                rep_legal_rut: document.getElementById('cfgRepRut').value.trim(),
+                rep_legal_email: document.getElementById('cfgRepEmail').value.trim()
+            };
+
+            try {
+                const res = await fetch('api/index.php?action=b2b_update_company', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const json = await res.json();
+                if (!json.success) {
+                    alert("Error al guardar configuración: " + (json.error || 'Error desconocido'));
+                    return;
+                }
+                if (json.data) {
+                    currentCompany = Object.assign({}, currentCompany, json.data);
+                } else {
+                    currentCompany = Object.assign({}, currentCompany, payload);
+                }
+                updateCompanyUI();
+                closeCompanyModal();
+                alert("✅ Datos de la empresa y representante legal guardados correctamente.");
+            } catch (err) {
+                alert("Error de conexión al guardar configuración: " + err.message);
+            }
         }
 
         let cachedCompanyTemplates = [];
