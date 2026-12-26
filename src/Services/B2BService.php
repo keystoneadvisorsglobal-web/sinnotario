@@ -743,7 +743,8 @@ class B2BService {
         }
 
         $stmtDocs = $pdo->prepare("
-            SELECT d.*, doc.codigo_verificacion, doc.pdf_sha256 as doc_sha, doc.pdf_r2_key as doc_r2
+            SELECT d.*, doc.codigo_verificacion, doc.pdf_sha256 as doc_sha, doc.pdf_r2_key as doc_r2,
+                   doc.estado as doc_estado, doc.tipo_firma as doc_tipo_firma
             FROM worker_documents d
             LEFT JOIN documents doc ON d.document_id = doc.id
             WHERE d.worker_folder_id = ?
@@ -751,6 +752,37 @@ class B2BService {
         ");
         $stmtDocs->execute([$folderId]);
         $docs = $stmtDocs->fetchAll(PDO::FETCH_ASSOC);
+
+        $stmtSigners = $pdo->prepare("
+            SELECT rol_firmante, nombre_completo, estado_firma, fecha_firma, metodo_firma
+            FROM document_signers
+            WHERE document_id = ?
+            ORDER BY orden_firma ASC, id ASC
+        ");
+
+        foreach ($docs as &$docRow) {
+            $signers = [];
+            if (!empty($docRow['document_id'])) {
+                $stmtSigners->execute([$docRow['document_id']]);
+                $signers = $stmtSigners->fetchAll(PDO::FETCH_ASSOC);
+            }
+            $totalS = count($signers);
+            $signedS = 0;
+            foreach ($signers as $sg) {
+                if (($sg['estado_firma'] ?? '') === 'FIRMADO') {
+                    $signedS++;
+                }
+            }
+            $docEstado = (string)($docRow['doc_estado'] ?? '');
+            $isAllSigned = ($docEstado === 'COMPLETADO') || ($totalS > 0 && $signedS === $totalS);
+
+            $docRow['signers'] = $signers;
+            $docRow['signed_count'] = $signedS;
+            $docRow['total_signers'] = $totalS;
+            $docRow['is_fully_signed'] = $isAllSigned;
+            $docRow['estado_real'] = $isAllSigned ? 'FIRMADO' : ($signedS > 0 ? 'FIRMA_PARCIAL' : 'PENDIENTE_FIRMA');
+        }
+        unset($docRow);
 
         return [
             'folder' => $folder,
