@@ -901,9 +901,6 @@ if ($externalRef || $orderIdParam) {
                         <i class="fas fa-sign-in-alt" style="color:#0284C7;"></i> Acceso Empresas
                     </a>
                 <?php else: ?>
-                    <a href="mi-cuenta.php" class="sn-btn-glass sn-hide-sm" title="Ir a Modo Personal">
-                        <i class="fas fa-user" style="color:#7DD3FC;"></i> Modo Personal
-                    </a>
                     <a href="api/index.php?action=auth_logout" class="sn-btn-glass" style="border-color:rgba(251,113,133,0.45); color:#FECDD3 !important;" title="Cerrar Sesión Corporativa">
                         <i class="fas fa-sign-out-alt" style="color:#FB7185;"></i> Salir
                     </a>
