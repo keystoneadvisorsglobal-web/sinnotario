@@ -29,22 +29,21 @@ $userEmpresaRut = htmlspecialchars($currentUser['empresa_rut'] ?? '');
 $userNombreForm = $currentUser['nombre'] ?? '';
 $userApellidoForm = $currentUser['apellido'] ?? '';
 
-if ($isB2bUser) {
-    require_once __DIR__ . '/database/Database.php';
-    $pdoVaultComp = Database::getInstance();
-    $stmtVaultComp = $pdoVaultComp->prepare("SELECT razon_social, rut, rep_legal_nombre, rep_legal_rut FROM companies WHERE user_id = ? OR (? != '' AND rut = ?) LIMIT 1");
-    $empRutRaw = trim((string)($currentUser['empresa_rut'] ?? ''));
-    $stmtVaultComp->execute([$currentUser['id'], $empRutRaw, $empRutRaw]);
-    $vaultCompRow = $stmtVaultComp->fetch(PDO::FETCH_ASSOC);
-    if ($vaultCompRow) {
-        if (!empty($vaultCompRow['razon_social'])) $userEmpresaNombre = htmlspecialchars($vaultCompRow['razon_social']);
-        if (!empty($vaultCompRow['rut'])) $userEmpresaRut = htmlspecialchars($vaultCompRow['rut']);
-        if (!empty($vaultCompRow['rep_legal_rut'])) $userRut = htmlspecialchars($vaultCompRow['rep_legal_rut']);
-        if (!empty($vaultCompRow['rep_legal_nombre'])) {
-            $partsRep = preg_split('/\s+/', trim($vaultCompRow['rep_legal_nombre']), 2);
-            $userNombreForm = $partsRep[0] ?? $userNombreForm;
-            $userApellidoForm = $partsRep[1] ?? '';
-        }
+require_once __DIR__ . '/database/Database.php';
+$pdoVaultComp = Database::getInstance();
+$stmtVaultComp = $pdoVaultComp->prepare("SELECT razon_social, rut, rep_legal_nombre, rep_legal_rut FROM companies WHERE user_id = ? OR (? != '' AND rut = ?) OR (? != '' AND LOWER(rep_legal_email) = LOWER(?)) LIMIT 1");
+$empRutRaw = trim((string)($currentUser['empresa_rut'] ?? ''));
+$empEmailRaw = trim((string)($currentUser['email'] ?? ''));
+$stmtVaultComp->execute([$currentUser['id'], $empRutRaw, $empRutRaw, $empEmailRaw, $empEmailRaw]);
+$vaultCompRow = $stmtVaultComp->fetch(PDO::FETCH_ASSOC);
+if ($vaultCompRow) {
+    if (!empty($vaultCompRow['razon_social'])) $userEmpresaNombre = htmlspecialchars($vaultCompRow['razon_social']);
+    if (!empty($vaultCompRow['rut'])) $userEmpresaRut = htmlspecialchars($vaultCompRow['rut']);
+    if (empty($userRut) && !empty($vaultCompRow['rep_legal_rut'])) $userRut = htmlspecialchars($vaultCompRow['rep_legal_rut']);
+    if (!empty($vaultCompRow['rep_legal_nombre']) && ($userNombreForm === '' || strcasecmp(trim($userNombreForm . ' ' . $userApellidoForm), 'test keystone') === 0)) {
+        $partsRep = preg_split('/\s+/', trim($vaultCompRow['rep_legal_nombre']), 2);
+        $userNombreForm = $partsRep[0] ?? $userNombreForm;
+        $userApellidoForm = $partsRep[1] ?? '';
     }
 }
 ?>

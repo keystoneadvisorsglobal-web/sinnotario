@@ -15,9 +15,10 @@ $slug = isset($_GET['slug']) ? trim($_GET['slug']) : (isset($_GET['doc']) ? trim
 $pdo = Database::getInstance();
 
 if ($currentUser) {
-    $stmtUc = $pdo->prepare("SELECT razon_social, rut, rep_legal_nombre, rep_legal_rut, rep_legal_email FROM companies WHERE user_id = ? OR (? != '' AND rut = ?) LIMIT 1");
+    $stmtUc = $pdo->prepare("SELECT razon_social, rut, rep_legal_nombre, rep_legal_rut, rep_legal_email FROM companies WHERE user_id = ? OR (? != '' AND rut = ?) OR (? != '' AND LOWER(rep_legal_email) = LOWER(?)) LIMIT 1");
     $uEmpRut = trim((string)($currentUser['empresa_rut'] ?? ''));
-    $stmtUc->execute([$currentUser['id'], $uEmpRut, $uEmpRut]);
+    $uEmpEmail = trim((string)($currentUser['email'] ?? ''));
+    $stmtUc->execute([$currentUser['id'], $uEmpRut, $uEmpRut, $uEmpEmail, $uEmpEmail]);
     $userCompanyInfo = $stmtUc->fetch(PDO::FETCH_ASSOC) ?: null;
 }
 
