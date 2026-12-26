@@ -1179,12 +1179,19 @@ try {
 
                 $mySignerToken = null;
                 $mySignerStatus = null;
+                $mySignerRole = null;
                 foreach ($signersRows as &$sr) {
                     $srEmail = strtolower(trim((string)($sr['email'] ?? '')));
                     $srRutNorm = preg_replace('/[^0-9K]/', '', strtoupper((string)($sr['rut'] ?? '')));
-                    if (($userEmail !== '' && $srEmail === $userEmail) || ($userRutNorm !== '' && $srRutNorm === $userRutNorm)) {
-                        $mySignerToken = $sr['token_acceso'] ?? null;
-                        $mySignerStatus = $sr['estado_firma'] ?? null;
+                    $matchesByRut = ($userRutNorm !== '' && $srRutNorm !== '' && $srRutNorm === $userRutNorm);
+                    $matchesByEmail = ($userRutNorm === '' || $srRutNorm === '') && ($userEmail !== '' && $srEmail === $userEmail);
+                    if ($matchesByRut || $matchesByEmail) {
+                        // Si ya encontramos un rol pendiente propio, priorizarlo; si ya firmamos y no hay otro match por RUT, conservar
+                        if ($mySignerStatus === null || $sr['estado_firma'] !== 'FIRMADO') {
+                            $mySignerToken = $sr['token_acceso'] ?? null;
+                            $mySignerStatus = $sr['estado_firma'] ?? null;
+                            $mySignerRole = $sr['rol_firmante'] ?? null;
+                        }
                     }
                     unset($sr['token_acceso']); // No exponer tokens ajenos en la lista
                 }
@@ -1193,6 +1200,7 @@ try {
                 $doc['signers'] = $signersRows;
                 $doc['my_signer_token'] = $mySignerToken;
                 $doc['my_signer_status'] = $mySignerStatus;
+                $doc['my_signer_role'] = $mySignerRole;
                 $doc['is_b2b_doc'] = (strpos((string)($doc['codigo_verificacion'] ?? ''), 'SN-B2B-') === 0);
 
                 // SOL-0502: Vincular orden pagada (si existe) para acceso directo a Comprobante SII desde Mi Bóveda
