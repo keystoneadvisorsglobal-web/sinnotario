@@ -19,12 +19,14 @@ class PdfContractGenerator extends FPDF {
     private $docTitle;
     private $qrTempPath;
     private $isSimulation;
+    private $activeHost;
 
     public function __construct($verificationCode, $docTitle, $isSimulation = false) {
         parent::__construct('P', 'mm', 'Letter');
         $this->verificationCode = $verificationCode;
         $this->docTitle = utf8_decode($docTitle);
         $this->isSimulation = (bool)$isSimulation;
+        $this->activeHost = self::resolveActiveHost();
         $this->SetMargins(20, 22, 20);
         $this->SetAutoPageBreak(true, 25);
 
@@ -32,8 +34,18 @@ class PdfContractGenerator extends FPDF {
         $this->generateQRCode();
     }
 
+    private static function resolveActiveHost() {
+        $host = trim((string)($_SERVER['HTTP_HOST'] ?? ''));
+        if ($host !== '') {
+            return preg_replace('/:\d+$/', '', $host);
+        }
+        $appUrl = getenv('APP_URL') ?: 'https://sinnotario.cl';
+        $parsed = parse_url($appUrl, PHP_URL_HOST);
+        return $parsed ?: 'sinnotario.cl';
+    }
+
     private function generateQRCode() {
-        $verifyUrl = "https://sinnotario.cl/#verificar?code=" . urlencode($this->verificationCode);
+        $verifyUrl = "https://" . $this->activeHost . "/verificar.php?code=" . urlencode($this->verificationCode);
         $tempDir = sys_get_temp_dir();
         $this->qrTempPath = $tempDir . '/qr_' . $this->verificationCode . '.png';
         QRcode::png($verifyUrl, $this->qrTempPath, QR_ECLEVEL_M, 3, 2);
@@ -76,7 +88,7 @@ class PdfContractGenerator extends FPDF {
         $this->SetX(38);
         $this->SetFont('Arial', 'B', 7);
         $this->SetTextColor(15, 42, 74);
-        $this->Cell(120, 3.5, utf8_decode('Documento Electrónico Válido - Valídalo en sinnotario.cl/#verificar'), 0, 0, 'L');
+        $this->Cell(120, 3.5, utf8_decode('Documento Electrónico Válido - Valídalo en ' . $this->activeHost . '/verificar.php'), 0, 0, 'L');
         
         $this->SetFont('Arial', '', 7);
         $this->SetTextColor(100, 116, 139);
