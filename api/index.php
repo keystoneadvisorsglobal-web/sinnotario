@@ -1594,9 +1594,10 @@ try {
                 jsonResponse(false, null, 'ID de empresa requerido', 400);
             }
             if (($currUserWf['role'] ?? '') !== 'admin') {
-                $stmtOwnComp = $pdo->prepare("SELECT id FROM companies WHERE id = ? AND (user_id = ? OR (? != '' AND rut = ?)) LIMIT 1");
+                $stmtOwnComp = $pdo->prepare("SELECT id FROM companies WHERE id = ? AND (user_id = ? OR (? != '' AND rut = ?) OR LOWER(rep_legal_email) = LOWER(?)) LIMIT 1");
                 $rutWf = trim((string)($currUserWf['empresa_rut'] ?? ''));
-                $stmtOwnComp->execute([$companyId, $currUserWf['id'], $rutWf, $rutWf]);
+                $emailWf = trim((string)($currUserWf['email'] ?? ''));
+                $stmtOwnComp->execute([$companyId, $currUserWf['id'], $rutWf, $rutWf, $emailWf]);
                 if (!$stmtOwnComp->fetchColumn()) {
                     jsonResponse(false, null, 'Acceso denegado: el expediente pertenece a otra empresa.', 403);
                 }
@@ -1644,9 +1645,10 @@ try {
             }
 
             if (($currUserUpd['role'] ?? '') !== 'admin') {
-                $stmtChkOwn = $pdo->prepare("SELECT id FROM companies WHERE id = ? AND (user_id = ? OR (? != '' AND rut = ?)) LIMIT 1");
+                $stmtChkOwn = $pdo->prepare("SELECT id FROM companies WHERE id = ? AND (user_id = ? OR (? != '' AND rut = ?) OR LOWER(rep_legal_email) = LOWER(?)) LIMIT 1");
                 $rutSes = trim((string)($currUserUpd['empresa_rut'] ?? ''));
-                $stmtChkOwn->execute([$compIdUpd, $currUserUpd['id'], $rutSes, $rutSes]);
+                $emailSes = trim((string)($currUserUpd['email'] ?? ''));
+                $stmtChkOwn->execute([$compIdUpd, $currUserUpd['id'], $rutSes, $rutSes, $emailSes]);
                 if (!$stmtChkOwn->fetchColumn()) {
                     jsonResponse(false, null, 'No tienes permisos para modificar esta empresa.', 403);
                 }
@@ -1654,16 +1656,17 @@ try {
 
             $stmtUpdComp = $pdo->prepare("
                 UPDATE companies
-                SET razon_social = ?, rut = ?, giro = ?,
+                SET user_id = COALESCE(user_id, ?),
+                    razon_social = ?, rut = ?, giro = ?,
                     rep_legal_nombre = ?, rep_legal_rut = ?, rep_legal_email = ?,
                     updated_at = datetime('now')
                 WHERE id = ?
             ");
-            $stmtUpdComp->execute([$razonUpd, $rutUpd, $giroUpd, $repNomUpd, $repRutUpd, $repEmailUpd, $compIdUpd]);
+            $stmtUpdComp->execute([$currUserUpd['id'], $razonUpd, $rutUpd, $giroUpd, $repNomUpd, $repRutUpd, $repEmailUpd, $compIdUpd]);
 
             // Sincronizar también en users si corresponde al usuario dueño
-            $stmtUpdUser = $pdo->prepare("UPDATE users SET empresa_razon_social = ?, empresa_rut = ? WHERE id = (SELECT user_id FROM companies WHERE id = ?)");
-            $stmtUpdUser->execute([$razonUpd, $rutUpd, $compIdUpd]);
+            $stmtUpdUser = $pdo->prepare("UPDATE users SET empresa_razon_social = ?, empresa_rut = ?, tipo_persona = 'JURIDICA' WHERE id = ?");
+            $stmtUpdUser->execute([$razonUpd, $rutUpd, $currUserUpd['id']]);
 
             $stmtGetComp = $pdo->prepare("SELECT * FROM companies WHERE id = ?");
             $stmtGetComp->execute([$compIdUpd]);
