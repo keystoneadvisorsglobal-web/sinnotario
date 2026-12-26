@@ -732,9 +732,17 @@ class B2BService {
     /**
      * Obtiene el expediente digital detallado de un trabajador
      */
-    public static function getWorkerFolderDetail($folderId) {
+    /**
+     * Obtiene el detalle de un expediente digital y sus documentos (SOL-0519: aislamiento estricto B2B vs Persona Natural)
+     */
+    public static function getWorkerFolderDetail($folderId, $currentUser = null) {
         $pdo = Database::getInstance();
-        $stmtF = $pdo->prepare("SELECT * FROM worker_folders WHERE id = ?");
+        $stmtF = $pdo->prepare("
+            SELECT wf.*, c.user_id AS company_user_id, c.rut AS company_rut
+            FROM worker_folders wf
+            JOIN companies c ON wf.company_id = c.id
+            WHERE wf.id = ?
+        ");
         $stmtF->execute([$folderId]);
         $folder = $stmtF->fetch(PDO::FETCH_ASSOC);
 
@@ -742,15 +750,52 @@ class B2BService {
             throw new Exception("Expediente no encontrado.");
         }
 
+        // Control de pertenencia multi-tenant (solo la empresa dueña o admin)
+        if ($currentUser !== null && ($currentUser['role'] ?? '') !== 'admin') {
+            $uId = (int)($currentUser['id'] ?? 0);
+            $uRut = trim((string)($currentUser['empresa_rut'] ?? ''));
+            if ((int)$folder['company_user_id'] !== $uId && ($uRut === '' || $folder['company_rut'] !== $uRut)) {
+                throw new Exception("Acceso denegado al expediente de otra organización.");
+            }
+        }
+
+        $companyId = (int)$folder['company_id'];
+        $companyUserId = (int)$folder['company_user_id'];
+
+        // Solo enlazar documentos emitidos formalmente por esta empresa (SN-B2B- o lote b2b_batches de esta empresa),
+        // bloqueando cualquier cruce con documentos privados de Persona Natural.
         $stmtDocs = $pdo->prepare("
-            SELECT d.*, doc.codigo_verificacion, doc.pdf_sha256 as doc_sha, doc.pdf_r2_key as doc_r2,
-                   doc.estado as doc_estado, doc.tipo_firma as doc_tipo_firma
+            SELECT d.*,
+                   CASE
+                       WHEN doc.id IS NOT NULL
+                            AND COALESCE(doc.is_simulation, 0) = 0
+                            AND (
+                                doc.codigo_verificacion LIKE 'SN-B2B-%'
+                                OR EXISTS (
+                                    SELECT 1 FROM b2b_batch_items bi
+                                    JOIN b2b_batches b ON bi.batch_id = b.id
+                                    WHERE bi.document_id = doc.id AND b.company_id = ?
+                                )
+                            )
+                            AND (doc.user_id = ? OR EXISTS (
+                                SELECT 1 FROM b2b_batch_items bi2
+                                JOIN b2b_batches b2 ON bi2.batch_id = b2.id
+                                WHERE bi2.document_id = doc.id AND b2.company_id = ?
+                            ))
+                       THEN doc.codigo_verificacion
+                       ELSE NULL
+                   END AS codigo_verificacion,
+                   doc.pdf_sha256 AS doc_sha,
+                   doc.pdf_r2_key AS doc_r2,
+                   doc.estado AS doc_estado,
+                   doc.tipo_firma AS doc_tipo_firma,
+                   doc.titulo AS doc_titulo_real
             FROM worker_documents d
             LEFT JOIN documents doc ON d.document_id = doc.id
             WHERE d.worker_folder_id = ?
             ORDER BY d.id DESC
         ");
-        $stmtDocs->execute([$folderId]);
+        $stmtDocs->execute([$companyId, $companyUserId, $companyId, $folderId]);
         $docs = $stmtDocs->fetchAll(PDO::FETCH_ASSOC);
 
         $stmtSigners = $pdo->prepare("
@@ -762,6 +807,23 @@ class B2BService {
 
         foreach ($docs as &$docRow) {
             $signers = [];
+            // Si el documento fue aislado por no pertenecer al flujo B2B de la empresa, limpiar metadatos del doc privado
+            if (empty($docRow['codigo_verificacion'])) {
+                $docRow['doc_sha'] = null;
+                $docRow['doc_r2'] = null;
+                $docRow['doc_estado'] = null;
+                $docRow['signers'] = [];
+                $docRow['signed_count'] = 0;
+                $docRow['total_signers'] = 0;
+                $docRow['is_fully_signed'] = false;
+                $docRow['estado_real'] = 'SIN_PDF_B2B';
+                continue;
+            }
+
+            if (!empty($docRow['doc_titulo_real'])) {
+                $docRow['titulo'] = $docRow['doc_titulo_real'];
+            }
+
             if (!empty($docRow['document_id'])) {
                 $stmtSigners->execute([$docRow['document_id']]);
                 $signers = $stmtSigners->fetchAll(PDO::FETCH_ASSOC);

@@ -1528,9 +1528,21 @@ try {
 
         // 24. Obtener Expedientes Digitales de Trabajadores (Paso 2)
         case 'b2b_get_worker_folders':
+            $currUserWf = AuthService::getCurrentUser();
+            if (empty($currUserWf)) {
+                jsonResponse(false, null, 'Debes iniciar sesión como empresa para consultar expedientes.', 401);
+            }
             $companyId = (int)($_GET['company_id'] ?? 0);
             if ($companyId <= 0) {
                 jsonResponse(false, null, 'ID de empresa requerido', 400);
+            }
+            if (($currUserWf['role'] ?? '') !== 'admin') {
+                $stmtOwnComp = $pdo->prepare("SELECT id FROM companies WHERE id = ? AND (user_id = ? OR (? != '' AND rut = ?)) LIMIT 1");
+                $rutWf = trim((string)($currUserWf['empresa_rut'] ?? ''));
+                $stmtOwnComp->execute([$companyId, $currUserWf['id'], $rutWf, $rutWf]);
+                if (!$stmtOwnComp->fetchColumn()) {
+                    jsonResponse(false, null, 'Acceso denegado: el expediente pertenece a otra empresa.', 403);
+                }
             }
 
             $folders = B2BService::getCompanyWorkerFolders($companyId);
@@ -1539,12 +1551,16 @@ try {
 
         // 25. Obtener Detalle de Expediente Digital con sus Documentos
         case 'b2b_get_worker_folder_detail':
+            $currUserWfd = AuthService::getCurrentUser();
+            if (empty($currUserWfd)) {
+                jsonResponse(false, null, 'Debes iniciar sesión como empresa para consultar expedientes.', 401);
+            }
             $folderId = (int)($_GET['folder_id'] ?? 0);
             if ($folderId <= 0) {
                 jsonResponse(false, null, 'ID de carpeta requerido', 400);
             }
 
-            $detail = B2BService::getWorkerFolderDetail($folderId);
+            $detail = B2BService::getWorkerFolderDetail($folderId, $currUserWfd);
             jsonResponse(true, $detail);
             break;
 
