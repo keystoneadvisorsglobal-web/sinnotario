@@ -81,9 +81,9 @@ $isWizardSandbox = ($sysSettings['wizard_sandbox_mode'] ?? '0') === '1';
 // Metadatos SEO enriquecidos por plantilla para Google Search y Redes Sociales
 $seoMeta = [
     'contrato-arriendo-ley-21461' => [
-        'title' => 'Contrato de Arriendo Ley 21.461 Online (Devuélveme Mi Casa) | SinNotario.cl',
-        'desc' => 'Genera y firma tu contrato de arriendo con cláusula express de restitución de 10 días Ley 21.461. Firma electrónica 100% legal sin ir a notaría.',
-        'keywords' => 'contrato de arriendo chile, ley 21461, devuélveme mi casa, contrato arriendo online, firma digital arriendo'
+        'title' => 'Contrato de Arrendamiento Urbano Online (Ley N° 18.101 y Ley N° 21.461) | SinNotario.cl',
+        'desc' => 'Genera y firma tu contrato de arriendo completo bajo Ley N° 18.101 y Ley N° 21.461. Incluye títulos CBR, garantía, reparaciones, reajuste IPC, inventario y restitución. Firma 100% online.',
+        'keywords' => 'contrato de arriendo chile, ley 18101, ley 21461, contrato arriendo online, firma digital arriendo'
     ],
     'declaracion-jurada-residencia' => [
         'title' => 'Declaración Jurada de Residencia Online con Firma Digital | SinNotario.cl',
@@ -2888,8 +2888,22 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                 case 'contrato-arriendo-ley-21461':
                     fieldsHtml = `
                         <div class="form-group">
-                            <label>Dirección del Inmueble a Arrendar *</label>
-                            <input type="text" id="f_arr_direccion" class="form-control" value="Av. Providencia 1234, Depto 402, Providencia">
+                            <label>Dirección Completa del Inmueble a Arrendar *</label>
+                            <input type="text" id="f_arr_direccion" class="form-control" value="Av. Providencia 1234, Depto 402, Providencia, Región Metropolitana">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Destino / Uso Permitido *</label>
+                                <select id="f_arr_destino" class="form-control">
+                                    <option value="exclusivamente habitacional y trabajo remoto por parte del arrendatario" selected>Habitacional y Trabajo Remoto</option>
+                                    <option value="exclusivamente habitacional familiar">Habitacional Exclusivo</option>
+                                    <option value="comercial, oficina o prestación de servicios profesionales">Comercial / Oficina</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Fecha de Inicio de Vigencia *</label>
+                                <input type="date" id="f_arr_fecha_inicio" class="form-control" value="${new Date().toISOString().split('T')[0]}">
+                            </div>
                         </div>
                         <div class="form-row">
                             <div class="form-group">
@@ -2907,14 +2921,116 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                                 <input type="number" id="f_arr_dia_pago" class="form-control" value="5" min="1" max="31">
                             </div>
                             <div class="form-group">
-                                <label>Duración del Contrato (Meses) *</label>
-                                <input type="number" id="f_arr_duracion" class="form-control" value="12">
+                                <label>Duración del Período Inicial (Meses) *</label>
+                                <input type="number" id="f_arr_duracion" class="form-control" value="12" min="1">
                             </div>
                         </div>
                         <div class="form-group">
-                            <label>Nombre y RUT del Aval / Codeudor Solidario (Opcional)</label>
-                            <input type="text" id="f_arr_aval" class="form-control" placeholder="Ej: Carlos Silva - 11.222.333-4">
+                            <label>Cuenta Bancaria para Transferencia de Renta (Banco, N° Cuenta, RUT)</label>
+                            <input type="text" id="f_arr_banco_pago" class="form-control" placeholder="Ej: Cuenta Corriente N° 00-001-36643-02, Banco de Chile, RUT 15.484.176-8">
                         </div>
+
+                        <details style="margin-top:0.85rem; background:rgba(15,23,42,0.55); border:1px solid rgba(148,163,184,0.22); border-radius:12px; padding:0.9rem 1rem;">
+                            <summary style="cursor:pointer; font-weight:700; color:#38BDF8; font-size:0.88rem; user-select:none;">
+                                <i class="fas fa-sliders-h"></i> Cláusulas Avanzadas y Opcionales (Títulos CBR, Reajuste, Mascotas, Multas, DICOM, Venta, Aval)
+                            </summary>
+                            <div style="margin-top:0.9rem; display:grid; gap:0.75rem;">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Rol de Avalúo Fiscal (SII)</label>
+                                        <input type="text" id="f_arr_rol_sii" class="form-control" placeholder="Ej: Rol N° 1115-78 de Villarrica">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Inscripción CBR (Fojas, Número, Año, Comuna)</label>
+                                        <input type="text" id="f_arr_cbr" class="form-control" placeholder="Ej: Fojas 3928 N° 2984 año 2022 CBR Villarrica">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Fecha de Entrega Material (si difiere del inicio)</label>
+                                        <input type="date" id="f_arr_fecha_entrega" class="form-control">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Pago Proporcional / Servicios Fijos (Opcional)</label>
+                                        <input type="text" id="f_arr_servicios_fijos" class="form-control" placeholder="Ej: + $40.000 TV/Internet o proporcional ingreso">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Régimen de Reajuste de Renta</label>
+                                        <select id="f_arr_reajuste" class="form-control">
+                                            <option value="anual conforme a la variación del Índice de Precios al Consumidor (IPC)" selected>Reajuste Anual por IPC</option>
+                                            <option value="semestral conforme a la variación del Índice de Precios al Consumidor (IPC)">Reajuste Semestral por IPC</option>
+                                            <option value="según tramo fijo pactado para el segundo período y posteriormente ajustada por IPC">Tramo Fijo Pactado + IPC posterior</option>
+                                            <option value="sin reajuste durante la vigencia inicial">Sin reajuste inicial</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Detalle de Reajuste Pactado (si aplica)</label>
+                                        <input type="text" id="f_arr_reajuste_detalle" class="form-control" placeholder="Ej: $1.200.000 desde el 01/05/2027, luego IPC">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Multa por Atraso en Pago de Renta</label>
+                                        <select id="f_arr_multa_mora" class="form-control">
+                                            <option value="0,5 Unidades de Fomento (UF) por cada día de retraso hasta el pago efectivo" selected>0,5 UF diaria hasta pago efectivo</option>
+                                            <option value="el interés corriente máximo convencional permitido por la Ley N° 18.010">Interés máximo convencional (Ley 18.010)</option>
+                                            <option value="0,2 Unidades de Fomento (UF) por cada día de retraso">0,2 UF diaria hasta pago efectivo</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Cláusula Penal por Retardo en Restitución</label>
+                                        <select id="f_arr_multa_restitucion" class="form-control">
+                                            <option value="5% de la última renta mensual por cada día o fracción de día de atraso en la restitución" selected>5% de la renta por día de atraso</option>
+                                            <option value="0,5 Unidades de Fomento (UF) por cada día de atraso en la restitución">0,5 UF diaria por atraso en restitución</option>
+                                            <option value="la renta diaria proporcional más los perjuicios acreditados">Renta proporcional + perjuicios</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Tenencia de Mascotas</label>
+                                        <select id="f_arr_mascotas" class="form-control">
+                                            <option value="Están permitidas mascotas, debiendo el arrendatario evitar daños o deterioros y responder íntegramente por cualquier gasto de reparación que ocasionen" selected>Permitidas (con cargo por daños)</option>
+                                            <option value="Queda prohibida la tenencia de mascotas en la propiedad sin autorización previa y escrita del arrendador">No permitidas (salvo autorización escrita)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Plazo Observaciones Acta e Inventario</label>
+                                        <select id="f_arr_plazo_obs_acta" class="form-control">
+                                            <option value="30 días corridos" selected>30 días corridos desde la entrega</option>
+                                            <option value="15 días corridos">15 días corridos desde la entrega</option>
+                                            <option value="7 días corridos">7 días corridos desde la entrega</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Correo para Envío de Comprobantes</label>
+                                        <input type="email" id="f_arr_email_comprobante" class="form-control" placeholder="Opcional (por defecto correo del Arrendador)">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Corredor de Propiedades / Comisión (Opcional)</label>
+                                        <input type="text" id="f_arr_corredor" class="form-control" placeholder="Ej: Corredor Los Ríos SpA — 50% + IVA cada parte">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Nombre y RUT del Aval / Codeudor Solidario (Opcional)</label>
+                                    <input type="text" id="f_arr_aval" class="form-control" placeholder="Ej: Carlos Silva - 11.222.333-4">
+                                </div>
+                                <div style="display:flex; flex-direction:column; gap:0.5rem; font-size:0.84rem; color:#CBD5E1;">
+                                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                                        <input type="checkbox" id="f_arr_dicom" checked>
+                                        <span>Incluir cláusula de Informe Comercial (SICOM / DICOM — Ley N° 19.628 / 21.719) por morosidad</span>
+                                    </label>
+                                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                                        <input type="checkbox" id="f_arr_venta_enabled">
+                                        <span>Incluir cláusula de propiedad en proceso de venta (visitas con 24h y término anticipado con 90 días)</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </details>
                     `;
                     break;
 
@@ -4342,22 +4458,66 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
 
                 if (CURRENT_TEMPLATE.slug === 'contrato-arriendo-ley-21461') {
                     const arrDir = document.getElementById('f_arr_direccion')?.value || 'Inmueble arrendado';
-                    const arrRenta = document.getElementById('f_arr_renta')?.value || '650000';
-                    const arrGarantia = document.getElementById('f_arr_garantia')?.value || '650000';
+                    const arrRol = document.getElementById('f_arr_rol_sii')?.value || '';
+                    const arrCbr = document.getElementById('f_arr_cbr')?.value || '';
+                    const arrDestino = document.getElementById('f_arr_destino')?.value || 'exclusivamente habitacional y trabajo remoto por parte del arrendatario';
+                    const arrInicio = document.getElementById('f_arr_fecha_inicio')?.value || new Date().toISOString().split('T')[0];
+                    const arrEntrega = document.getElementById('f_arr_fecha_entrega')?.value || arrInicio;
+                    const arrRenta = parseInt(document.getElementById('f_arr_renta')?.value || '650000', 10) || 650000;
+                    const arrServ = document.getElementById('f_arr_servicios_fijos')?.value || '';
+                    const arrGarantia = parseInt(document.getElementById('f_arr_garantia')?.value || String(arrRenta), 10) || arrRenta;
                     const arrDia = document.getElementById('f_arr_dia_pago')?.value || '5';
                     const arrDur = document.getElementById('f_arr_duracion')?.value || '12';
+                    const arrBanco = document.getElementById('f_arr_banco_pago')?.value || 'Cuenta bancaria informada por el Arrendador';
+                    const arrEmailComp = document.getElementById('f_arr_email_comprobante')?.value || (document.getElementById('f_parte_a_email')?.value || 'correo del Arrendador');
+                    const arrReaj = document.getElementById('f_arr_reajuste')?.value || 'anual conforme a la variación del IPC';
+                    const arrReajDet = document.getElementById('f_arr_reajuste_detalle')?.value || '';
+                    const arrMora = document.getElementById('f_arr_multa_mora')?.value || '0,5 UF diaria hasta el pago efectivo';
+                    const arrMultaRest = document.getElementById('f_arr_multa_restitucion')?.value || '5% de la última renta mensual por cada día de atraso';
+                    const arrMascotas = document.getElementById('f_arr_mascotas')?.value || 'Están permitidas mascotas bajo responsabilidad por daños del arrendatario';
+                    const arrObsActa = document.getElementById('f_arr_plazo_obs_acta')?.value || '30 días corridos';
+                    const arrCorredor = document.getElementById('f_arr_corredor')?.value || '';
                     const arrAval = document.getElementById('f_arr_aval')?.value || '';
+                    const arrDicom = document.getElementById('f_arr_dicom')?.checked;
+                    const arrVenta = document.getElementById('f_arr_venta_enabled')?.checked;
                     const rentaFmt = new Intl.NumberFormat('es-CL').format(arrRenta);
                     const garFmt = new Intl.NumberFormat('es-CL').format(arrGarantia);
+                    const titulosTxt = (arrRol || arrCbr) ? ` (${arrRol ? 'Rol SII ' + escapeHtml(arrRol) : ''}${arrRol && arrCbr ? ', ' : ''}${arrCbr ? 'inscrito a ' + escapeHtml(arrCbr) : ''})` : '';
                     html += `
-                        <div class="preview-clause-title">CLÁUSULA SEGUNDA: Inmueble, Renta y Vigencia (Ley 21.461)</div>
-                        <p>El Arrendador da en arrendamiento la propiedad ubicada en <span class="highlight-var">${escapeHtml(arrDir)}</span> por una renta mensual de <span class="highlight-var">$${rentaFmt} CLP</span> pagadera hasta el día <span class="highlight-var">${escapeHtml(arrDia)}</span> de cada mes, con garantía de <span class="highlight-var">$${garFmt} CLP</span> y duración de <span class="highlight-var">${escapeHtml(arrDur)} meses</span>.</p>
-                        <p style="margin-top:0.4rem; font-size:0.82rem; color:#475569;">Las partes se someten al procedimiento monitorio de restitución rápida consagrado en la Ley N° 21.461 'Devuélveme Mi Casa'.</p>
+                        <div class="preview-clause-title">1.- PROPIEDAD, TÍTULOS Y USO DEL INMUEBLE</div>
+                        <p>El Arrendador da en arrendamiento al Arrendatario la propiedad ubicada en <span class="highlight-var">${escapeHtml(arrDir)}</span>${titulosTxt}, obligándose este a destinarla a un uso <span class="highlight-var">${escapeHtml(arrDestino)}</span>.</p>
+
+                        <div class="preview-clause-title">2.- DURACIÓN, ENTREGA Y RESTITUCIÓN</div>
+                        <p>Vigencia inicial de <span class="highlight-var">${escapeHtml(arrDur)} meses</span> desde el <span class="highlight-var">${escapeHtml(arrInicio)}</span> (entrega material el <span class="highlight-var">${escapeHtml(arrEntrega)}</span>), renovable tácita y sucesivamente por períodos iguales salvo aviso con al menos 60 días de anticipación. En caso de retardo en la restitución al término o desahucio, regirá una cláusula penal moratoria de <span class="highlight-var">${escapeHtml(arrMultaRest)}</span>.</p>
+
+                        <div class="preview-clause-title">3.- RENTA, TRANSFERENCIA, REAJUSTE Y MORA (LEY N° 21.461)</div>
+                        <p>La renta mensual será de <span class="highlight-var">$${rentaFmt} CLP (${numeroALetrasClp(arrRenta)})</span>${arrServ ? ' (' + escapeHtml(arrServ) + ')' : ''}, pagadera hasta el día <span class="highlight-var">${escapeHtml(arrDia)}</span> de cada mes en <span class="highlight-var">${escapeHtml(arrBanco)}</span>, enviando comprobante a <span class="highlight-var">${escapeHtml(arrEmailComp)}</span>. Se reajustará <span class="highlight-var">${escapeHtml(arrReaj)}</span>${arrReajDet ? ' (' + escapeHtml(arrReajDet) + ')' : ''}. El atraso devengará multa de <span class="highlight-var">${escapeHtml(arrMora)}</span>, facultando el término inmediato y el procedimiento monitorio de la Ley N° 21.461 y Ley N° 18.101.</p>
+
+                        <div class="preview-clause-title">4.- CONSUMOS BÁSICOS, PROHIBICIONES Y MASCOTAS</div>
+                        <p>Son de cargo del Arrendatario los consumos de luz, agua, gas, basura y gastos comunes. Se prohíbe subarrendar, ceder, efectuar modificaciones estructurales, causar molestias a vecinos o imputar la garantía al pago de rentas (infracción sancionada con multa de hasta 3 meses de renta). Mascotas: ${escapeHtml(arrMascotas)}.</p>
+
+                        <div class="preview-clause-title">5.- REPARACIONES LOCATIVAS, MEJORAS Y GARANTÍA</div>
+                        <p>Serán de cargo del Arrendatario las reparaciones locativas (vidrios, pinturas, enchufes, cerraduras, grifería); las mejoras necesarias o estructurales serán de cargo del Arrendador, y las mejoras voluntarias del Arrendatario quedarán a beneficio de la propiedad. Garantía entregada: <span class="highlight-var">$${garFmt} CLP (${numeroALetrasClp(arrGarantia)})</span>, reajustable con la renta y restituible dentro de 30 días tras la entrega conforme, previos descuentos por deterioros o cuentas impagas.</p>
+
+                        <div class="preview-clause-title">6.- ACTA DE ENTREGA E INVENTARIO${arrDicom ? ' E INFORME COMERCIAL' : ''}</div>
+                        <p>Forma parte integrante el Acta de Entrega e Inventario, disponiendo el Arrendatario de <span class="highlight-var">${escapeHtml(arrObsActa)}</span> para formular observaciones por escrito.${arrDicom ? ' Conforme a la Ley N° 19.628 / 21.719, el Arrendatario autoriza informar morosidades de rentas, gastos comunes y consumos a registros comerciales (SICOM/DICOM).' : ''}</p>
                     `;
+                    if (arrVenta) {
+                        html += `
+                            <div class="preview-clause-title">7.- VISITAS Y EVENTUAL VENTA DEL INMUEBLE</div>
+                            <p>El Arrendatario permitirá visitas de potenciales compradores o tasadores previa coordinación de 24 horas. En caso de concretarse la compraventa, el Arrendador podrá poner término anticipado mediante aviso escrito con al menos 90 días corridos de anticipación.</p>
+                        `;
+                    }
+                    if (arrCorredor.trim()) {
+                        html += `
+                            <div class="preview-clause-title">INTERMEDIACIÓN DE CORRETAJE</div>
+                            <p>Las partes dejan constancia de la intermediación de: <span class="highlight-var">${escapeHtml(arrCorredor)}</span>.</p>
+                        `;
+                    }
                     if (arrAval.trim()) {
                         html += `
-                            <div class="preview-clause-title">CLÁUSULA TERCERA: Aval y Codeudor Solidario</div>
-                            <p>Comparece además como fiador, aval y codeudor solidario Don/Doña <span class="highlight-var">${escapeHtml(arrAval)}</span> quien se obliga a todas las prestaciones emanadas del contrato.</p>
+                            <div class="preview-clause-title">AVAL Y CODEUDOR SOLIDARIO</div>
+                            <p>Comparece además como fiador, aval y codeudor solidario Don/Doña <span class="highlight-var">${escapeHtml(arrAval)}</span>, obligándose solidariamente al cumplimiento íntegro del contrato.</p>
                         `;
                     }
                 } else if (CURRENT_TEMPLATE.slug === 'promesa-compraventa-inmueble') {
@@ -5896,6 +6056,29 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                     parte_a_tel: document.getElementById('f_parte_a_tel').value,
                     parte_a_domicilio: document.getElementById('f_parte_a_domicilio').value,
                     parte_a_comuna: document.getElementById('f_parte_a_comuna').value,
+                    f_arr_direccion: document.getElementById('f_arr_direccion')?.value,
+                    f_arr_rol_sii: document.getElementById('f_arr_rol_sii')?.value,
+                    f_arr_cbr: document.getElementById('f_arr_cbr')?.value,
+                    f_arr_destino: document.getElementById('f_arr_destino')?.value,
+                    f_arr_fecha_inicio: document.getElementById('f_arr_fecha_inicio')?.value,
+                    f_arr_fecha_entrega: document.getElementById('f_arr_fecha_entrega')?.value,
+                    f_arr_duracion: document.getElementById('f_arr_duracion')?.value,
+                    f_arr_renta: document.getElementById('f_arr_renta')?.value,
+                    f_arr_servicios_fijos: document.getElementById('f_arr_servicios_fijos')?.value,
+                    f_arr_garantia: document.getElementById('f_arr_garantia')?.value,
+                    f_arr_dia_pago: document.getElementById('f_arr_dia_pago')?.value,
+                    f_arr_banco_pago: document.getElementById('f_arr_banco_pago')?.value,
+                    f_arr_email_comprobante: document.getElementById('f_arr_email_comprobante')?.value,
+                    f_arr_reajuste: document.getElementById('f_arr_reajuste')?.value,
+                    f_arr_reajuste_detalle: document.getElementById('f_arr_reajuste_detalle')?.value,
+                    f_arr_multa_mora: document.getElementById('f_arr_multa_mora')?.value,
+                    f_arr_multa_restitucion: document.getElementById('f_arr_multa_restitucion')?.value,
+                    f_arr_mascotas: document.getElementById('f_arr_mascotas')?.value,
+                    f_arr_plazo_obs_acta: document.getElementById('f_arr_plazo_obs_acta')?.value,
+                    f_arr_corredor: document.getElementById('f_arr_corredor')?.value,
+                    f_arr_aval: document.getElementById('f_arr_aval')?.value,
+                    f_arr_dicom: document.getElementById('f_arr_dicom')?.checked ? '1' : '0',
+                    f_arr_venta_enabled: document.getElementById('f_arr_venta_enabled')?.checked ? '1' : '0',
                     f_sii_modalidad: document.getElementById('f_sii_modalidad')?.value,
                     f_sii_direccion: document.getElementById('f_sii_direccion')?.value,
                     f_sii_rol: document.getElementById('f_sii_rol')?.value,

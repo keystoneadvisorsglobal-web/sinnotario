@@ -1021,18 +1021,20 @@ class B2BService {
 
             case 'contrato-arriendo-ley-21461':
                 return [
-                    'titulo' => 'Contrato de Arrendamiento Habitacional (Ley N° 21.461)',
+                    'titulo' => 'Contrato de Arrendamiento Urbano (Ley N° 18.101 y Ley N° 21.461)',
                     'categoria' => 'arriendo',
                     'cuerpo_texto' => "CONTRATO DE ARRENDAMIENTO URBANO (LEY N° 18.101 Y LEY N° 21.461)\n\n" .
-                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada por {{REPRESENTANTE_LEGAL}} (\"Arrendador\"), y don/doña {{NOMBRE}}, RUT {{RUT}} (\"Arrendatario\"), quienes convienen:\n\n" .
-                        "PRIMERO: INMUEBLE Y DESTINO EXCLUSIVO\n" .
-                        "El Arrendador cede en arrendamiento al Arrendatario la propiedad ubicada en {{DIRECCION_INMUEBLE}}, para destino exclusivamente habitacional, quedando prohibido el subarriendo sin autorización escrita.\n\n" .
-                        "SEGUNDO: RENTA, REAJUSTE Y GASTOS COMUNES\n" .
-                        "La renta mensual será de {{CANON_ARRIENDO_MENSUAL}}, pagadera anticipadamente dentro de los primeros 5 días de cada mes, reajustable según IPC. Serán de cargo del Arrendatario los consumos básicos y gastos comunes ordinarios.\n\n" .
-                        "TERCERO: PROCEDIMIENTO MONITORIO LEY N° 21.461 (\"DEVUÉLVEME MI CASA\")\n" .
-                        "Ante el no pago de rentas, gastos comunes o servicios básicos, las partes se someten expresamente al procedimiento monitorio expedito de cobro y restitución de la Ley N° 21.461.\n\n" .
-                        "CUARTO: GARANTÍA Y RESTITUCIÓN\n" .
-                        "El Arrendatario entrega {{MESES_GARANTIA}} mes(es) de renta en garantía para responder de eventuales deterioros o cuentas impagas al término del contrato." . $sigBilateral
+                        "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada por {{REPRESENTANTE_LEGAL}} (\"Arrendador\"), y don/doña {{NOMBRE}}, RUT {{RUT}} (\"Arrendatario\"), quienes convienen el siguiente contrato de arrendamiento regido por la Ley N° 18.101, Ley N° 21.461 y el Código Civil:\n\n" .
+                        "1.- PROPIEDAD, TÍTULOS Y USO\n" .
+                        "El Arrendador da en arrendamiento al Arrendatario la propiedad ubicada en {{DIRECCION_INMUEBLE}} (Rol SII {{ROL_SII}}), para destino {{DESTINO_INMUEBLE}}, quedando prohibido el subarriendo o cesión sin autorización escrita.\n\n" .
+                        "2.- DURACIÓN, ENTREGA Y RESTITUCIÓN\n" .
+                        "El contrato regirá desde el {{FECHA_INICIO}} por un período inicial de {{DURACION_MESES}} meses, renovable tácitamente por períodos iguales salvo aviso escrito con al menos 60 días de anticipación. En caso de retardo en la restitución, aplicará una cláusula penal moratoria del 5% de la renta por día de atraso.\n\n" .
+                        "3.- RENTA, REAJUSTE Y PROCEDIMIENTO MONITORIO (LEY N° 21.461)\n" .
+                        "La renta mensual será de {{CANON_ARRIENDO_MENSUAL}}, pagadera dentro de los primeros 5 días de cada mes en {{CUENTA_BANCARIA}}, reajustable anualmente por IPC. El retardo devengará multa de 0,5 UF diaria y facultará al Arrendador para exigir el término y el procedimiento monitorio de la Ley N° 21.461.\n\n" .
+                        "4.- CONSUMOS, PROHIBICIONES, REPARACIONES Y GARANTÍA\n" .
+                        "Serán de cargo del Arrendatario los consumos básicos, gastos comunes y reparaciones locativas; las mejoras voluntarias quedarán a beneficio del inmueble. El Arrendatario entrega {{MESES_GARANTIA}} mes(es) de renta en garantía, prohibiéndose imputarla al último mes de arriendo y siendo restituible dentro de 30 días tras la entrega conforme.\n\n" .
+                        "5.- ACTA DE ENTREGA E INFORME COMERCIAL\n" .
+                        "Forma parte integrante el Acta de Entrega e Inventario, disponiendo el Arrendatario de 30 días corridos para observaciones. Conforme a la Ley N° 19.628 / 21.719, la morosidad podrá ser informada a registros comerciales (SICOM/DICOM)." . $sigBilateral
                 ];
 
             case 'anexo-modificacion-contrato':
