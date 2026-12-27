@@ -569,12 +569,15 @@ class Database {
     }
 
     private function seedTemplates() {
+        // SOL-0519: Actualizar título legacy si existe en BD
+        $this->pdo->exec("UPDATE templates SET nombre = 'Contrato de Arrendamiento Urbano (Ley N° 18.101 y Ley N° 21.461)', descripcion = 'Contrato integral de arrendamiento conforme a Ley N° 18.101, Código Civil y procedimiento monitorio Ley N° 21.461 (conservación, reparaciones, garantías, reajustes, inventario y restitución).' WHERE slug = 'contrato-arriendo-ley-21461' AND nombre LIKE '%Devuélveme Mi Casa%'");
+
         $seeds = [
             [
                 'slug' => 'contrato-arriendo-ley-21461',
-                'nombre' => 'Contrato de Arriendo Residencial (Ley Devuélveme Mi Casa)',
+                'nombre' => 'Contrato de Arrendamiento Urbano (Ley N° 18.101 y Ley N° 21.461)',
                 'categoria' => 'inmobiliario',
-                'descripcion' => 'Contrato blindado bajo Ley N° 21.461 y N° 18.101. Incluye cláusula de restitución anticipada express de 10 días y renuncia a prórroga tácita.',
+                'descripcion' => 'Contrato integral de arrendamiento conforme a Ley N° 18.101, Código Civil y procedimiento monitorio Ley N° 21.461 (conservación, reparaciones, garantías, reajustes, inventario y restitución).',
                 'precio_base' => 9990,
                 'permite_firma_digital' => 1,
                 'requiere_notaria_exclusiva' => 0,
