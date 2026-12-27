@@ -1598,7 +1598,7 @@ if ($externalRef || $orderIdParam) {
                                 <option value="declaracion-conflicto-intereses-compliance" data-type="official">Declaración de Conflicto de Intereses y Compliance (Ley 21.595)</option>
                                 <option value="compraventa-bienes-muebles" data-type="official">Compraventa / Suministro de Bienes Muebles B2B</option>
                                 <option value="orden-compra-aceptacion-comercial" data-type="official">Orden de Compra y Aceptación de Propuesta Comercial</option>
-                                <option value="contrato-arriendo-ley-21461" data-type="official">Contrato de Arriendo Residencial (Ley Devuélveme Mi Casa)</option>
+                                <option value="contrato-arriendo-ley-21461" data-type="official">Contrato de Arrendamiento Urbano (Ley N° 18.101 y N° 21.461)</option>
                                 <option value="promesa-compraventa-inmueble" data-type="official">Promesa de Compraventa de Inmueble</option>
                                 <option value="acta-entrega-llaves-e-inventario" data-type="official">Acta de Entrega de Inmueble e Inventario</option>
                                 <option value="reconocimiento-deuda-pagare-privado" data-type="official">Reconocimiento de Deuda y Compromiso de Pago</option>
