@@ -109,10 +109,15 @@ class PdfContractGenerator extends FPDF {
 }
 
 class DocumentPdfService {
+    private static array $excludedClauses = [];
+    private static int $clauseSeqIndex = 0;
+
     /**
      * Construye y guarda el PDF oficial en Cloudflare R2
      */
     public static function generateAndVaultDocument(int $documentId): array {
+        self::$excludedClauses = [];
+        self::$clauseSeqIndex = 0;
         $pdo = Database::getInstance();
 
         // 1. Obtener documento y firmantes
@@ -237,6 +242,8 @@ class DocumentPdfService {
     }
 
     private static function renderClauses($pdf, $doc, $formData) {
+        self::$excludedClauses = is_array($formData['excluded_clauses'] ?? null) ? $formData['excluded_clauses'] : [];
+        self::$clauseSeqIndex = 0;
         $slug = $doc['template_slug'] ?? '';
 
         switch ($slug) {
@@ -990,12 +997,67 @@ class DocumentPdfService {
                 }
                 break;
         }
+
+        // SOL-0520: Cláusulas adicionales personalizadas por el cliente para este documento
+        $customClauses = $formData['custom_clauses'] ?? [];
+        if (is_array($customClauses)) {
+            foreach ($customClauses as $idx => $cClause) {
+                if (!is_array($cClause)) continue;
+                $cTitle = trim((string)($cClause['title'] ?? ''));
+                $cBody  = trim((string)($cClause['body'] ?? ''));
+                if ($cBody === '') continue;
+                if ($cTitle === '') {
+                    $cTitle = 'CLAUSULA ADICIONAL ' . ($idx + 1);
+                }
+                self::printClause($pdf, $cTitle, $cBody, true);
+            }
+        }
     }
 
-    private static function printClause($pdf, $title, $text) {
+    private static function normalizeClauseTitle(string $title): string {
+        $map = ['á'=>'a','é'=>'e','í'=>'i','ó'=>'o','ú'=>'u','ñ'=>'n','Á'=>'a','É'=>'e','Í'=>'i','Ó'=>'o','Ú'=>'u','Ñ'=>'n','°'=>' '];
+        $s = strtr($title, $map);
+        $s = mb_strtolower($s, 'UTF-8');
+        $s = preg_replace('/^(clausula\s+|declaracion\s+|seccion\s+)?(primera|segunda|tercera|cuarta|quinta|sexta|septima|octava|novena|decima(\s+primera|\s+segunda)?|primero|segundo|tercero|cuarto|quinto|sexto|septimo|octavo|noveno|decimo(\s+primero|\s+segundo)?|\d+\s*[\.\-\)])\s*[:\.\-]?\s*/u', '', $s);
+        $s = preg_replace('/[^a-z0-9\s]/', ' ', $s);
+        $s = preg_replace('/\s+/', ' ', trim($s));
+        return $s;
+    }
+
+    private static function isClauseExcluded(string $title, int $seqIdx): bool {
+        if (empty(self::$excludedClauses)) return false;
+        $normTarget = self::normalizeClauseTitle($title);
+        $targetWords = array_values(array_filter(explode(' ', $normTarget), fn($w) => strlen($w) >= 4));
+
+        foreach (self::$excludedClauses as $item) {
+            $exTitle = is_array($item) ? (string)($item['title'] ?? '') : (string)$item;
+            $exIdx   = is_array($item) && isset($item['index']) ? (int)$item['index'] : -1;
+            $normEx  = self::normalizeClauseTitle($exTitle);
+            if ($normEx === '' || $normTarget === '') continue;
+
+            if ($normEx === $normTarget || str_contains($normTarget, $normEx) || str_contains($normEx, $normTarget)) {
+                return true;
+            }
+
+            // Coincidencia de palabras clave significativas (ej. cuando el visor resume 2 cláusulas o cambia el orden ordinal)
+            $exWords = array_values(array_filter(explode(' ', $normEx), fn($w) => strlen($w) >= 4));
+            $common = array_intersect($targetWords, $exWords);
+            if (count($common) >= 2 || ($exIdx === $seqIdx && count($common) >= 1)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static function printClause($pdf, $title, $text, bool $allowAlways = false) {
+        $currentIdx = self::$clauseSeqIndex++;
+        if (!$allowAlways && self::isClauseExcluded((string)$title, $currentIdx)) {
+            return;
+        }
+
         $pdf->SetFont('Arial', 'B', 9);
         $pdf->SetTextColor(15, 42, 74);
-        $pdf->Cell(0, 4.5, utf8_decode($title), 0, 1, 'L');
+        $pdf->MultiCell(0, 4.5, utf8_decode($title), 0, 'L');
         
         $pdf->SetFont('Arial', '', 8.8);
         $pdf->SetTextColor(30, 41, 59);

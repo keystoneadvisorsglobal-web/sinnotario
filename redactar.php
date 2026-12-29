@@ -1082,6 +1082,49 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
             color: #0F172A !important;
             margin-top: 1.15rem;
             margin-bottom: 0.35rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .sn-clause-toggle-btn {
+            font-family: var(--font-sans);
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid #CBD5E1;
+            background: #F8FAFC;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .sn-clause-toggle-btn:hover {
+            border-color: #EF4444;
+            color: #DC2626;
+            background: #FEF2F2;
+        }
+
+        .sn-clause-toggle-btn.is-excluded {
+            border-color: #0284C7;
+            color: #0369A1;
+            background: #E0F2FE;
+        }
+
+        .sn-clause-excluded {
+            opacity: 0.42;
+            text-decoration: line-through;
+        }
+
+        .sn-custom-clause-card {
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            border-radius: 12px;
+            padding: 0.9rem;
+            margin-bottom: 0.75rem;
         }
 
         .highlight-var {
@@ -1552,6 +1595,27 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                     </p>
 
                     <div id="dynamicSpecificFields"></div>
+
+                    <!-- SOL-0520: Motor Universal de Cláusulas Personalizadas (Agregar / Quitar por Documento) -->
+                    <div id="customClausesBuilder" style="margin-top:1.4rem; background:rgba(4,10,24,0.78); border:1px solid rgba(125,211,252,0.28); border-radius:14px; padding:1.1rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:0.65rem;">
+                            <div>
+                                <div style="font-size:0.95rem; font-weight:800; color:#FFFFFF;">
+                                    <i class="fas fa-sliders-h" style="color:#38BDF8;"></i> Personalizar Cláusulas de este Documento
+                                </div>
+                                <div style="font-size:0.78rem; color:#94A3B8; margin-top:2px;">
+                                    Agrega cláusulas a medida o usa el botón <strong>"Omitir"</strong> en el visor derecho para quitar cláusulas. Solo aplica a este documento; la plantilla base no se altera.
+                                </div>
+                            </div>
+                            <button type="button" onclick="addCustomClause()" style="background:rgba(16,185,129,0.16); color:#34D399; border:1px solid rgba(52,211,153,0.45); border-radius:10px; padding:0.48rem 0.9rem; font-size:0.82rem; font-weight:700; cursor:pointer;">
+                                <i class="fas fa-plus"></i> Agregar Cláusula
+                            </button>
+                        </div>
+
+                        <div id="excludedClausesSummary" style="display:none; background:rgba(245,158,11,0.1); border:1px solid rgba(251,191,36,0.35); border-radius:10px; padding:0.65rem 0.85rem; margin-bottom:0.75rem; font-size:0.8rem; color:#FEF3C7;"></div>
+
+                        <div id="customClausesListContainer"></div>
+                    </div>
 
                     <div class="wizard-actions">
                         <button type="button" class="btn-cta btn-secondary-vault" onclick="prevUniversalStep(2)">
@@ -5498,6 +5562,196 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
             `;
 
             bodyContainer.innerHTML = html;
+            decoratePreviewWithDynamicClauses(bodyContainer);
+        }
+
+        // SOL-0520: Estado por documento de cláusulas agregadas y omitidas (sin alterar plantilla base)
+        let customClausesState = [];
+        let excludedClausesState = {}; // { normKey: { index, title } }
+
+        function normalizeClauseKey(title) {
+            return String(title || '')
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .replace(/^(clausula\s+|declaracion\s+|seccion\s+)?(primera|segunda|tercera|cuarta|quinta|sexta|septima|octava|novena|decima(\s+primera|\s+segunda)?|primero|segundo|tercero|cuarto|quinto|sexto|septimo|octavo|noveno|decimo(\s+primero|\s+segundo)?|\d+\s*[\.\-\)])\s*[:\.\-]?\s*/i, '')
+                .replace(/[^a-z0-9\s]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function addCustomClause(title = '', body = '') {
+            customClausesState.push({
+                title: title || `CLÁUSULA ADICIONAL ${customClausesState.length + 1}: ESTIPULACIÓN ESPECIAL`,
+                body: body || ''
+            });
+            renderCustomClausesEditor();
+            updateUniversalPreview();
+        }
+
+        function removeCustomClause(idx) {
+            customClausesState.splice(idx, 1);
+            renderCustomClausesEditor();
+            updateUniversalPreview();
+        }
+
+        function updateCustomClauseField(idx, field, val) {
+            if (!customClausesState[idx]) return;
+            customClausesState[idx][field] = val;
+            updateUniversalPreview();
+        }
+
+        async function suggestCustomClauseWithAi(idx, btnEl) {
+            const c = customClausesState[idx];
+            if (!c) return;
+            const idea = (c.body || '').trim() || (c.title || '').trim();
+            if (idea.length < 5) {
+                alert('Escribe primero una idea breve en el texto de la cláusula (ej: "Incluye estacionamiento N° 12 y bodega N° 4 sin costo extra") y luego presiona Redactar con IA.');
+                return;
+            }
+            const origHtml = btnEl.innerHTML;
+            btnEl.disabled = true;
+            btnEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Redactando...';
+            try {
+                const res = await fetch('api/index.php?action=ai_suggest_clause', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        idea: idea,
+                        template_title: (typeof CURRENT_TEMPLATE !== 'undefined' && CURRENT_TEMPLATE?.nombre) ? CURRENT_TEMPLATE.nombre : 'Contrato'
+                    })
+                });
+                const json = await res.json();
+                if (json.success && json.data) {
+                    customClausesState[idx].title = json.data.title || customClausesState[idx].title;
+                    customClausesState[idx].body = json.data.body || customClausesState[idx].body;
+                    renderCustomClausesEditor();
+                    updateUniversalPreview();
+                } else {
+                    alert(json.error || 'No se pudo generar la redacción asistida.');
+                }
+            } catch (e) {
+                alert('Error de conexión al consultar al asistente jurídico.');
+            } finally {
+                btnEl.disabled = false;
+                btnEl.innerHTML = origHtml;
+            }
+        }
+
+        function renderCustomClausesEditor() {
+            const container = document.getElementById('customClausesListContainer');
+            if (!container) return;
+            if (!customClausesState.length) {
+                container.innerHTML = '';
+                return;
+            }
+            container.innerHTML = customClausesState.map((c, idx) => `
+                <div class="sn-custom-clause-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:0.55rem;">
+                        <span style="font-size:0.78rem; font-weight:800; color:#7DD3FC;">Cláusula Adicional #${idx + 1}</span>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" onclick="suggestCustomClauseWithAi(${idx}, this)" style="background:rgba(56,189,248,0.16); color:#7DD3FC; border:1px solid rgba(56,189,248,0.4); border-radius:8px; padding:3px 9px; font-size:0.74rem; font-weight:700; cursor:pointer;">
+                                <i class="fas fa-magic"></i> Mejorar redacción con IA
+                            </button>
+                            <button type="button" onclick="removeCustomClause(${idx})" style="background:rgba(239,68,68,0.16); color:#FCA5A5; border:1px solid rgba(239,68,68,0.4); border-radius:8px; padding:3px 9px; font-size:0.74rem; font-weight:700; cursor:pointer;">
+                                <i class="fas fa-trash-alt"></i> Quitar
+                            </button>
+                        </div>
+                    </div>
+                    <input type="text" class="form-control" style="margin-bottom:0.5rem; font-weight:700;" placeholder="Título de la cláusula (ej: CLÁUSULA ADICIONAL: ESTACIONAMIENTO)" value="${escapeHtml(c.title)}" oninput="updateCustomClauseField(${idx}, 'title', this.value)">
+                    <textarea class="form-control" rows="3" placeholder="Redacta aquí la condición o escribe una idea breve y presiona 'Mejorar redacción con IA'..." oninput="updateCustomClauseField(${idx}, 'body', this.value)">${escapeHtml(c.body)}</textarea>
+                </div>
+            `).join('');
+        }
+
+        function toggleExcludePreviewClause(normKey, rawTitle, idx) {
+            if (!normKey) return;
+            if (excludedClausesState[normKey]) {
+                delete excludedClausesState[normKey];
+            } else {
+                excludedClausesState[normKey] = { index: idx, title: rawTitle };
+            }
+            updateUniversalPreview();
+        }
+
+        function restoreAllExcludedClauses() {
+            excludedClausesState = {};
+            updateUniversalPreview();
+        }
+
+        function renderExcludedClausesSummary() {
+            const box = document.getElementById('excludedClausesSummary');
+            if (!box) return;
+            const entries = Object.entries(excludedClausesState);
+            if (!entries.length) {
+                box.style.display = 'none';
+                box.innerHTML = '';
+                return;
+            }
+            box.style.display = 'block';
+            box.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <span><i class="fas fa-eye-slash"></i> <strong>${entries.length}</strong> cláusula(s) omitida(s) de la plantilla base en este documento.</span>
+                    <button type="button" onclick="restoreAllExcludedClauses()" style="background:rgba(255,255,255,0.12); color:#FDE68A; border:1px solid rgba(251,191,36,0.45); border-radius:8px; padding:2px 9px; font-size:0.74rem; font-weight:700; cursor:pointer;">
+                        Restaurar todas
+                    </button>
+                </div>
+            `;
+        }
+
+        function decoratePreviewWithDynamicClauses(bodyContainer) {
+            if (!bodyContainer) return;
+            const titles = Array.from(bodyContainer.querySelectorAll('.preview-clause-title'));
+            let bodyClauseIdx = 0;
+
+            titles.forEach((titleEl) => {
+                const rawTitle = (titleEl.textContent || '').trim();
+                const normKey = normalizeClauseKey(rawTitle);
+                // Proteger comparecencia inicial y validez/firmas finales
+                if (!normKey || normKey === 'validez legal y jurisdiccion' || normKey.startsWith('comparecencia')) {
+                    return;
+                }
+                const currentIdx = bodyClauseIdx++;
+                const isExcluded = Boolean(excludedClausesState[normKey]);
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'sn-clause-toggle-btn' + (isExcluded ? ' is-excluded' : '');
+                btn.textContent = isExcluded ? 'Restaurar' : 'Omitir';
+                btn.title = isExcluded ? 'Volver a incluir esta cláusula en el PDF' : 'Quitar esta cláusula solo de este documento';
+                btn.onclick = () => toggleExcludePreviewClause(normKey, rawTitle, currentIdx);
+                titleEl.appendChild(btn);
+
+                if (isExcluded) {
+                    titleEl.classList.add('sn-clause-excluded');
+                    let sib = titleEl.nextElementSibling;
+                    while (sib && !sib.classList.contains('preview-clause-title') && !sib.querySelector?.('.preview-clause-title')) {
+                        if (sib.tagName === 'DIV' && sib.innerText?.includes('Firmas de las Partes')) break;
+                        sib.classList.add('sn-clause-excluded');
+                        sib = sib.nextElementSibling;
+                    }
+                }
+            });
+
+            // Insertar cláusulas personalizadas justo antes de "VALIDEZ LEGAL Y JURISDICCIÓN"
+            const validCustom = customClausesState.filter(c => (c.body || '').trim() !== '');
+            if (validCustom.length) {
+                const validezEl = titles.find(el => normalizeClauseKey(el.textContent) === 'validez legal y jurisdiccion');
+                const wrapper = document.createElement('div');
+                wrapper.innerHTML = validCustom.map((c, idx) => `
+                    <div class="preview-clause-title" style="color:#0369A1 !important;">
+                        <span>${escapeHtml((c.title || ('CLÁUSULA ADICIONAL ' + (idx + 1))).trim())}</span>
+                        <span style="font-size:0.65rem; background:#E0F2FE; color:#0369A1; padding:2px 7px; border-radius:999px;">AGREGADA</span>
+                    </div>
+                    <p>${escapeHtml(c.body).replace(/\n/g, '<br>')}</p>
+                `).join('');
+                if (validezEl && validezEl.parentNode === bodyContainer) {
+                    bodyContainer.insertBefore(wrapper, validezEl);
+                } else {
+                    bodyContainer.appendChild(wrapper);
+                }
+            }
+
+            renderExcludedClausesSummary();
         }
 
         const IS_WIZARD_SANDBOX = <?= $isWizardSandbox ? 'true' : 'false' ?>;
@@ -6164,7 +6418,9 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                     f_trab_fecha_inicio: document.getElementById('f_trab_fecha_inicio')?.value,
                     f_trab_fecha_termino: document.getElementById('f_trab_fecha_termino')?.value,
                     f_trab_plazo_causal: document.getElementById('f_trab_plazo_causal')?.value,
-                    f_trab_riohs: document.getElementById('f_trab_riohs')?.value
+                    f_trab_riohs: document.getElementById('f_trab_riohs')?.value,
+                    custom_clauses: (customClausesState || []).filter(c => (c.body || '').trim() !== '').map(c => ({ title: (c.title || '').trim(), body: (c.body || '').trim() })),
+                    excluded_clauses: Object.values(excludedClausesState || {})
                 }
             };
 

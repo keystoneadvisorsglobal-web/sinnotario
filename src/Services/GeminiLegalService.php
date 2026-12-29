@@ -197,5 +197,49 @@ Devuelve un JSON con:
             ]
         ];
     }
+
+    /**
+     * SOL-0520: Redacta una cláusula jurídica individual en lenguaje chileno a partir de una idea del cliente.
+     */
+    public function suggestCustomClause(string $idea, string $templateTitle = 'Instrumento Privado'): array {
+        $ideaClean = trim($idea);
+        if (!empty($this->apiKey)) {
+            $url = "https://generativelanguage.googleapis.com/v1beta/models/{$this->model}:generateContent?key={$this->apiKey}";
+            $prompt = "Eres un abogado chileno experto en contratos civiles, inmobiliarios, laborales y comerciales. "
+                . "Redacta UNA cláusula adicional formal para incorporar en el documento '{$templateTitle}' a partir de esta instrucción del usuario: \"{$ideaClean}\". "
+                . "Responde ÚNICAMENTE un JSON válido con dos campos: {\"title\": \"CLÁUSULA ADICIONAL: ...\", \"body\": \"Texto jurídico formal completo en español chileno, sin markdown\"}.";
+
+            $body = [
+                'contents' => [['role' => 'user', 'parts' => [['text' => $prompt]]]],
+                'generationConfig' => ['temperature' => 0.25, 'responseMimeType' => 'application/json']
+            ];
+
+            $ch = curl_init($url);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body));
+            curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 25);
+            $response = curl_exec($ch);
+            curl_close($ch);
+
+            $data = json_decode((string)$response, true);
+            $rawJson = $data['candidates'][0]['content']['parts'][0]['text'] ?? '';
+            $parsed = json_decode($rawJson, true);
+            if (!empty($parsed['title']) && !empty($parsed['body'])) {
+                return ['success' => true, 'engine' => 'gemini_ai', 'title' => trim((string)$parsed['title']), 'body' => trim((string)$parsed['body'])];
+            }
+        }
+
+        // Respaldo jurídico determinista
+        $upperIdea = mb_substr($ideaClean, 0, 60, 'UTF-8');
+        $suffix = mb_strlen($ideaClean, 'UTF-8') > 60 ? '...' : '';
+        return [
+            'success' => true,
+            'engine' => 'heuristic_clause',
+            'title' => 'CLÁUSULA ADICIONAL: ESTIPULACIÓN ESPECIAL PACTADA',
+            'body' => "Las partes comparecientes acuerdan expresamente, al amparo del principio de autonomía de la voluntad consagrado en el Artículo 1545 del Código Civil de Chile, incorporar al presente instrumento de {$templateTitle} la siguiente estipulación especial y vinculante: {$ideaClean}. Para todos los efectos legales, esta cláusula forma parte integrante e indivisible del contrato y prevalecerá en lo específicamente regulado ({$upperIdea}{$suffix})."
+        ];
+    }
 }
 
