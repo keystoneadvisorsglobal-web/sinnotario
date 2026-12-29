@@ -81,7 +81,7 @@ $isWizardSandbox = ($sysSettings['wizard_sandbox_mode'] ?? '0') === '1';
 // Metadatos SEO enriquecidos por plantilla para Google Search y Redes Sociales
 $seoMeta = [
     'contrato-arriendo-ley-21461' => [
-        'title' => 'Contrato de Arrendamiento Urbano Online (Ley N° 18.101 y Ley N° 21.461) | SinNotario.cl',
+        'title' => 'Contrato de Arriendo Residencial Online | SinNotario.cl',
         'desc' => 'Genera y firma tu contrato de arriendo completo bajo Ley N° 18.101 y Ley N° 21.461. Incluye títulos CBR, garantía, reparaciones, reajuste IPC, inventario y restitución. Firma 100% online.',
         'keywords' => 'contrato de arriendo chile, ley 18101, ley 21461, contrato arriendo online, firma digital arriendo'
     ],

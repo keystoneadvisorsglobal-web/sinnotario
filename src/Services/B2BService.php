@@ -1021,7 +1021,7 @@ class B2BService {
 
             case 'contrato-arriendo-ley-21461':
                 return [
-                    'titulo' => 'Contrato de Arrendamiento Urbano (Ley N° 18.101 y Ley N° 21.461)',
+                    'titulo' => 'Contrato de Arriendo Residencial',
                     'categoria' => 'arriendo',
                     'cuerpo_texto' => "CONTRATO DE ARRENDAMIENTO URBANO (LEY N° 18.101 Y LEY N° 21.461)\n\n" .
                         "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada por {{REPRESENTANTE_LEGAL}} (\"Arrendador\"), y don/doña {{NOMBRE}}, RUT {{RUT}} (\"Arrendatario\"), quienes convienen el siguiente contrato de arrendamiento regido por la Ley N° 18.101, Ley N° 21.461 y el Código Civil:\n\n" .
