@@ -5563,6 +5563,127 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
 
             bodyContainer.innerHTML = html;
             decoratePreviewWithDynamicClauses(bodyContainer);
+            scheduleExactPdfPreviewSync(bodyContainer);
+        }
+
+        // SOL-0521: Sincronización 1:1 Visor en Vivo = PDF oficial (Única Fuente de la Verdad en DocumentPdfService)
+        let previewSyncTimer = null;
+        let previewSyncAbort = null;
+
+        function collectLivePreviewFormData() {
+            const fd = {
+                parte_a_nombre: document.getElementById('f_parte_a_nombre')?.value || '',
+                parte_a_rut: document.getElementById('f_parte_a_rut')?.value || '',
+                parte_a_email: document.getElementById('f_parte_a_email')?.value || '',
+                parte_a_tel: document.getElementById('f_parte_a_tel')?.value || '',
+                parte_a_domicilio: document.getElementById('f_parte_a_domicilio')?.value || '',
+                parte_a_comuna: document.getElementById('f_parte_a_comuna')?.value || '',
+                parte_b_nombre: document.getElementById('f_parte_b_nombre')?.value || '',
+                parte_b_rut: document.getElementById('f_parte_b_rut')?.value || '',
+                parte_b_domicilio: document.getElementById('f_parte_b_domicilio')?.value || '',
+                parte_b_comuna: document.getElementById('f_parte_b_comuna')?.value || ''
+            };
+            const dyn = document.getElementById('dynamicSpecificFields');
+            if (dyn) {
+                dyn.querySelectorAll('input, select, textarea').forEach(el => {
+                    if (!el.id) return;
+                    if (el.type === 'checkbox') {
+                        fd[el.id] = el.checked ? '1' : '0';
+                    } else {
+                        fd[el.id] = el.value;
+                    }
+                });
+            }
+            fd.custom_clauses = (customClausesState || [])
+                .filter(c => (c.body || '').trim() !== '')
+                .map(c => ({ title: (c.title || '').trim(), body: (c.body || '').trim() }));
+            fd.excluded_clauses = Object.values(excludedClausesState || {});
+            return fd;
+        }
+
+        function scheduleExactPdfPreviewSync(bodyContainer) {
+            if (!bodyContainer || typeof CURRENT_TEMPLATE === 'undefined' || !CURRENT_TEMPLATE?.slug) return;
+            if (previewSyncTimer) clearTimeout(previewSyncTimer);
+            previewSyncTimer = setTimeout(async () => {
+                if (previewSyncAbort) previewSyncAbort.abort();
+                previewSyncAbort = new AbortController();
+                try {
+                    const res = await fetch('api/index.php?action=preview_clauses', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        signal: previewSyncAbort.signal,
+                        body: JSON.stringify({
+                            template_slug: CURRENT_TEMPLATE.slug,
+                            template_nombre: CURRENT_TEMPLATE.nombre || '',
+                            form_data: collectLivePreviewFormData()
+                        })
+                    });
+                    const json = await res.json();
+                    if (!json?.success || !Array.isArray(json?.data?.clauses) || !json.data.clauses.length) return;
+                    applyExactPdfClausesToPreview(bodyContainer, json.data.clauses);
+                } catch (e) {
+                    // Ignorar AbortError o usar fallback local ya renderizado
+                }
+            }, 150);
+        }
+
+        function applyExactPdfClausesToPreview(bodyContainer, clauses) {
+            const titles = Array.from(bodyContainer.querySelectorAll('.preview-clause-title'));
+            const validezEl = titles.find(el => normalizeClauseKey(el.textContent) === 'validez legal y jurisdiccion');
+            if (!validezEl) return;
+
+            // Conservar solo la comparecencia inicial (antes de la primera cláusula del cuerpo)
+            const firstClauseEl = titles[0];
+            if (firstClauseEl && firstClauseEl !== validezEl) {
+                let cur = firstClauseEl;
+                while (cur && cur !== validezEl) {
+                    const next = cur.nextSibling;
+                    cur.remove();
+                    cur = next;
+                }
+            }
+
+            const frag = document.createDocumentFragment();
+            clauses.forEach((c) => {
+                const rawTitle = (c.title || '').trim();
+                const normKey = normalizeClauseKey(rawTitle);
+                const isExcluded = Boolean(c.excluded) || Boolean(normKey && excludedClausesState[normKey]);
+
+                const titleDiv = document.createElement('div');
+                titleDiv.className = 'preview-clause-title' + (isExcluded ? ' sn-clause-excluded' : '');
+                if (c.is_custom) {
+                    titleDiv.style.setProperty('color', '#0369A1', 'important');
+                }
+
+                const spanTxt = document.createElement('span');
+                spanTxt.textContent = rawTitle;
+                titleDiv.appendChild(spanTxt);
+
+                if (c.is_custom) {
+                    const badge = document.createElement('span');
+                    badge.style.cssText = 'font-size:0.65rem; background:#E0F2FE; color:#0369A1; padding:2px 7px; border-radius:999px;';
+                    badge.textContent = 'AGREGADA';
+                    titleDiv.appendChild(badge);
+                } else if (normKey && normKey !== 'validez legal y jurisdiccion') {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'sn-clause-toggle-btn' + (isExcluded ? ' is-excluded' : '');
+                    btn.textContent = isExcluded ? 'Restaurar' : 'Omitir';
+                    btn.title = isExcluded ? 'Volver a incluir esta cláusula en el PDF' : 'Quitar esta cláusula solo de este documento';
+                    btn.onclick = () => toggleExcludePreviewClause(normKey, rawTitle, c.index ?? 0);
+                    titleDiv.appendChild(btn);
+                }
+
+                const pEl = document.createElement('p');
+                if (isExcluded) pEl.className = 'sn-clause-excluded';
+                pEl.innerHTML = escapeHtml(c.text || '').replace(/\n/g, '<br>');
+
+                frag.appendChild(titleDiv);
+                frag.appendChild(pEl);
+            });
+
+            bodyContainer.insertBefore(frag, validezEl);
+            renderExcludedClausesSummary();
         }
 
         // SOL-0520: Estado por documento de cláusulas agregadas y omitidas (sin alterar plantilla base)
