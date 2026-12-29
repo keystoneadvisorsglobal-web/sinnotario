@@ -544,6 +544,21 @@ try {
             jsonResponse(true, $result);
             break;
 
+        // 6c. Vista previa exacta 1:1 de cláusulas del PDF para el Visor en Vivo (SOL-0521)
+        case 'preview_clauses':
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') jsonResponse(false, null, 'Método no permitido', 405);
+            $payload = json_decode(file_get_contents('php://input'), true);
+            $slug = trim((string)($payload['template_slug'] ?? ''));
+            if ($slug === '') jsonResponse(false, null, 'template_slug requerido', 400);
+            $formData = is_array($payload['form_data'] ?? null) ? $payload['form_data'] : [];
+            $docMeta = [
+                'titulo' => (string)($payload['template_nombre'] ?? 'Instrumento Privado'),
+                'template_nombre' => (string)($payload['template_nombre'] ?? 'Instrumento Privado'),
+            ];
+            $clauses = DocumentPdfService::previewClauses($slug, $formData, $docMeta);
+            jsonResponse(true, ['clauses' => $clauses]);
+            break;
+
         // 7. Carga de Documento Propio (PDF externo)
         case 'upload_custom_document':
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {

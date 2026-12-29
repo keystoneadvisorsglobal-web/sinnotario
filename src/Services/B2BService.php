@@ -1025,16 +1025,24 @@ class B2BService {
                     'categoria' => 'arriendo',
                     'cuerpo_texto' => "CONTRATO DE ARRENDAMIENTO URBANO (LEY N° 18.101 Y LEY N° 21.461)\n\n" .
                         "En {{CIUDAD_FIRMA}}, República de Chile, a {{FECHA_FIRMA}}, comparecen {{EMPRESA_RAZON_SOCIAL}}, RUT {{EMPRESA_RUT}}, representada por {{REPRESENTANTE_LEGAL}} (\"Arrendador\"), y don/doña {{NOMBRE}}, RUT {{RUT}} (\"Arrendatario\"), quienes convienen el siguiente contrato de arrendamiento regido por la Ley N° 18.101, Ley N° 21.461 y el Código Civil:\n\n" .
-                        "1.- PROPIEDAD, TÍTULOS Y USO\n" .
-                        "El Arrendador da en arrendamiento al Arrendatario la propiedad ubicada en {{DIRECCION_INMUEBLE}} (Rol SII {{ROL_SII}}), para destino {{DESTINO_INMUEBLE}}, quedando prohibido el subarriendo o cesión sin autorización escrita.\n\n" .
-                        "2.- DURACIÓN, ENTREGA Y RESTITUCIÓN\n" .
-                        "El contrato regirá desde el {{FECHA_INICIO}} por un período inicial de {{DURACION_MESES}} meses, renovable tácitamente por períodos iguales salvo aviso escrito con al menos 60 días de anticipación. En caso de retardo en la restitución, aplicará una cláusula penal moratoria del 5% de la renta por día de atraso.\n\n" .
-                        "3.- RENTA, REAJUSTE Y PROCEDIMIENTO MONITORIO (LEY N° 21.461)\n" .
-                        "La renta mensual será de {{CANON_ARRIENDO_MENSUAL}}, pagadera dentro de los primeros 5 días de cada mes en {{CUENTA_BANCARIA}}, reajustable anualmente por IPC. El retardo devengará multa de 0,5 UF diaria y facultará al Arrendador para exigir el término y el procedimiento monitorio de la Ley N° 21.461.\n\n" .
-                        "4.- CONSUMOS, PROHIBICIONES, REPARACIONES Y GARANTÍA\n" .
-                        "Serán de cargo del Arrendatario los consumos básicos, gastos comunes y reparaciones locativas; las mejoras voluntarias quedarán a beneficio del inmueble. El Arrendatario entrega {{MESES_GARANTIA}} mes(es) de renta en garantía, prohibiéndose imputarla al último mes de arriendo y siendo restituible dentro de 30 días tras la entrega conforme.\n\n" .
-                        "5.- ACTA DE ENTREGA E INFORME COMERCIAL\n" .
-                        "Forma parte integrante el Acta de Entrega e Inventario, disponiendo el Arrendatario de 30 días corridos para observaciones. Conforme a la Ley N° 19.628 / 21.719, la morosidad podrá ser informada a registros comerciales (SICOM/DICOM)." . $sigBilateral
+                        "1.- PROPIEDAD Y TÍTULOS DE DOMINIO\n" .
+                        "El Arrendador declara ser propietario del inmueble ubicado en {{DIRECCION_INMUEBLE}}, Rol SII {{ROL_SII}}, títulos inscritos a {{INSCRIPCION_CBR}}.\n\n" .
+                        "2.- ARRIENDO Y DESTINO DEL INMUEBLE\n" .
+                        "El Arrendador da en arrendamiento al Arrendatario la propiedad singularizada para destino {{DESTINO_INMUEBLE}}, quedando prohibido destinarla a otro fin.\n\n" .
+                        "3.- DURACIÓN, ENTREGA Y RENOVACIÓN\n" .
+                        "El contrato regirá desde el {{FECHA_INICIO}} por un período inicial de {{DURACION_MESES}} meses, renovable tácitamente por períodos iguales salvo aviso escrito con al menos 60 días de anticipación.\n\n" .
+                        "4.- RESTITUCIÓN Y CLÁUSULA PENAL MORATORIA\n" .
+                        "Al término del contrato, el Arrendatario restituirá el inmueble desocupado y con sus consumos al día. El retardo en la restitución devengará una cláusula penal moratoria del 5% de la renta por cada día de atraso.\n\n" .
+                        "5.- RENTA, CUENTA BANCARIA Y REAJUSTE\n" .
+                        "La renta mensual será de {{CANON_ARRIENDO_MENSUAL}}, pagadera dentro de los primeros 5 días de cada mes en {{CUENTA_BANCARIA}}, reajustable anualmente según IPC.\n\n" .
+                        "6.- CONSUMOS, MULTAS Y PROCEDIMIENTO MONITORIO (LEY N° 21.461)\n" .
+                        "Serán de cargo del Arrendatario los consumos básicos y gastos comunes. El retardo en el pago devengará multa de 0,5 UF diaria, facultando el término inmediato y el procedimiento monitorio de la Ley N° 21.461.\n\n" .
+                        "7.- PROHIBICIONES, MASCOTAS Y OBLIGACIONES DE CONSERVACIÓN\n" .
+                        "Se prohíbe subarrendar, ceder, efectuar modificaciones estructurales o imputar la garantía al último mes de arriendo (multa de hasta 3 meses). El Arrendatario mantendrá en buen estado llaves, artefactos, válvulas e instalaciones y permitirá visitas previa coordinación.\n\n" .
+                        "8.- REPARACIONES LOCATIVAS, MEJORAS Y GARANTÍA\n" .
+                        "Las reparaciones locativas serán de cargo del Arrendatario; las reparaciones necesarias o estructurales serán de cargo del Arrendador; las mejoras voluntarias quedarán a beneficio de la propiedad. Garantía entregada: {{MESES_GARANTIA}} mes(es) de renta, reajustable y restituible dentro de 30 días tras la entrega conforme.\n\n" .
+                        "9.- ACTA DE ENTREGA E INFORME COMERCIAL (SICOM / DICOM)\n" .
+                        "Forma parte integrante el Acta de Entrega e Inventario, con 30 días corridos para observaciones. Conforme a la Ley N° 19.628 / 21.719, la morosidad podrá informarse a registros comerciales (SICOM/DICOM)." . $sigBilateral
                 ];
 
             case 'anexo-modificacion-contrato':

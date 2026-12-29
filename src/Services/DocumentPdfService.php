@@ -111,6 +111,28 @@ class PdfContractGenerator extends FPDF {
 class DocumentPdfService {
     private static array $excludedClauses = [];
     private static int $clauseSeqIndex = 0;
+    private static ?array $collectedClauses = null;
+
+    /**
+     * SOL-0521: Retorna las cláusulas exactas que se imprimirán en el PDF para el Visor en Vivo (Única Fuente de la Verdad).
+     */
+    public static function previewClauses(string $slug, array $formData, array $docMeta = []): array {
+        self::$excludedClauses = is_array($formData['excluded_clauses'] ?? null) ? $formData['excluded_clauses'] : [];
+        self::$clauseSeqIndex = 0;
+        self::$collectedClauses = [];
+        try {
+            $doc = array_merge([
+                'template_slug' => $slug,
+                'titulo' => $docMeta['titulo'] ?? 'Instrumento Privado',
+                'template_nombre' => $docMeta['template_nombre'] ?? ($docMeta['titulo'] ?? 'Instrumento Privado'),
+                'created_at' => date('Y-m-d H:i:s'),
+            ], $docMeta);
+            self::renderClauses(null, $doc, $formData);
+            return self::$collectedClauses ?? [];
+        } finally {
+            self::$collectedClauses = null;
+        }
+    }
 
     /**
      * Construye y guarda el PDF oficial en Cloudflare R2
@@ -287,33 +309,37 @@ class DocumentPdfService {
                 if ($rolSii !== '') $titulosTxt .= " Rol de Avaluo Fiscal SII N° {$rolSii}.";
                 if ($cbrInsc !== '') $titulosTxt .= " Sus titulos de dominio rolan inscritos a {$cbrInsc}.";
 
-                self::printClause($pdf, 'PRIMERO: PROPIEDAD, TITULOS Y USO DEL INMUEBLE', "El Arrendador declara ser propietario o poseedor habilitado del inmueble ubicado en {$dir}.{$titulosTxt} Por el presente instrumento, el Arrendador da en arrendamiento al Arrendatario, quien acepta para si, la propiedad singularizada, obligandose este a destinarla a un uso {$destino}, bajo las normas de la Ley N° 18.101, Ley N° 21.461 y del Codigo Civil.");
-                self::printClause($pdf, 'SEGUNDO: DURACION, ENTREGA Y RENOVACION', "El presente contrato tendra una vigencia inicial de {$duracion} meses, contados desde el {$fechaInicio} y finalizando el {$fechaTermino}, verificandose la entrega material del inmueble el dia {$fechaEntrega} en perfecto estado de aseo y conservacion. Vencido el plazo inicial, el contrato se renovara tacita y sucesivamente por periodos iguales, salvo que cualquiera de las partes comunique a la otra su voluntad de no perseverar mediante carta certificada, aviso escrito fehaciente o desahucio judicial con a lo menos 60 dias corridos de anticipacion al vencimiento.");
-                self::printClause($pdf, 'TERCERO: RESTITUCION DEL INMUEBLE Y CLAUSULA PENAL MORATORIA', "Al termino del contrato, el Arrendatario debera restituir el inmueble desocupado de todo ocupante, en el mismo estado en que lo recibio salvo el desgaste legitimo por su uso natural, entregando las llaves y los recibos que acrediten el pago al dia de gastos comunes y consumos basicos. En caso de mora o simple retardo en la restitucion material, el Arrendatario pagara a titulo de clausula penal moratoria avaluada anticipadamente una suma equivalente a {$multaRestitucion}, sin perjuicio de las acciones de lanzamiento.");
+                self::printClause($pdf, 'PRIMERO: PROPIEDAD Y TITULOS DE DOMINIO', "El Arrendador declara bajo fe de juramento ser dueno o poseedor legitimo y habilitado del inmueble ubicado en {$dir}.{$titulosTxt}");
+                self::printClause($pdf, 'SEGUNDO: ARRIENDO Y DESTINO DEL INMUEBLE', "En este acto y mediante el presente instrumento, el Arrendador da en arrendamiento al Arrendatario, quien acepta para si, la propiedad singularizada en la clausula precedente. El Arrendatario se obliga y compromete a destinar el inmueble a un uso {$destino}, quedando regido por la Ley N° 18.101, sus reglamentos, la Ley N° 21.461 y las normas aplicables del Codigo Civil.");
+                self::printClause($pdf, 'TERCERO: DURACION, ENTREGA MATERIAL Y RENOVACION', "El presente contrato tendra una vigencia inicial de {$duracion} meses, contados desde el {$fechaInicio} y finalizando el {$fechaTermino}, verificandose la entrega material del inmueble el dia {$fechaEntrega} en perfecto estado de aseo y conservacion, conocido y aceptado por los contratantes. Las partes acuerdan que el arrendamiento se renovara tacita y sucesivamente por periodos iguales, a menos que cualquiera de ellas comunique a la otra su deseo de ponerle termino mediante carta certificada, aviso escrito fehaciente o desahucio judicial con a lo menos 60 dias corridos de anticipacion a la fecha de vencimiento.");
+                self::printClause($pdf, 'CUARTO: RESTITUCION DEL INMUEBLE Y CLAUSULA PENAL MORATORIA', "La restitucion del inmueble arrendado debera efectuarse al termino del contrato, sin mas tramites y sin necesidad de requerimiento previo, poniendolo el Arrendatario a disposicion del Arrendador en perfecto estado, sin mas desgaste que el normal de su propio uso, libre de todo ocupante y entregando las llaves conjuntamente con los recibos que acrediten el pago de los consumos domiciliarios y gastos comunes hasta el ultimo dia de ocupacion material. En caso de mora o simple retardo en la restitucion, el Arrendatario debera pagar a titulo de clausula penal moratoria avaluada anticipadamente una suma equivalente a {$multaRestitucion}, sin perjuicio de las acciones judiciales de lanzamiento.");
                 $txtBanco = $bancoPago !== '' ? " mediante deposito o transferencia electronica a {$bancoPago}" : " mediante transferencia electronica a la cuenta informada por el Arrendador";
-                $txtEmailComp = $emailComp !== '' ? ", debiendo remitir el comprobante respectivo al correo {$emailComp}" : "";
+                $txtEmailComp = $emailComp !== '' ? "; el Arrendatario debera enviar cada comprobante de transferencia al correo {$emailComp}" : "";
                 $txtServ = $serviciosFijos !== '' ? " (adicionales pactados: {$serviciosFijos})" : "";
-                self::printClause($pdf, 'CUARTO: RENTA DE ARRENDAMIENTO Y FORMA DE PAGO', "La renta mensual de arrendamiento sera la suma de {$rentaFmt} ({$rentaPal}){$txtServ}, pagadera por mesadas anticipadas dentro de los primeros {$diaPago} dias corridos de cada mes{$txtBanco}{$txtEmailComp}.");
-                $txtReajDet = $reajusteDet !== '' ? " Estipulacion especial: {$reajusteDet}." : "";
-                self::printClause($pdf, 'QUINTO: REAJUSTABILIDAD, MORA Y PROCEDIMIENTO MONITORIO (LEY N° 21.461)', "La renta se reajustara en forma {$reajuste}.{$txtReajDet} El simple retardo en el pago de la renta mas alla del dia estipulado hara incurrir al Arrendatario en una multa en favor del Arrendador de {$multaMora}, constituyendolo en mora de pleno derecho y facultando al Arrendador para poner termino inmediato al contrato tras 10 dias de atraso. Las partes se someten expresamente al procedimiento monitorio de cobro de rentas, gastos comunes, consumos basicos y restitucion de la Ley N° 21.461 y Ley N° 18.101.");
-                self::printClause($pdf, 'SEXTO: CONSUMOS BASICOS Y GASTOS COMUNES', "Sera de exclusivo cargo del Arrendatario el pago integro y oportuno de los consumos de energia electrica, agua potable, gas, internet/telefonia, extraccion de basura y gastos comunes ordinarios del inmueble, obligandose a exhibir o remitir los comprobantes al dia cada vez que el Arrendador lo requiera.");
-                self::printClause($pdf, 'SEPTIMO: PROHIBICIONES EXPRESAS Y MASCOTAS', "Queda estrictamente prohibido al Arrendatario: a) Subarrendar, ceder o transferir a cualquier titulo, total o parcialmente, el inmueble; b) Efectuar variaciones o modificaciones estructurales sin autorizacion previa y escrita del Arrendador; c) Causar ruidos molestos o perturbaciones a vecinos, o introducir materiales explosivos, inflamables o peligrosos; d) Destinar la propiedad a un objeto distinto al pactado; e) Imputar la garantia al pago de rentas u otros conceptos, ni aun respecto del ultimo mes de arriendo. La infraccion de estas prohibiciones facultara al Arrendador para exigir una multa de hasta tres meses de renta y el termino anticipado. Mascotas: {$mascotas}.");
-                self::printClause($pdf, 'OCTAVO: OBLIGACIONES DE CONSERVACION, REPARACIONES LOCATIVAS Y MEJORAS', "El Arrendatario se obliga a mantener en perfecto estado llaves, artefactos, valvulas, enchufes, cerraduras, vidrios, pinturas y demas elementos, siendo de su cargo todas las reparaciones locativas conforme al Codigo Civil. Las reparaciones necesarias o estructurales (tales como roturas de canerias matrices, filtraciones estructurales o danos por catastrofes naturales ajenas al uso del arrendatario) seran de cargo del Arrendador. Las mejoras voluntarias que efectue el Arrendatario quedaran a beneficio de la propiedad sin obligacion de reembolso por el Arrendador, salvo pacto escrito.");
-                self::printClause($pdf, 'NOVENO: GARANTIA DE ARRIENDO Y DEVOLUCION', "Para garantizar la conservacion del inmueble, el estado del inventario y el pago de eventuales deterioros o cuentas pendientes, el Arrendatario entrega en garantia la suma de {$garFmt} ({$garPal}), la cual se reajustara en la misma proporcion que la renta. El Arrendador restituira el saldo liquido dentro de los 30 dias corridos siguientes a la entrega material conforme del inmueble, quedando autorizado desde ya para descontar el valor de los deterioros imputables al Arrendatario y de los consumos o gastos comunes impagos.");
-                self::printClause($pdf, 'DECIMO: ACTA DE ENTREGA E INVENTARIO', "Formara parte integrante de este contrato el Acta de Entrega e Inventario suscrita entre las partes. Si al momento de la entrega material no se hubieren consignado observaciones, el Arrendatario dispondra de un plazo de {$plazoObsActa} desde el inicio efectivo para presentar por escrito un listado de observaciones verificables; transcurrido dicho plazo sin observaciones, se entendera recibida la propiedad a entera y total satisfaccion.");
+                self::printClause($pdf, 'QUINTO: RENTA, CUENTA BANCARIA Y ENVIO DE COMPROBANTE', "El canon o renta mensual de arrendamiento sera la suma de {$rentaFmt} ({$rentaPal}){$txtServ}, que debera pagarse por mesadas anticipadas hasta el dia {$diaPago} de cada mes{$txtBanco}{$txtEmailComp}.");
+                $txtReajDet = $reajusteDet !== '' ? " Estipulacion especial de reajuste: {$reajusteDet}." : "";
+                self::printClause($pdf, 'SEXTO: REAJUSTABILIDAD DE LA RENTA', "La renta de arrendamiento se reajustara de manera {$reajuste}.{$txtReajDet}");
+                self::printClause($pdf, 'SEPTIMO: CONSUMOS BASICOS Y GASTOS COMUNES', "El Arrendatario estara obligado a pagar integramente y dentro de plazo todos los consumos de energia electrica, agua potable, gas, internet/telefonia, extraccion de basura y gastos comunes ordinarios segun corresponda al inmueble arrendado, debiendo exhibir o remitir los comprobantes de pago al dia cada vez que el Arrendador lo solicite.");
+                self::printClause($pdf, 'OCTAVO: MULTAS POR MORA Y PROCEDIMIENTO MONITORIO (LEY N° 21.461)', "El simple retardo en el pago de la renta o servicios mas alla del plazo estipulado hara incurrir al Arrendatario en una multa en favor del Arrendador ascendente a {$multaMora}, constituyendolo en mora de pleno derecho. El retardo de diez dias en el pago dara derecho al Arrendador para hacer cesar inmediatamente el contrato en la forma prescrita por la Ley. Las partes se someten expresamente al procedimiento monitorio de cobro de rentas, gastos comunes, cuentas basicas y restitucion consagrado en la Ley N° 21.461 y Ley N° 18.101.");
+                self::printClause($pdf, 'NOVENO: PROHIBICIONES EXPRESAS Y REGULACION DE MASCOTAS', "Queda prohibido al Arrendatario: a) Subarrendar o ceder a cualquier titulo, total o parcialmente, la propiedad arrendada; b) Hacer variaciones o modificaciones estructurales en la propiedad, causar molestias a los vecinos o introducir materiales explosivos, inflamables o de mal olor; c) Destinar el inmueble a un objeto distinto al pactado; d) Imputar la garantia al pago de rentas de arrendamiento u otros pagos, ni aun tratandose del ultimo mes de arriendo. La infraccion de cualquiera de estas prohibiciones importara una multa equivalente a hasta tres meses de renta a favor del Arrendador, sin perjuicio del termino anticipado. En cuanto a mascotas: {$mascotas}.");
+                self::printClause($pdf, 'DECIMO: OBLIGACIONES DE CONSERVACION, LLAVES, ARTEFACTOS Y VISITAS', "Se obliga el Arrendatario a: a) Mantener en perfecto estado y funcionamiento las llaves de artefactos, llaves de paso, valvulas, flotadores, enchufes, timbres e interruptores de la instalacion electrica, reparandolos o cambiandolos por su cuenta; b) Conservar la propiedad en perfecto estado de aseo y conservacion; c) Dar las facilidades necesarias para que el Arrendador o quien lo represente pueda visitar el inmueble previa coordinacion; d) Suscribir el inventario que da cuenta del estado de la propiedad, sus instalaciones y artefactos.");
+                self::printClause($pdf, 'DECIMO PRIMERO: REPARACIONES LOCATIVAS VS. REPARACIONES NECESARIAS', "Seran de cargo del Arrendatario todas las reparaciones y reposiciones locativas que fuere menester efectuar en el inmueble, incluyendo vidrios, pisos, paredes, cielos, pinturas, revestimientos, cerraduras e instalaciones electricas menores, salvo aquellas provocadas por causas ajenas al cuidado y uso para el que fue destinado, tales como catastrofes naturales. El Arrendatario no respondera por danos estructurales derivados de incendios fortuitos, inundaciones, filtraciones o roturas de canerias matrices, siendo las mejoras y reparaciones necesarias de cargo del Arrendador.");
+                self::printClause($pdf, 'DECIMO SEGUNDO: MEJORAS A LA PROPIEDAD', "El Arrendador no tendra obligacion de hacer mejoras en el inmueble arrendado. Las que efectue el Arrendatario por cuenta propia quedaran en beneficio de la propiedad desde que sean ejecutadas, sin que el Arrendador deba pagar suma alguna por ellas, cualquiera sea su monto, caracter o naturaleza, sin perjuicio de poder convenirse otra norma por escrito.");
+                self::printClause($pdf, 'DECIMO TERCERO: GARANTIA DE ARRIENDO, REAJUSTE Y DEVOLUCION', "A fin de garantizar la conservacion de la propiedad y su restitucion en el mismo estado en que se recibe, la devolucion de las especies inventariadas, el pago de perjuicios y deterioros y el fiel cumplimiento del contrato, el Arrendatario entrega en garantia la suma de {$garFmt} ({$garPal}), la que se reajustara en la misma proporcion que la renta. El Arrendador se obliga a restituirla dentro de los 30 dias siguientes a la entrega material a su satisfaccion, quedando autorizado para descontar el valor de deterioros imputables al Arrendatario y cuentas impagas de servicios o gastos comunes.");
                 if ($dicomEnabled) {
-                    self::printClause($pdf, 'DECIMO PRIMERO: INFORME COMERCIAL (LEY N° 19.628 / LEY N° 21.719)', "En cumplimiento de la normativa vigente sobre proteccion de datos personales, el Arrendatario faculta al Arrendador o al administrador del inmueble para informar a registros o bancos de datos comerciales (SICOM / DICOM) la morosidad efectiva en el pago de rentas de arrendamiento, gastos comunes o consumos basicos derivados del presente contrato.");
+                    self::printClause($pdf, 'DECIMO CUARTO: INFORME COMERCIAL (SICOM / DICOM — LEY N° 19.628 / 21.719)', "Con el objeto de dar cumplimiento a la normativa vigente sobre proteccion de datos personales, el Arrendatario faculta al Arrendador o al administrador del inmueble para dar a conocer la morosidad efectiva en el pago de las rentas de arrendamiento, gastos comunes y consumos del inmueble arrendado en registros comerciales (SICOM / DICOM).");
+                }
+                self::printClause($pdf, 'DECIMO QUINTO: ACTA DE ENTREGA E INVENTARIO', "Formaran parte integrante del presente contrato el Acta de Entrega y el Inventario que suscriban las partes al momento de la entrega fisica del inmueble. En caso de haberse omitido observaciones al recibir la propiedad, el Arrendatario dispondra de un plazo de {$plazoObsActa} desde la fecha de vigencia inicial para presentar por escrito un listado de observaciones verificables en duplicado; transcurrido dicho plazo sin formularlas, se entendera recibida la propiedad a entera y total satisfaccion.");
+                if ($corredor !== '') {
+                    self::printClause($pdf, 'INTERMEDIACION DE CORRETAJE DE PROPIEDADES', "Las partes declaran que en esta negociacion ha actuado como corredor de propiedades {$corredor}, segun los terminos y comisiones acordados entre los contratantes.");
                 }
                 if ($ventaEnabled) {
-                    self::printClause($pdf, 'CLAUSULA ESPECIAL: VISITAS Y EVENTUAL VENTA DEL INMUEBLE', "El Arrendatario se obliga a permitir y facilitar la visita del inmueble por el Arrendador, corredores, tasadores o potenciales compradores, previa coordinacion con al menos 24 horas de anticipacion en horarios razonables. En caso de concretarse la venta del inmueble y requerirse su entrega material, el Arrendador podra poner termino anticipado al contrato mediante aviso escrito dirigido al Arrendatario con a lo menos 90 dias corridos de anticipacion a la fecha de restitucion.");
-                }
-                if ($corredor !== '') {
-                    self::printClause($pdf, 'INTERMEDIACION DE CORRETAJE DE PROPIEDADES', "Las partes dejan constancia que en la negociacion del presente contrato ha intervenido como corredor de propiedades {$corredor}, conforme a las condiciones de comision acordadas entre las partes.");
+                    self::printClause($pdf, 'VENTA DEL INMUEBLE Y TERMINO ANTICIPADO', "La parte arrendataria declara conocer y aceptar que la propiedad objeto del presente contrato podra encontrarse o ponerse en proceso de venta, obligandose a permitir y facilitar su visita por potenciales compradores, corredores y tasadores previa coordinacion con al menos 24 horas de anticipacion y en horarios razonables. En caso de concretarse la compraventa y requerirse su entrega material al comprador, la parte arrendadora podra poner termino anticipado al contrato mediante aviso escrito dirigido a la parte arrendataria con a lo menos 90 dias corridos de anticipacion a la fecha de restitucion.");
                 }
                 if ($avalArr !== '') {
                     self::printClause($pdf, 'FIADOR, AVAL Y CODEUDOR SOLIDARIO', "Comparece como fiador, aval y codeudor solidario {$avalArr}, quien se constituye en responsable solidario de todas las obligaciones pecuniarias, rentas, gastos comunes, consumos basicos, multas, clausulas penales y deterioros emanados del presente contrato hasta la restitucion efectiva del inmueble, con renuncia expresa a los beneficios de orden y excursion.");
                 }
-                self::printClause($pdf, 'DOMICILIO, EJEMPLARES Y FIRMA ELECTRONICA (LEY N° 19.799)', "Para todos los efectos legales derivados del presente instrumento, las partes fijan domicilio en la comuna de ubicacion del inmueble y se someten a la competencia de sus Tribunales Ordinarios de Justicia. El presente contrato se otorga y suscribe mediante firma electronica conforme a la Ley N° 19.799, quedando un ejemplar integro a disposicion de cada compareciente.");
+                self::printClause($pdf, 'DOMICILIO, EJEMPLARES Y FIRMA ELECTRONICA (LEY N° 19.799)', "Para todos los efectos legales derivados del presente instrumento, las partes fijan domicilio en la comuna de ubicacion del inmueble y se someten a la competencia de sus Tribunales Ordinarios de Justicia. El presente instrumento se otorga electronicamente conforme a la Ley N° 19.799, quedando un ejemplar integro de igual tenor y fecha a disposicion de cada parte.");
                 break;
 
             case 'promesa-compraventa-inmueble':
@@ -985,10 +1011,20 @@ class DocumentPdfService {
                         if (preg_match('/^([A-ZÁÉÍÓÚÑ0-9\s\.\:\-]+?\:)\s*(.*)$/us', $pText, $pMatches)) {
                             self::printClause($pdf, trim($pMatches[1]), trim($pMatches[2]));
                         } else {
-                            $pdf->SetFont('Arial', '', 8.8);
-                            $pdf->SetTextColor(30, 41, 59);
-                            $pdf->MultiCell(0, 4.2, utf8_decode($pText));
-                            $pdf->Ln(2.5);
+                            if (self::$collectedClauses !== null) {
+                                self::$collectedClauses[] = [
+                                    'index' => self::$clauseSeqIndex++,
+                                    'title' => '',
+                                    'text' => $pText,
+                                    'excluded' => false,
+                                    'is_custom' => false
+                                ];
+                            } else {
+                                $pdf->SetFont('Arial', '', 8.8);
+                                $pdf->SetTextColor(30, 41, 59);
+                                $pdf->MultiCell(0, 4.2, utf8_decode($pText));
+                                $pdf->Ln(2.5);
+                            }
                         }
                     }
                 } else {
@@ -1051,7 +1087,20 @@ class DocumentPdfService {
 
     private static function printClause($pdf, $title, $text, bool $allowAlways = false) {
         $currentIdx = self::$clauseSeqIndex++;
-        if (!$allowAlways && self::isClauseExcluded((string)$title, $currentIdx)) {
+        $isExcluded = (!$allowAlways && self::isClauseExcluded((string)$title, $currentIdx));
+
+        if (self::$collectedClauses !== null) {
+            self::$collectedClauses[] = [
+                'index' => $currentIdx,
+                'title' => (string)$title,
+                'text' => (string)$text,
+                'excluded' => $isExcluded,
+                'is_custom' => $allowAlways
+            ];
+            return;
+        }
+
+        if ($isExcluded) {
             return;
         }
 
