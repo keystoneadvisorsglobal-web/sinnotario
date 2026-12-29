@@ -530,6 +530,20 @@ try {
             jsonResponse(true, $result);
             break;
 
+        // 6b. Redacción asistida de una cláusula adicional (SOL-0520)
+        case 'ai_suggest_clause':
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') jsonResponse(false, null, 'Método no permitido', 405);
+            $payload = json_decode(file_get_contents('php://input'), true);
+            $idea = trim((string)($payload['idea'] ?? ''));
+            $tplTitle = trim((string)($payload['template_title'] ?? 'Instrumento Privado'));
+            if (mb_strlen($idea, 'UTF-8') < 5) {
+                jsonResponse(false, null, 'Describe brevemente qué deseas regular en la cláusula (mínimo 5 caracteres).', 400);
+            }
+            $aiService = new GeminiLegalService();
+            $result = $aiService->suggestCustomClause($idea, $tplTitle);
+            jsonResponse(true, $result);
+            break;
+
         // 7. Carga de Documento Propio (PDF externo)
         case 'upload_custom_document':
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
