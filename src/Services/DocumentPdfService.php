@@ -1071,7 +1071,7 @@ class DocumentPdfService {
             $normEx  = self::normalizeClauseTitle($exTitle);
             if ($normEx === '' || $normTarget === '') continue;
 
-            if ($normEx === $normTarget || str_contains($normTarget, $normEx) || str_contains($normEx, $normTarget)) {
+            if ($normEx === $normTarget || strpos($normTarget, $normEx) !== false || strpos($normEx, $normTarget) !== false) {
                 return true;
             }
 
