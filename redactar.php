@@ -4272,8 +4272,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
             if (isUnipersonal) {
                 html = `
                     <p>En la ciudad de Santiago, República de Chile, a ${new Date().toLocaleDateString('es-CL')}, comparece Don/Doña <span class="highlight-var">${escapeHtml(nomA)}</span>, de nacionalidad y estado civil <span class="highlight-var">${escapeHtml(civilA)}</span>, profesión u oficio <span class="highlight-var">${escapeHtml(profA)}</span>, cédula nacional de identidad número <span class="highlight-var">${escapeHtml(rutA)}</span>, domiciliado en <span class="highlight-var">${escapeHtml(domA)}</span>, comuna de <span class="highlight-var">${escapeHtml(comA)}</span>, quien en pleno ejercicio de sus derechos civiles y facultades viene en declarar libre y solemnemente lo siguiente:</p>
-                    <div class="preview-clause-title">DECLARACIÓN PRIMERA</div>
-                    <p>Que de conformidad a la legislación vigente y bajo juramento de veracidad, declara su voluntad y antecedentes para todo efecto legal ante quien corresponda.</p>
                 `;
                 if (CURRENT_TEMPLATE.slug === 'declaracion-jurada-residencia') {
                     const modRes = document.getElementById('f_res_modalidad')?.value || 'opcion_a';
@@ -4287,9 +4285,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                         const prog = document.getElementById('f_res_programa')?.value || 'Beneficios estudiantiles FUAS y gratuidad';
 
                         html += `
-                            <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                                DECLARACIÓN JURADA DE RESIDENCIA FAMILIAR Y ACREDITACIÓN SOCIOECONÓMICA
-                            </div>
                             <div class="preview-clause-title">CLÁUSULA PRIMERA: FIJACIÓN SOLEMNE DE DOMICILIO FAMILIAR</div>
                             <p>El declarante acredita bajo juramento que su morada habitual y residencia principal familiar corresponde al inmueble ubicado en: <span class="highlight-var" style="font-weight:600;">${escapeHtml(declDom)}</span>.</p>
 
@@ -4311,9 +4306,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                         const banco = document.getElementById('f_res_banco')?.value || 'Acreditación ante instituciones financieras';
 
                         html += `
-                            <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                                DECLARACIÓN JURADA DE DOMICILIO CON RESPALDO DE SERVICIOS Y CONTRATO
-                            </div>
                             <div class="preview-clause-title">CLÁUSULA PRIMERA: ACREDITACIÓN DE MORADA Y DOMICILIO EFECTIVO</div>
                             <p>Que el declarante tiene su asiento legal y domicilio efectivo en la propiedad de: <span class="highlight-var" style="font-weight:600;">${escapeHtml(declDom)}</span>, con residencia de <span class="highlight-var">${escapeHtml(antiguedad)}</span>.</p>
 
@@ -4332,9 +4324,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                     } else {
                         // Opción A: Estándar Notarial con Apercibimiento Penal Art. 210 CP (4 Cláusulas - Recomendado)
                         html += `
-                            <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                                DECLARACIÓN JURADA SIMPLE DE RESIDENCIA (ART. 210 CÓDIGO PENAL)
-                            </div>
                             <div class="preview-clause-title">CLÁUSULA PRIMERA: DECLARACIÓN SOLEMNE BAJO JURAMENTO</div>
                             <p>El compareciente individualizado en la comparecencia declara libre, espontáneamente y bajo fe de juramento de decir verdad ante las leyes de la República de Chile.</p>
 
@@ -4365,9 +4354,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                         const sag = document.getElementById('f_mud_sag')?.value || 'Carga libre de productos agropecuarios restringidos';
 
                         html += `
-                            <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                                DECLARACIÓN JURADA DE MUDANZA INTERREGIONAL Y MANIFIESTO DE CARGA (LEY N° 20.227)
-                            </div>
                             <div class="preview-clause-title">CLÁUSULA PRIMERA: COMPARECENCIA Y CALIDAD JURÍDICA DEL DECLARANTE</div>
                             <p>Don/Doña <span class="highlight-var">${escapeHtml(nomA)}</span>, cédula de identidad N° <span class="highlight-var">${escapeHtml(rutA)}</span>, declara bajo fe de juramento ser: <strong><span class="highlight-var">${escapeHtml(calidad)}</span></strong> respecto del inmueble de origen.</p>
 
@@ -4394,9 +4380,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                         const archCont = document.getElementById('f_mud_archivos')?.value || 'Archivos de oficina y documentación contable';
 
                         html += `
-                            <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                                DECLARACIÓN JURADA DE TRASLADO CORPORATIVO DE OFICINAS Y BIENES DE CAPITAL (LEY N° 20.227)
-                            </div>
                             <div class="preview-clause-title">CLÁUSULA PRIMERA: PERSONERÍA Y TITULARIDAD DE ACTIVOS</div>
                             <p>El declarante comparece en representación de la entidad: <span class="highlight-var" style="font-weight:700; color:#0F2A4A;">${escapeHtml(datosEmp)}</span>, declarando ser legítima propietaria de los activos, equipos y mobiliario que se trasladan.</p>
 
@@ -4417,9 +4400,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                     } else {
                         // Opción A: Formato Ley 20.227 con Acreditación de Dominio / No Impedimento (5 Cláusulas - Recomendado)
                         html += `
-                            <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                                DECLARACIÓN JURADA DE TRASLADO DE ENSERES DOMÉSTICOS / MUDANZA (LEY N° 20.227)
-                            </div>
                             <div class="preview-clause-title">CLÁUSULA PRIMERA: DECLARACIÓN BAJO FE DE JURAMENTO Y CALIDAD JURÍDICA</div>
                             <p>Don/Doña <span class="highlight-var">${escapeHtml(nomA)}</span>, cédula nacional de identidad número <span class="highlight-var">${escapeHtml(rutA)}</span>, expone bajo fe de juramento ser: <strong><span class="highlight-var">${escapeHtml(calidad)}</span></strong> respecto de la vivienda o recinto desde donde se efectúa el cambio de domicilio.</p>
 
@@ -4450,9 +4430,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                         const progEst = document.getElementById('f_ing_programa_estatal')?.value || 'FUAS / Gratuidad y beneficios socioeconómicos estatales';
 
                         html += `
-                            <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                                DECLARACIÓN JURADA DE INGRESOS FAMILIARES Y ACREDITACIÓN SOCIOECONÓMICA
-                            </div>
                             <div class="preview-clause-title">CLÁUSULA PRIMERA: DECLARACIÓN SOLEMNE DE ORIGEN DE FONDOS</div>
                             <p>El compareciente expone bajo fe de juramento que percibe ingresos económicos autónomos derivados de: <span class="highlight-var" style="font-weight:600;">${escapeHtml(activ)}</span>, actividad que realiza en forma lícita y constante desde hace: <span class="highlight-var">${escapeHtml(antigIng)}</span>.</p>
 
@@ -4474,9 +4451,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                         const costos = document.getElementById('f_ing_costos')?.value || 'Costos operativos y margen líquido';
 
                         html += `
-                            <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                                DECLARACIÓN JURADA DE INGRESOS INDEPENDIENTES CON RESPALDO FINANCIERO
-                            </div>
                             <div class="preview-clause-title">CLÁUSULA PRIMERA: ACTIVIDAD INDEPENDIENTE Y TRAYECTORIA</div>
                             <p>El declarante expone bajo juramento desempeñar de manera autónoma el rubro de: <span class="highlight-var" style="font-weight:600;">${escapeHtml(activ)}</span> con una antigüedad verificable de <span class="highlight-var">${escapeHtml(antigIng)}</span>.</p>
 
@@ -4495,9 +4469,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                     } else {
                         // Opción A: Estándar Notarial con Apercibimiento Penal Art. 210 CP (4 Cláusulas - Recomendado)
                         html += `
-                            <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                                DECLARACIÓN JURADA SIMPLE DE INGRESOS (ART. 210 CÓDIGO PENAL)
-                            </div>
                             <div class="preview-clause-title">CLÁUSULA PRIMERA: DECLARACIÓN SOLEMNE BAJO FE DE JURAMENTO</div>
                             <p>El declarante comparece libre, voluntariamente y bajo juramento de decir verdad ante las leyes de la República de Chile.</p>
 
@@ -4653,9 +4624,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                     if (totalInput) totalInput.value = totalLiq;
 
                     html = `
-                        <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                            FINIQUITO DE CONTRATO DE TRABAJO
-                        </div>
                         <p>En la ciudad de <strong>${escapeHtml(comA || 'Santiago')}</strong>, a <strong>${new Date().toLocaleDateString('es-CL')}</strong>, comparecen:</p>
                         
                         <p style="margin-top:0.6rem;">
@@ -4762,9 +4730,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                     const tribunales = document.getElementById('f_nda_tribunales')?.value || 'Tribunales de Santiago';
 
                     html = `
-                        <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                            ACUERDO BILATERAL DE CONFIDENCIALIDAD Y NO DIVULGACIÓN (NDA)
-                        </div>
                         <p>En la ciudad de <strong>${escapeHtml(comA || 'Santiago')}</strong>, República de Chile, a <strong>${new Date().toLocaleDateString('es-CL')}</strong>, comparecen:</p>
                         
                         <p style="margin-top:0.6rem;">
@@ -4816,9 +4781,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                     const inv = document.getElementById('f_acta_inventario')?.value || 'Bienes incluidos en el inmueble';
 
                     html = `
-                        <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                            ACTA DE RECEPCIÓN Y ENTREGA MATERIAL DE INMUEBLE
-                        </div>
                         <p>En la ciudad de <strong>${escapeHtml(comA || 'Santiago')}</strong>, República de Chile, a <strong>${new Date().toLocaleDateString('es-CL')}</strong>, comparecen:</p>
                         
                         <p style="margin-top:0.6rem;">
@@ -5032,9 +4994,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                         : `;`;
 
                     html = `
-                        <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                            CONTRATO INDIVIDUAL DE TRABAJO ${modJornada === 'a_trato' ? '(MODALIDAD A TRATO)' : (durTipo === 'Plazo Fijo' ? '(PLAZO FIJO)' : '')}
-                        </div>
                         <p>En la ciudad de <strong>${escapeHtml(comA || 'Santiago')}</strong>, a <strong>${new Date().toLocaleDateString('es-CL')}</strong>, entre:</p>
                         
                         <p style="margin-top:0.6rem;">
@@ -5114,9 +5073,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                     const cuotaFmt = new Intl.NumberFormat('es-CL').format(cuotaMonto);
 
                     html = `
-                        <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                            RECONOCIMIENTO DE DEUDA Y COMPROMISO DE PAGO
-                        </div>
                         <p>En la ciudad de <strong>${escapeHtml(comA || 'Santiago')}</strong>, República de Chile, a <strong>${new Date().toLocaleDateString('es-CL')}</strong>, comparecen:</p>
                         
                         <p style="margin-top:0.6rem;">
@@ -5225,9 +5181,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                     const cuentas = document.getElementById('f_poder_cuentas')?.value || 'Rendición de cuenta al término del encargo con culpa leve';
 
                     html = `
-                        <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                            MANDATO Y PODER ESPECIAL PRIVADO (ARTS. 2116 Y SS. CÓDIGO CIVIL)
-                        </div>
                         <p>En la ciudad de <strong>${escapeHtml(comA || 'Santiago')}</strong>, República de Chile, a <strong>${new Date().toLocaleDateString('es-CL')}</strong>, comparecen:</p>
                         
                         <p style="margin-top:0.6rem;">
@@ -5311,9 +5264,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                     const avisoPrevio = document.getElementById('f_serv_aviso_previo')?.value || '30 días corridos de anticipación';
 
                     html = `
-                        <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                            CONTRATO DE PRESTACIÓN DE SERVICIOS PROFESIONALES INDEPENDIENTES
-                        </div>
                         <p>En la ciudad de <strong>${escapeHtml(comA || 'Santiago')}</strong>, República de Chile, a <strong>${new Date().toLocaleDateString('es-CL')}</strong>, comparecen:</p>
                         
                         <p style="margin-top:0.6rem;">
@@ -5430,9 +5380,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                         const apercib = document.getElementById('f_sii_apercibimiento')?.value || 'Bajo fe de juramento y apercibimiento del Art. 210 del Código Penal en caso de falsedad en declaración jurada ante la autoridad tributaria';
                         
                         html = `
-                            <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                                DECLARACIÓN JURADA SIMPLE DE AUTORIZACIÓN DE DOMICILIO TRIBUTARIO (SII)
-                            </div>
                             <p>En la ciudad de <strong>${escapeHtml(comA || 'Santiago')}</strong>, República de Chile, a <strong>${new Date().toLocaleDateString('es-CL')}</strong>, comparece:</p>
                             
                             <p style="margin-top:0.6rem;">
@@ -5457,9 +5404,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                         const servVirt = document.getElementById('f_sii_servicios_virtual')?.value || 'Recepción de correspondencia postal, notificación del SII y uso de salas de reuniones';
 
                         html = `
-                            <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                                CONTRATO DE AUTORIZACIÓN DE DOMICILIO TRIBUTARIO Y OFICINA VIRTUAL (CO-WORK)
-                            </div>
                             <p>En la ciudad de <strong>${escapeHtml(comA || 'Santiago')}</strong>, República de Chile, a <strong>${new Date().toLocaleDateString('es-CL')}</strong>, comparecen:</p>
                             
                             <p style="margin-top:0.6rem;">
@@ -5493,9 +5437,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                     } else {
                         // Opción A: Comodato Gratuito Inmobiliario - Formato Estándar SII Art. 2174 CC (5 Cláusulas - Recomendado)
                         html = `
-                            <div style="text-align:center; font-weight:800; font-size:1.05rem; color:#0F2A4A; margin-bottom:1rem; letter-spacing:0.5px;">
-                                CONTRATO DE COMODATO GRATUITO PARA DOMICILIO TRIBUTARIO (SII)
-                            </div>
                             <p>En la ciudad de <strong>${escapeHtml(comA || 'Santiago')}</strong>, República de Chile, a <strong>${new Date().toLocaleDateString('es-CL')}</strong>, comparecen:</p>
                             
                             <p style="margin-top:0.6rem;">
