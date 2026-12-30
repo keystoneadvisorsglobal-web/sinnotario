@@ -432,6 +432,15 @@ try {
                 $tipoFirma = 'FES';
             }
 
+            // SOL-0526: Bloquear FEA si algún firmante utiliza Pasaporte / Documento Extranjero
+            if ($tipoFirma === 'FEA' && !empty($payload['signers']) && is_array($payload['signers'])) {
+                foreach ($payload['signers'] as $sCheck) {
+                    if (strtoupper(trim($sCheck['tipo_documento'] ?? 'RUT')) === 'PASAPORTE') {
+                        jsonResponse(false, null, 'Los firmantes con Pasaporte o Documento Extranjero solo pueden utilizar Firma Electrónica Simple (FES). La Firma Avanzada (FEA) requiere Cédula de Identidad chilena y ClaveÚnica.', 400);
+                    }
+                }
+            }
+
             // Cálculo dinámico de precio: Precio base incluye 1 firmante. Cada firmante adicional suma $precioExtraPorFirmante
             $numFirmantes = count($payload['signers'] ?? []);
             $firmantesExtra = max(0, $numFirmantes - 1);
@@ -633,6 +642,14 @@ try {
             }
 
             $rawSigners = (!empty($payload['signers']) && is_array($payload['signers'])) ? $payload['signers'] : [];
+            // SOL-0526: Bloquear FEA si algún firmante utiliza Pasaporte / Documento Extranjero
+            if ($tipoFirma === 'FEA') {
+                foreach ($rawSigners as $sCheck) {
+                    if (strtoupper(trim($sCheck['tipo_documento'] ?? 'RUT')) === 'PASAPORTE') {
+                        jsonResponse(false, null, 'Los firmantes con Pasaporte o Documento Extranjero solo pueden utilizar Firma Electrónica Simple (FES). La Firma Avanzada (FEA) requiere Cédula de Identidad chilena y ClaveÚnica.', 400);
+                    }
+                }
+            }
             $numSigners = count($rawSigners);
             $extraSigners = max(0, $numSigners - 1);
             $suplementoFea = ($tipoFirma === 'FEA') ? $precioUpgradeFea : 0;

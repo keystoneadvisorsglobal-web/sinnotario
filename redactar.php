@@ -1684,6 +1684,9 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                                     </p>
                                 </div>
                             </label>
+                            <div id="redactarFeaPassportWarning" style="display:none; background:rgba(245,158,11,0.12); border:1px solid rgba(251,191,36,0.45); border-left:4px solid #F59E0B; border-radius:10px; padding:0.75rem 0.95rem; font-size:0.82rem; color:#FEF3C7; line-height:1.45;">
+                                <i class="fas fa-passport" style="color:#FBBF24;"></i> <strong>Solo Firma Simple (FES) disponible:</strong> Uno o más firmantes ingresaron <strong>Pasaporte / Documento Extranjero</strong>. La Firma Electrónica Avanzada (FEA) exige Cédula de Identidad chilena y ClaveÚnica vigente.
+                            </div>
                         </div>
                     </div>
 
@@ -2170,12 +2173,56 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
         let currentStep = 1;
         const isUnipersonal = ['declaracion-jurada-residencia', 'declaracion-jurada-ingresos-informales', 'salvoconducto-mudanza'].includes(CURRENT_TEMPLATE.slug);
 
+        function syncRedactarPassportFeaConstraint() {
+            const rFea = document.querySelector('input[name="tipo_firma_choice"][value="FEA"]');
+            const rFes = document.querySelector('input[name="tipo_firma_choice"][value="FES"]');
+            const lblFea = document.getElementById('lblFirmaFEA');
+            const warnBox = document.getElementById('redactarFeaPassportWarning');
+            if (!rFea || !rFes) return false;
+
+            let hasPassport = false;
+            const tipoA = document.getElementById('f_parte_a_tipo_doc')?.value;
+            if (tipoA === 'PASAPORTE') hasPassport = true;
+
+            const isActuallyUnipersonal = (typeof isUnipersonal !== 'undefined' && isUnipersonal) || (
+                typeof CURRENT_TEMPLATE !== 'undefined' && CURRENT_TEMPLATE?.slug === 'autorizacion-domicilio-tributario-sii' && document.getElementById('f_sii_modalidad')?.value === 'opcion_c'
+            );
+            if (!isActuallyUnipersonal && document.getElementById('f_parte_b_tipo_doc')?.value === 'PASAPORTE') {
+                hasPassport = true;
+            }
+            document.querySelectorAll('#redactarExtraSignersList .extra-sig-tipo').forEach(el => {
+                if (el.value === 'PASAPORTE') hasPassport = true;
+            });
+
+            if (hasPassport) {
+                rFea.disabled = true;
+                if (rFea.checked) {
+                    rFea.checked = false;
+                    rFes.checked = true;
+                }
+                if (lblFea) {
+                    lblFea.style.opacity = '0.45';
+                    lblFea.style.cursor = 'not-allowed';
+                }
+                if (warnBox) warnBox.style.display = 'block';
+                onSignatureTypeChanged();
+            } else {
+                rFea.disabled = false;
+                if (lblFea) {
+                    lblFea.style.opacity = '1';
+                    lblFea.style.cursor = 'pointer';
+                }
+                if (warnBox) warnBox.style.display = 'none';
+            }
+            return hasPassport;
+        }
+
         function initUniversalWizard() {
-            // Si la plantilla es de arriendo (Ley 21.461 Devuélveme Mi Casa), premarcar FEA por defecto
+            // Si la plantilla es de arriendo, premarcar FEA por defecto solo si no hay firmante con Pasaporte
             try {
-                if (CURRENT_TEMPLATE.slug === 'contrato-arriendo-ley-21461') {
+                if (CURRENT_TEMPLATE.slug === 'contrato-arriendo-ley-21461' && !syncRedactarPassportFeaConstraint()) {
                     const rFea = document.querySelector('input[name="tipo_firma_choice"][value="FEA"]');
-                    if (rFea) {
+                    if (rFea && !rFea.disabled) {
                         rFea.checked = true;
                         onSignatureTypeChanged();
                     }
@@ -2183,6 +2230,9 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
             } catch (errFea) {
                 console.warn('Advertencia en selector FEA inicial:', errFea);
             }
+            document.getElementById('f_parte_a_tipo_doc')?.addEventListener('change', syncRedactarPassportFeaConstraint);
+            document.getElementById('f_parte_b_tipo_doc')?.addEventListener('change', syncRedactarPassportFeaConstraint);
+            document.getElementById('redactarExtraSignersList')?.addEventListener('change', syncRedactarPassportFeaConstraint);
 
             // Asegurar que el selector de variantes de plantilla en el Paso 1 se renderice de forma prioritaria
             try {
