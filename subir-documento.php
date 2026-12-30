@@ -1322,6 +1322,9 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
                                     </p>
                                 </div>
                             </label>
+                            <div id="subirFeaPassportWarning" style="display:none; background:rgba(245,158,11,0.12); border:1px solid rgba(251,191,36,0.45); border-left:4px solid #F59E0B; border-radius:10px; padding:0.75rem 0.95rem; font-size:0.82rem; color:#FEF3C7; line-height:1.45;">
+                                <i class="fas fa-passport" style="color:#FBBF24;"></i> <strong>Solo Firma Simple (FES) disponible:</strong> Uno o más firmantes ingresaron <strong>Pasaporte / Documento Extranjero</strong>. La Firma Electrónica Avanzada (FEA) exige Cédula de Identidad chilena y ClaveÚnica vigente.
+                            </div>
                         </div>
                     </div>
 
@@ -1873,8 +1876,40 @@ $isWizardSandbox = ($settings['wizard_sandbox_mode'] ?? '0') === '1';
             }
         }
 
+        function syncSubirPassportFeaConstraint(signers) {
+            const rFea = document.querySelector('input[name="subir_tipo_firma"][value="FEA"]');
+            const rFes = document.querySelector('input[name="subir_tipo_firma"][value="FES"]');
+            const lFea = document.getElementById('lblSubirFEA');
+            const warnBox = document.getElementById('subirFeaPassportWarning');
+            if (!rFea || !rFes) return false;
+
+            const hasPassport = Array.isArray(signers) && signers.some(s => String(s.tipo_documento || '').toUpperCase() === 'PASAPORTE');
+            if (hasPassport) {
+                rFea.disabled = true;
+                if (rFea.checked) {
+                    rFea.checked = false;
+                    rFes.checked = true;
+                    onSubirSignatureTypeChanged();
+                }
+                if (lFea) {
+                    lFea.style.opacity = '0.45';
+                    lFea.style.cursor = 'not-allowed';
+                }
+                if (warnBox) warnBox.style.display = 'block';
+            } else {
+                rFea.disabled = false;
+                if (lFea) {
+                    lFea.style.opacity = '1';
+                    lFea.style.cursor = 'pointer';
+                }
+                if (warnBox) warnBox.style.display = 'none';
+            }
+            return hasPassport;
+        }
+
         function updatePricingCalculation() {
             const signers = getSignersData();
+            syncSubirPassportFeaConstraint(signers);
             const totalSigners = Math.max(1, signers.length);
             const extraSigners = Math.max(0, totalSigners - 1);
             const isFea = document.querySelector('input[name="subir_tipo_firma"]:checked')?.value === 'FEA';
