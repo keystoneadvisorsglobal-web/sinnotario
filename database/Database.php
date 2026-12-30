@@ -400,8 +400,9 @@ class Database {
             $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_enable_cve', '0');");
             $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_fes_url_sandbox', 'https://fes-api-qa.idok.cl:8443/BpoWsFes-0.1/bpoRequest');");
             $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_fes_url_production', 'https://fes-api-prod.idok.cl:8443/BpoWsFes-0.1/bpoRequest');");
-            $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_fes_config_id_sandbox', '023');");
-            $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_fes_config_id_production', '023');");
+            $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_fea_url_sandbox', 'https://firmaya-qa-san.idok.cl/api/');");
+            $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_fes_config_id_sandbox', 'default');");
+            $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_fes_config_id_production', 'default');");
 
             // Siembra idempotente de nuevas plantillas oficiales en bases existentes (SOL-0508)
             if ((int)$this->pdo->query("SELECT COUNT(*) FROM templates")->fetchColumn() < 25) {
