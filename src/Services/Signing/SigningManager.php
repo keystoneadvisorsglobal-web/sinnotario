@@ -77,6 +77,12 @@ class SigningManager {
         $provider = $this->getActiveProvider();
 
         if (strtoupper($tipoFirma) === 'FEA') {
+            if (strtoupper(trim($signerData['tipo_documento'] ?? 'RUT')) === 'PASAPORTE') {
+                return [
+                    'success' => false,
+                    'error' => 'Los firmantes con Pasaporte o Documento Extranjero solo pueden utilizar Firma Electrónica Simple (FES).'
+                ];
+            }
             return $provider->initiateFEASpot($documentId, $signerData, $pdfBinary, $options);
         } else {
             return $provider->signFES($documentId, $signerData, $pdfBinary);
