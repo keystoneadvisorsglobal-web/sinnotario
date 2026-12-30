@@ -75,7 +75,7 @@ class IdokFirmaYaProvider implements SigningProviderInterface {
 
         if ($this->isSandbox) {
             $cfgUrl = trim($settings['firmaya_fea_url_sandbox'] ?? '');
-            $this->feaBaseUrl = $this->normalizeSpotBaseUrl($cfgUrl ?: 'https://firmaya.idok.cl/api/');
+            $this->feaBaseUrl = $this->normalizeSpotBaseUrl($cfgUrl ?: 'https://firmaya-qa-san.idok.cl/api/');
             $this->feaBearerToken = self::extractCleanJwt(
                 $settings['firmaya_fea_token_sandbox']
                 ?? ($settings['firmaya_fea_key_sandbox'] ?? (getenv('FIRMAYA_FEA_TOKEN_SANDBOX') ?: ''))
@@ -87,7 +87,7 @@ class IdokFirmaYaProvider implements SigningProviderInterface {
                 $settings['firmaya_fes_token_sandbox']
                 ?? ($settings['firmaya_fes_pass_sandbox'] ?? (getenv('FIRMAYA_FES_TOKEN_SANDBOX') ?: ''))
             );
-            $this->fesConfigId = trim($settings['firmaya_fes_config_id_sandbox'] ?? '023') ?: '023';
+            $this->fesConfigId = trim($settings['firmaya_fes_config_id_sandbox'] ?? 'default') ?: 'default';
         } else {
             $cfgUrl = trim($settings['firmaya_fea_url_production'] ?? '');
             $this->feaBaseUrl = $this->normalizeSpotBaseUrl($cfgUrl ?: 'https://firmaya.idok.cl/api/');
@@ -102,7 +102,7 @@ class IdokFirmaYaProvider implements SigningProviderInterface {
                 $settings['firmaya_fes_token_production']
                 ?? ($settings['firmaya_fes_pass_production'] ?? (getenv('FIRMAYA_FES_TOKEN_PRODUCTION') ?: ''))
             );
-            $this->fesConfigId = trim($settings['firmaya_fes_config_id_production'] ?? '023') ?: '023';
+            $this->fesConfigId = trim($settings['firmaya_fes_config_id_production'] ?? 'default') ?: 'default';
         }
     }
 

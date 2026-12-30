@@ -2754,7 +2754,7 @@ function resolvePaymentMethodDetail(array $ord): array {
                                     </div>
                                     <div class="form-group">
                                         <label style="font-size:0.8rem; font-weight:600; color:#334155;">Base URL FEA Spot (Staging / Sandbox)</label>
-                                        <input type="text" name="firmaya_fea_url_sandbox" class="form-control" placeholder="https://firmaya.idok.cl/api/" value="<?= htmlspecialchars($sysSettings['firmaya_fea_url_sandbox'] ?? 'https://firmaya.idok.cl/api/') ?>">
+                                        <input type="text" name="firmaya_fea_url_sandbox" class="form-control" placeholder="https://firmaya-qa-san.idok.cl/api/" value="<?= htmlspecialchars($sysSettings['firmaya_fea_url_sandbox'] ?? 'https://firmaya-qa-san.idok.cl/api/') ?>">
                                     </div>
                                     <div class="form-group">
                                         <label style="font-size:0.8rem; font-weight:600; color:#334155;">Bearer Token de Integración FEA (Staging / Sandbox)</label>
@@ -2834,7 +2834,7 @@ function resolvePaymentMethodDetail(array $ord): array {
                                         </div>
                                         <div class="form-group" style="margin-bottom:0;">
                                             <label style="font-size:0.78rem; font-weight:600; color:#334155;"><code>config_id</code> Corporativo (Producción)</label>
-                                            <input type="text" name="firmaya_fes_config_id_production" class="form-control" placeholder="023" value="<?= htmlspecialchars($sysSettings['firmaya_fes_config_id_production'] ?? '023') ?>">
+                                            <input type="text" name="firmaya_fes_config_id_production" class="form-control" placeholder="default" value="<?= htmlspecialchars($sysSettings['firmaya_fes_config_id_production'] ?? 'default') ?>">
                                         </div>
                                     </div>
                                     <details style="margin-top:0.6rem; font-size:0.76rem; color:#475569;">
@@ -2885,7 +2885,7 @@ function resolvePaymentMethodDetail(array $ord): array {
                                         </div>
                                         <div class="form-group" style="margin-bottom:0;">
                                             <label style="font-size:0.78rem; font-weight:600; color:#334155;"><code>config_id</code> Corporativo (QA)</label>
-                                            <input type="text" name="firmaya_fes_config_id_sandbox" class="form-control" placeholder="023" value="<?= htmlspecialchars($sysSettings['firmaya_fes_config_id_sandbox'] ?? '023') ?>">
+                                            <input type="text" name="firmaya_fes_config_id_sandbox" class="form-control" placeholder="default" value="<?= htmlspecialchars($sysSettings['firmaya_fes_config_id_sandbox'] ?? 'default') ?>">
                                         </div>
                                     </div>
                                     <details style="margin-top:0.6rem; font-size:0.76rem; color:#475569;">
