@@ -7,6 +7,8 @@
         const nextHeader = document.querySelector('header.fixed.inset-x-0.top-0 > div');
         const headerContainer = document.querySelector('.sn-vault-header-inner') || nextHeader;
         if (!headerContainer || document.querySelector('.sn-mobile-menu-btn')) return;
+        // En portada Next.js (index.html) ya existe botón hamburguesa nativo ("Abrir menú"): no duplicarlo
+        if (!phpNav && headerContainer.querySelector('button[aria-label*="menú" i], button[aria-label*="menu" i]')) return;
 
         // Construir lista de enlaces desde .sn-capsule-nav (PHP) o menú estándar (index.html)
         const links = [];

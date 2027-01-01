@@ -335,49 +335,64 @@
 /* Ajustes específicos para portada Next.js (index.html) en móvil <= 640px */
 @media (max-width: 640px) {
     header.fixed.inset-x-0.top-0 > div {
-        gap: 8px !important;
-        padding: 0.55rem 0.75rem !important;
+        gap: 6px !important;
+        padding: 0.5rem 0.65rem !important;
     }
 
     header.fixed.inset-x-0.top-0 a[href="#umbral"] {
-        gap: 8px !important;
+        gap: 7px !important;
         min-width: 0 !important;
-        flex: 1 1 auto !important;
+        flex: 0 1 auto !important;
+        overflow: hidden !important;
     }
 
     header.fixed.inset-x-0.top-0 a[href="#umbral"] > div:first-child {
-        width: 42px !important;
-        height: 42px !important;
+        width: 38px !important;
+        height: 38px !important;
+        flex-shrink: 0 !important;
     }
 
-    header.fixed.inset-x-0.top-0 a[href="#umbral"] span {
+    header.fixed.inset-x-0.top-0 a[href="#umbral"] > div:last-child {
+        min-width: 0 !important;
+    }
+
+    header.fixed.inset-x-0.top-0 a[href="#umbral"] > div:last-child > *:first-child {
+        font-size: 1.05rem !important;
+        line-height: 1.1 !important;
+        letter-spacing: -0.02em !important;
         white-space: nowrap !important;
     }
 
-    header.fixed.inset-x-0.top-0 a[href="#umbral"] .text-xl,
-    header.fixed.inset-x-0.top-0 a[href="#umbral"] .text-2xl {
-        font-size: 1.08rem !important;
-        line-height: 1.1 !important;
-    }
-
-    header.fixed.inset-x-0.top-0 a[href="#umbral"] p,
-    header.fixed.inset-x-0.top-0 a[href="#umbral"] div > div:last-child {
-        font-size: 0.52rem !important;
+    header.fixed.inset-x-0.top-0 a[href="#umbral"] > div:last-child > *:last-child {
+        font-size: 0.48rem !important;
         letter-spacing: 0.08em !important;
         white-space: nowrap !important;
+        gap: 0 !important;
     }
 
-    header.fixed.inset-x-0.top-0 a[href="#umbral"] span.h-px,
-    header.fixed.inset-x-0.top-0 a[href="#umbral"] div.h-px {
+    header.fixed.inset-x-0.top-0 a[href="#umbral"] > div:last-child > *:last-child > span:first-child {
         display: none !important;
     }
 
+    header.fixed.inset-x-0.top-0 > div > div:last-child {
+        display: flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        flex-shrink: 0 !important;
+    }
+
     header.fixed.inset-x-0.top-0 a[href*="redactar"],
-    header.fixed.inset-x-0.top-0 a[href*="#catalogo"],
-    header.fixed.inset-x-0.top-0 button {
+    header.fixed.inset-x-0.top-0 a[href*="#catalogo"] {
         white-space: nowrap !important;
-        padding: 0.46rem 0.72rem !important;
-        font-size: 0.76rem !important;
+        padding: 0.4rem 0.65rem !important;
+        font-size: 0.74rem !important;
+        flex-shrink: 0 !important;
+    }
+
+    header.fixed.inset-x-0.top-0 button[aria-label*="menú" i] {
+        width: 36px !important;
+        height: 36px !important;
+        padding: 0 !important;
         flex-shrink: 0 !important;
     }
 }
