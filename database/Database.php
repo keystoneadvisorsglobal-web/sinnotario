@@ -394,6 +394,23 @@ class Database {
                 $this->pdo->exec("ALTER TABLE firmaya_spot_sessions ADD COLUMN batch_docs_json TEXT");
             }
 
+            // Tabla de Pre-Borradores Personales en Progreso (SOL-0531)
+            $this->pdo->exec("
+            CREATE TABLE IF NOT EXISTS user_drafts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                template_slug VARCHAR(120) NOT NULL,
+                template_nombre VARCHAR(255),
+                titulo_personalizado VARCHAR(255),
+                step_actual INTEGER DEFAULT 1,
+                form_data_json TEXT NOT NULL,
+                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+            CREATE INDEX IF NOT EXISTS idx_user_drafts_user ON user_drafts (user_id, updated_at);
+            ");
+
             // Valores por defecto para parámetros FirmaYa Spot v140.0.0 y FES BpoWsFes-0.1 v1.2 (:8443)
             $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_skin', 'bpo_spot');");
             $this->pdo->exec("INSERT OR IGNORE INTO system_settings (key, value) VALUES ('firmaya_validations', 'email');");
