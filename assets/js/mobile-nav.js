@@ -98,8 +98,8 @@
 
     function initWizardMobileSwitch() {
         const wiz = document.querySelector('.wizard-container');
-        const wizPanel = wiz?.querySelector('.wizard-panel');
-        const prevPanel = wiz?.querySelector('.preview-panel');
+        const wizPanel = wiz?.querySelector('.form-pane, .wizard-panel');
+        const prevPanel = wiz?.querySelector('.preview-pane, .preview-panel');
         if (!wiz || !wizPanel || !prevPanel || document.querySelector('.sn-wizard-mobile-switch')) return;
 
         const bar = document.createElement('div');
