@@ -342,6 +342,84 @@
         max-height: 90vh !important;
         overflow-y: auto !important;
     }
+
+    /* Punto 3 Móvil: Optimización interna de Wizards (redactar.php y subir-documento.php — SOL-0528) */
+    .sn-studio-banner {
+        padding: 0.7rem 0.75rem 0.35rem !important;
+    }
+
+    .sn-studio-banner-card {
+        padding: 1rem !important;
+        border-radius: 16px !important;
+        gap: 0.85rem !important;
+    }
+
+    .sn-studio-main-title {
+        font-size: 1.32rem !important;
+        line-height: 1.2 !important;
+    }
+
+    .sn-studio-subtitle {
+        font-size: 0.82rem !important;
+        margin-bottom: 0.5rem !important;
+    }
+
+    .sn-studio-badges {
+        gap: 5px !important;
+    }
+
+    .sn-pill-emerald,
+    .sn-pill-sky {
+        font-size: 0.68rem !important;
+        padding: 3px 8px !important;
+    }
+
+    .step-progress-bar {
+        padding: 0.65rem 0.35rem !important;
+        gap: 4px !important;
+        margin-bottom: 1rem !important;
+    }
+
+    .step-bubble {
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 0.78rem !important;
+    }
+
+    .step-label {
+        font-size: 0.66rem !important;
+        line-height: 1.15 !important;
+    }
+
+    /* Forzar a 1 columna las grillas inline de Boleta/Factura SII, Pasarelas y Firmas del Visor */
+    #step3 [style*="grid-template-columns"],
+    #step4 [style*="grid-template-columns"],
+    .paper-sheet [style*="grid-template-columns"] {
+        grid-template-columns: 1fr !important;
+    }
+
+    #lblFirmaFES > div > div:first-child,
+    #lblFirmaFEA > div > div:first-child,
+    #lblSubirFES > div > div:first-child,
+    #lblSubirFEA > div > div:first-child {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+    }
+
+    #customClausesBuilder > div:first-child button {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    .sn-custom-clause-card > div:first-child {
+        flex-wrap: wrap !important;
+    }
+
+    .preview-header {
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        padding: 0.8rem 0.95rem !important;
+    }
 }
 
 /* Ajustes específicos para portada Next.js (index.html) en móvil <= 640px */
