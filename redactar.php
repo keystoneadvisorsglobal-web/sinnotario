@@ -4535,10 +4535,30 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                     }
                 }
             } else {
+                const bilateralRolesMap = {
+                    'contrato-arriendo-ley-21461': ['el Arrendador', 'el Arrendatario'],
+                    'promesa-compraventa-inmueble': ['la Parte Promitente Vendedora', 'la Parte Promitente Compradora'],
+                    'contrato-individual-trabajo': ['el Empleador', 'el Trabajador'],
+                    'anexo-modificacion-contrato': ['el Empleador', 'el Trabajador'],
+                    'pacto-horas-extraordinarias': ['el Empleador', 'el Trabajador'],
+                    'comprobante-feriado-legal': ['el Empleador', 'el Trabajador'],
+                    'carta-amonestacion': ['el Empleador', 'el Trabajador'],
+                    'anexo-teletrabajo': ['el Empleador', 'el Trabajador'],
+                    'constancia-odi-riesgos': ['el Empleador', 'el Trabajador'],
+                    'acta-entrega-activos-ti': ['el Empleador', 'el Trabajador'],
+                    'finiquito-laboral-mutuo-acuerdo': ['el Ex Empleador', 'el Ex Trabajador'],
+                    'prestacion-servicios-honorarios': ['el Mandante', 'el Prestador de Servicios'],
+                    'poder-simple-y-especial': ['el Mandante o Poderdante', 'el Mandatario o Apoderado'],
+                    'acuerdo-confidencialidad-nda': ['la Parte Reveladora', 'la Parte Receptora'],
+                    'autorizacion-domicilio-tributario-sii': ['el Propietario o Autorizante', 'el Beneficiario o Autorizado'],
+                    'acta-entrega-llaves-e-inventario': ['el Propietario / Arrendador', 'el Ocupante / Arrendatario'],
+                    'compraventa-bienes-muebles': ['el Vendedor', 'el Comprador']
+                };
+                const [rolA_lbl, rolB_lbl] = bilateralRolesMap[CURRENT_TEMPLATE.slug] || ['la Primera Parte', 'la Segunda Parte'];
                 html = `
                     <p>En la ciudad de Santiago, República de Chile, a ${new Date().toLocaleDateString('es-CL')}, comparecen:</p>
-                    <p style="margin-top:0.6rem;"><strong>POR UNA PARTE:</strong> Don/Doña <span class="highlight-var">${escapeHtml(nomA)}</span>${repA_clausula}, de nacionalidad y estado civil <span class="highlight-var">${escapeHtml(civilA)}</span>, profesión u oficio <span class="highlight-var">${escapeHtml(profA)}</span>, ${docA_label} número <span class="highlight-var">${escapeHtml(rutA)}</span>, domiciliado en <span class="highlight-var">${escapeHtml(domA)}</span>, comuna de <span class="highlight-var">${escapeHtml(comA)}</span>, en adelante indistintamente como la "Parte Promitente Vendedora" o "Primer Compareciente";</p>
-                    <p style="margin-top:0.6rem;"><strong>Y POR LA OTRA PARTE:</strong> Don/Doña <span class="highlight-var">${escapeHtml(nomB)}</span>${repB_clausula}, de nacionalidad y estado civil <span class="highlight-var">${escapeHtml(civilB)}</span>, profesión u oficio <span class="highlight-var">${escapeHtml(profB)}</span>, ${docB_label} número <span class="highlight-var">${escapeHtml(rutB)}</span>, domiciliado en <span class="highlight-var">${escapeHtml(domB)}</span>, comuna de <span class="highlight-var">${escapeHtml(comB)}</span>, en adelante indistintamente como la "Parte Promitente Compradora" o "Segunda Compareciente";</p>
+                    <p style="margin-top:0.6rem;"><strong>POR UNA PARTE:</strong> Don/Doña <span class="highlight-var">${escapeHtml(nomA)}</span>${repA_clausula}, de nacionalidad y estado civil <span class="highlight-var">${escapeHtml(civilA)}</span>, profesión u oficio <span class="highlight-var">${escapeHtml(profA)}</span>, ${docA_label} número <span class="highlight-var">${escapeHtml(rutA)}</span>, domiciliado en <span class="highlight-var">${escapeHtml(domA)}</span>, comuna de <span class="highlight-var">${escapeHtml(comA)}</span>, en adelante indistintamente como <strong>"${escapeHtml(rolA_lbl)}"</strong> o "Primer Compareciente";</p>
+                    <p style="margin-top:0.6rem;"><strong>Y POR LA OTRA PARTE:</strong> Don/Doña <span class="highlight-var">${escapeHtml(nomB)}</span>${repB_clausula}, de nacionalidad y estado civil <span class="highlight-var">${escapeHtml(civilB)}</span>, profesión u oficio <span class="highlight-var">${escapeHtml(profB)}</span>, ${docB_label} número <span class="highlight-var">${escapeHtml(rutB)}</span>, domiciliado en <span class="highlight-var">${escapeHtml(domB)}</span>, comuna de <span class="highlight-var">${escapeHtml(comB)}</span>, en adelante indistintamente como <strong>"${escapeHtml(rolB_lbl)}"</strong> o "Segunda Compareciente";</p>
                     <p style="margin-top:0.6rem;">Ambos comparecientes mayores de edad, quienes acreditan su identidad con sus respectivas cédulas de identidad y declaran convenir en el otorgamiento del presente instrumento bajo las siguientes estipulaciones:</p>
                 `;
 
