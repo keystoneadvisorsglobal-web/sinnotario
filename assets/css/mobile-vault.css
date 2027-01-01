@@ -168,6 +168,26 @@
     .wizard-container.sn-mob-view-preview .preview-panel {
         display: block !important;
     }
+
+    /* Eliminar scroll atrapado en móvil: flujo 100% natural con scroll de página (SOL-0529) */
+    .preview-pane,
+    .preview-panel {
+        position: static !important;
+        max-height: none !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    .sn-paper-stage {
+        overflow-y: visible !important;
+        max-height: none !important;
+        padding: 0.7rem !important;
+    }
+
+    .preview-body {
+        padding: 1.25rem 1rem !important;
+        min-height: auto !important;
+    }
 }
 
 @media (max-width: 768px) {
