@@ -800,6 +800,7 @@ if ($externalRef || $orderIdParam) {
             }
         }
     </style>
+    <link rel="stylesheet" href="assets/css/mobile-vault.css?v=20270101_1">
 </head>
 <body>
 
@@ -4525,5 +4526,6 @@ if ($externalRef || $orderIdParam) {
             }
         }
     </script>
+    <script src="assets/js/mobile-nav.js?v=20270101_1" defer></script>
 </body>
 </html>
