@@ -640,7 +640,7 @@ if (empty($googleClientId)) {
             }
         }
     </style>
-    <link rel="stylesheet" href="assets/css/mobile-vault.css?v=20270101_1">
+    <link rel="stylesheet" href="assets/css/mobile-vault.css?v=20270101_2">
 </head>
 <body>
 
@@ -1441,6 +1441,6 @@ if (empty($googleClientId)) {
             }
         });
     </script>
-    <script src="assets/js/mobile-nav.js?v=20270101_1" defer></script>
+    <script src="assets/js/mobile-nav.js?v=20270101_2" defer></script>
 </body>
 </html>
