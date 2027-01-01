@@ -1,0 +1,383 @@
+/* ==========================================================================
+   SinNotario.cl — Capa Responsive Móvil Compartida (SOL-0527)
+   Aislada estrictamente bajo <= 1120px / <= 768px / <= 640px.
+   Escritorio (> 1120px) permanece 100% intacto.
+   ========================================================================== */
+
+.sn-mobile-menu-btn {
+    display: none;
+}
+
+.sn-wizard-mobile-switch {
+    display: none;
+}
+
+/* Drawer móvil compartido */
+.sn-mobile-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    background: rgba(2, 6, 18, 0.72);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+.sn-mobile-drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.sn-mobile-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(84vw, 330px);
+    z-index: 9999;
+    background: linear-gradient(180deg, #061024 0%, #030816 100%);
+    border-left: 1px solid rgba(125, 211, 252, 0.24);
+    box-shadow: -16px 0 40px rgba(0, 0, 0, 0.65);
+    padding: 1.15rem 1rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    transform: translateX(100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    overflow-y: auto;
+}
+
+.sn-mobile-drawer.open {
+    transform: translateX(0);
+}
+
+.sn-mobile-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 0.85rem;
+    margin-bottom: 0.35rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 0.95rem;
+}
+
+.sn-mobile-drawer-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(15, 23, 42, 0.75);
+    color: #E2E8F0;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sn-mobile-drawer a.sn-drawer-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.78rem 0.9rem;
+    border-radius: 12px;
+    color: #E2E8F0;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.92rem;
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.sn-mobile-drawer a.sn-drawer-link.active,
+.sn-mobile-drawer a.sn-drawer-link:hover {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.42);
+    color: #FFFFFF;
+}
+
+@media (max-width: 1120px) {
+    html, body {
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    .sn-capsule-nav {
+        display: none !important;
+    }
+
+    .sn-mobile-menu-btn {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        border: 1px solid rgba(148, 163, 184, 0.32);
+        background: rgba(8, 18, 42, 0.85);
+        color: #F8FAFC;
+        font-size: 1rem;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    /* Switch rápido Editar / Ver Documento en Wizards (redactar.php) */
+    .sn-wizard-mobile-switch {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 0 0 0.85rem;
+        padding: 5px;
+        background: rgba(6, 16, 36, 0.9);
+        border: 1px solid rgba(125, 211, 252, 0.24);
+        border-radius: 12px;
+        position: sticky;
+        top: 68px;
+        z-index: 25;
+        backdrop-filter: blur(12px);
+    }
+
+    .sn-wizard-mobile-switch button {
+        border: none;
+        border-radius: 9px;
+        padding: 0.6rem 0.5rem;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+        background: transparent;
+        color: #CBD5E1;
+        transition: all 0.15s ease;
+    }
+
+    .sn-wizard-mobile-switch button.active {
+        background: linear-gradient(135deg, #0284C7 0%, #0EA5E9 100%);
+        color: #FFFFFF;
+        box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
+    }
+
+    .wizard-container.sn-mob-view-preview .wizard-panel {
+        display: none !important;
+    }
+
+    .wizard-container.sn-mob-view-preview .preview-panel {
+        display: block !important;
+    }
+}
+
+@media (max-width: 768px) {
+    /* Evita zoom automático en iOS Safari al enfocar inputs */
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+
+    /* Header unificado en páginas PHP */
+    .sn-vault-header-inner {
+        padding: 0.6rem 0.85rem !important;
+        gap: 8px !important;
+    }
+
+    .sn-brand-emblem {
+        width: 42px !important;
+        height: 42px !important;
+    }
+
+    .sn-brand-title {
+        font-size: 1.08rem !important;
+    }
+
+    .sn-brand-sub {
+        font-size: 0.54rem !important;
+        letter-spacing: 0.08em !important;
+        white-space: nowrap !important;
+    }
+
+    .sn-brand-sub-line {
+        display: none !important;
+    }
+
+    .sn-header-actions {
+        gap: 6px !important;
+    }
+
+    .sn-header-cta {
+        padding: 0.45rem 0.72rem !important;
+        font-size: 0.76rem !important;
+        white-space: nowrap !important;
+    }
+
+    /* Portal badge en mi-cuenta / empresas */
+    .portal-user-info {
+        display: none !important;
+    }
+
+    .portal-user-badge {
+        padding: 4px 6px !important;
+        gap: 6px !important;
+    }
+
+    .btn-logout {
+        padding: 0.4rem 0.65rem !important;
+        font-size: 0.75rem !important;
+    }
+
+    /* Grillas y formularios a 1 columna */
+    .form-row,
+    .profile-grid-company,
+    .wizard-actions {
+        grid-template-columns: 1fr !important;
+        flex-direction: column !important;
+        gap: 0.75rem !important;
+    }
+
+    .wizard-actions .btn-cta,
+    .wizard-actions button {
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    .wizard-container {
+        padding: 0.75rem !important;
+        gap: 1rem !important;
+    }
+
+    .wizard-panel,
+    .preview-panel {
+        padding: 1rem !important;
+        border-radius: 16px !important;
+    }
+
+    .paper-sheet {
+        padding: 1.1rem 0.95rem !important;
+        font-size: 0.88rem !important;
+    }
+
+    /* Portal de Firma (firmar.php — tráfico WhatsApp móvil) */
+    .sign-wrapper,
+    .portal-hero-container,
+    .portal-metrics,
+    .portal-content,
+    .b2b-container {
+        padding-left: 0.9rem !important;
+        padding-right: 0.9rem !important;
+    }
+
+    .portal-hero-container {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 1rem !important;
+    }
+
+    .portal-hero-actions {
+        width: 100% !important;
+        flex-direction: column !important;
+        gap: 0.6rem !important;
+    }
+
+    .portal-hero-actions a,
+    .portal-hero-actions button {
+        width: 100% !important;
+        justify-content: center !important;
+        text-align: center !important;
+    }
+
+    .portal-metrics {
+        grid-template-columns: 1fr !important;
+        gap: 0.75rem !important;
+    }
+
+    .signer-row,
+    .doc-card-head,
+    .doc-card-actions {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 0.65rem !important;
+    }
+
+    .doc-card-actions a,
+    .doc-card-actions button,
+    .signer-row button,
+    .signer-row a {
+        width: 100% !important;
+        justify-content: center !important;
+        min-height: 44px;
+    }
+
+    .doc-hash,
+    .hash-value,
+    code {
+        word-break: break-all !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* Modales */
+    .modal-content,
+    .sn-modal-card {
+        width: 95vw !important;
+        max-width: 95vw !important;
+        margin: 0.75rem auto !important;
+        max-height: 90vh !important;
+        overflow-y: auto !important;
+    }
+}
+
+/* Ajustes específicos para portada Next.js (index.html) en móvil <= 640px */
+@media (max-width: 640px) {
+    header.fixed.inset-x-0.top-0 > div {
+        gap: 8px !important;
+        padding: 0.55rem 0.75rem !important;
+    }
+
+    header.fixed.inset-x-0.top-0 a[href="#umbral"] {
+        gap: 8px !important;
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+    }
+
+    header.fixed.inset-x-0.top-0 a[href="#umbral"] > div:first-child {
+        width: 42px !important;
+        height: 42px !important;
+    }
+
+    header.fixed.inset-x-0.top-0 a[href="#umbral"] span {
+        white-space: nowrap !important;
+    }
+
+    header.fixed.inset-x-0.top-0 a[href="#umbral"] .text-xl,
+    header.fixed.inset-x-0.top-0 a[href="#umbral"] .text-2xl {
+        font-size: 1.08rem !important;
+        line-height: 1.1 !important;
+    }
+
+    header.fixed.inset-x-0.top-0 a[href="#umbral"] p,
+    header.fixed.inset-x-0.top-0 a[href="#umbral"] div > div:last-child {
+        font-size: 0.52rem !important;
+        letter-spacing: 0.08em !important;
+        white-space: nowrap !important;
+    }
+
+    header.fixed.inset-x-0.top-0 a[href="#umbral"] span.h-px,
+    header.fixed.inset-x-0.top-0 a[href="#umbral"] div.h-px {
+        display: none !important;
+    }
+
+    header.fixed.inset-x-0.top-0 a[href*="redactar"],
+    header.fixed.inset-x-0.top-0 a[href*="#catalogo"],
+    header.fixed.inset-x-0.top-0 button {
+        white-space: nowrap !important;
+        padding: 0.46rem 0.72rem !important;
+        font-size: 0.76rem !important;
+        flex-shrink: 0 !important;
+    }
+}
