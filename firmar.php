@@ -673,6 +673,7 @@ $allSignersCompleted = ($totalSignersCount > 0 && $signedSignersCount === $total
             .sn-preview-callout, .signer-row { padding: 1.05rem; }
         }
     </style>
+    <link rel="stylesheet" href="assets/css/mobile-vault.css?v=20270101_1">
 </head>
 <body>
 
@@ -1270,5 +1271,6 @@ $allSignersCompleted = ($totalSignersCount > 0 && $signedSignersCount === $total
             btn.innerHTML = '<i class="fas fa-redo-alt"></i> Reintentar Pago Ahora';
         }
     </script>
+    <script src="assets/js/mobile-nav.js?v=20270101_1" defer></script>
 </body>
 </html>
