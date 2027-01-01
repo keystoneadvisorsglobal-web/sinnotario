@@ -1171,7 +1171,7 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
             }
         }
     </style>
-    <link rel="stylesheet" href="assets/css/mobile-vault.css?v=20270101_2">
+    <link rel="stylesheet" href="assets/css/mobile-vault.css?v=20270101_3">
 </head>
 <body>
 
@@ -6562,6 +6562,6 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
             }
         }
     </script>
-    <script src="assets/js/mobile-nav.js?v=20270101_2" defer></script>
+    <script src="assets/js/mobile-nav.js?v=20270101_3" defer></script>
 </body>
 </html>
