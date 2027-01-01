@@ -1171,7 +1171,7 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
             }
         }
     </style>
-    <link rel="stylesheet" href="assets/css/mobile-vault.css?v=20270101_4">
+    <link rel="stylesheet" href="assets/css/mobile-vault.css?v=20270101_5">
 </head>
 <body>
 
@@ -1358,6 +1358,15 @@ $canonicalUrl = 'https://sinnotario.cl/redactar.php?slug=' . urlencode($slug);
                     <div class="step-bubble" id="bubbleStep4">4</div>
                     <div class="step-label" id="lblStep4">Revisión y Firma</div>
                 </div>
+            </div>
+
+            <div id="userDraftSaveBar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:1rem; padding:0.65rem 0.9rem; background:rgba(7,17,38,0.72); border:1px solid rgba(125,211,252,0.22); border-radius:12px;">
+                <span id="userDraftStatusText" style="font-size:0.78rem; color:#94A3B8;">
+                    <i class="fas fa-cloud" style="color:#38BDF8;"></i> Puedes guardar tu avance y retomarlo después.
+                </span>
+                <button type="button" id="btnSaveUserDraft" onclick="saveCurrentUserDraft()" style="background:rgba(56,189,248,0.16); color:#7DD3FC; border:1px solid rgba(56,189,248,0.42); border-radius:9px; padding:0.42rem 0.85rem; font-size:0.8rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+                    <i class="fas fa-bookmark"></i> Guardar Borrador
+                </button>
             </div>
 
             <form id="universalWizardForm" onsubmit="event.preventDefault();">
@@ -6569,6 +6578,9 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
                     const docId = json.data.document_id;
                     const vCode = json.data.codigo_verificacion;
                     pendingRedactarDraft = { docId: docId, vCode: vCode, tipoFirma: chosenTipoFirma };
+                    if (typeof cleanupSavedUserDraftOnEmit === 'function') {
+                        cleanupSavedUserDraftOnEmit();
+                    }
                     await dispatchRedactarGatewayPayment(docId, vCode, btn);
                 } else {
                     alert('Error al generar borrador: ' + (json.error || 'Error en servidor'));
@@ -6582,6 +6594,168 @@ b.- Terminación, control de calidad y entrega conforme a especificaciones técn
             }
         }
     </script>
-    <script src="assets/js/mobile-nav.js?v=20270101_4" defer></script>
+    <script>
+        // SOL-0531: Guardar y Retomar Borradores en Progreso (Bóveda + Respaldo Local)
+        const IS_USER_LOGGED_IN = <?= $currentUser ? 'true' : 'false' ?>;
+        let activeUserDraftId = parseInt(new URLSearchParams(window.location.search).get('draft_id') || '0', 10) || 0;
+
+        function serializeWizardSnapshot() {
+            const fields = {};
+            document.querySelectorAll('#universalWizardForm input, #universalWizardForm select, #universalWizardForm textarea').forEach(el => {
+                if (!el.id) return;
+                if (el.type === 'checkbox') fields[el.id] = el.checked ? '1' : '0';
+                else if (el.type === 'radio') { if (el.checked) fields[el.name] = el.value; }
+                else fields[el.id] = el.value;
+            });
+            const extraSigners = [];
+            document.querySelectorAll('#redactarExtraSignersList .signer-box').forEach(box => {
+                extraSigners.push({
+                    nombre: box.querySelector('.extra-sig-nombre')?.value || '',
+                    rut: box.querySelector('.extra-sig-rut')?.value || '',
+                    tipo: box.querySelector('.extra-sig-tipo')?.value || 'RUT',
+                    pais: box.querySelector('.extra-sig-pais')?.value || 'Chile',
+                    email: box.querySelector('.extra-sig-email')?.value || '',
+                    tel: box.querySelector('.extra-sig-tel')?.value || '',
+                    rol: box.querySelector('.extra-sig-rol')?.value || 'FIRMANTE_EXTRA'
+                });
+            });
+            return {
+                fields,
+                extraSigners,
+                custom_clauses: (typeof customClausesState !== 'undefined' && Array.isArray(customClausesState)) ? customClausesState : [],
+                excluded_clauses: (typeof excludedClausesState !== 'undefined' && excludedClausesState) ? excludedClausesState : {}
+            };
+        }
+
+        function applyWizardSnapshot(snap, targetStep = 1) {
+            if (!snap || typeof snap !== 'object') return;
+            const fields = snap.fields || {};
+            Object.entries(fields).forEach(([k, v]) => {
+                const el = document.getElementById(k);
+                if (!el) return;
+                if (el.type === 'checkbox') el.checked = (v === '1' || v === true);
+                else el.value = v ?? '';
+            });
+            if (Array.isArray(snap.custom_clauses) && typeof customClausesState !== 'undefined') {
+                customClausesState = snap.custom_clauses;
+                if (typeof renderCustomClausesEditor === 'function') renderCustomClausesEditor();
+            }
+            if (snap.excluded_clauses && typeof snap.excluded_clauses === 'object' && typeof excludedClausesState !== 'undefined') {
+                excludedClausesState = snap.excluded_clauses;
+            }
+            if (Array.isArray(snap.extraSigners) && snap.extraSigners.length && typeof addRedactarExtraSigner === 'function') {
+                const listEl = document.getElementById('redactarExtraSignersList');
+                if (listEl) listEl.innerHTML = '';
+                if (typeof redactarExtraSigners !== 'undefined') redactarExtraSigners.length = 0;
+                snap.extraSigners.forEach(s => {
+                    addRedactarExtraSigner();
+                    const boxes = document.querySelectorAll('#redactarExtraSignersList .signer-box');
+                    const box = boxes[boxes.length - 1];
+                    if (box) {
+                        if (box.querySelector('.extra-sig-nombre')) box.querySelector('.extra-sig-nombre').value = s.nombre || '';
+                        if (box.querySelector('.extra-sig-rut')) box.querySelector('.extra-sig-rut').value = s.rut || '';
+                        if (box.querySelector('.extra-sig-tipo')) box.querySelector('.extra-sig-tipo').value = s.tipo || 'RUT';
+                        if (box.querySelector('.extra-sig-pais')) box.querySelector('.extra-sig-pais').value = s.pais || 'Chile';
+                        if (box.querySelector('.extra-sig-email')) box.querySelector('.extra-sig-email').value = s.email || '';
+                        if (box.querySelector('.extra-sig-tel')) box.querySelector('.extra-sig-tel').value = s.tel || '';
+                        if (box.querySelector('.extra-sig-rol')) box.querySelector('.extra-sig-rol').value = s.rol || 'FIRMANTE_EXTRA';
+                    }
+                });
+            }
+            if (typeof syncRedactarPassportFeaConstraint === 'function') syncRedactarPassportFeaConstraint();
+            if (typeof updateUniversalPreview === 'function') updateUniversalPreview();
+            if (targetStep > 1 && typeof goToUniversalStep === 'function') goToUniversalStep(targetStep);
+        }
+
+        async function saveCurrentUserDraft() {
+            const btn = document.getElementById('btnSaveUserDraft');
+            const stTxt = document.getElementById('userDraftStatusText');
+            const snap = serializeWizardSnapshot();
+            const nomB = (document.getElementById('f_parte_b_nombre')?.value || '').trim();
+            const tituloPers = nomB ? `${CURRENT_TEMPLATE.nombre} — ${nomB}` : CURRENT_TEMPLATE.nombre;
+
+            if (!IS_USER_LOGGED_IN) {
+                try {
+                    localStorage.setItem('sn_anon_draft_' + CURRENT_TEMPLATE.slug, JSON.stringify({ step: currentStep, snap, ts: Date.now() }));
+                    if (stTxt) stTxt.innerHTML = '<i class="fas fa-check-circle" style="color:#34D399;"></i> Guardado en este navegador. <a href="login.php" style="color:#38BDF8; text-decoration:underline;">Inicia sesión</a> para guardarlo en tu Bóveda.';
+                } catch (e) {}
+                return;
+            }
+
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando...'; }
+            try {
+                const res = await fetch('api/index.php?action=save_user_draft', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        draft_id: activeUserDraftId,
+                        template_slug: CURRENT_TEMPLATE.slug,
+                        template_nombre: CURRENT_TEMPLATE.nombre,
+                        titulo_personalizado: tituloPers,
+                        step_actual: currentStep || 1,
+                        form_data: snap
+                    })
+                });
+                const json = await res.json();
+                if (json.success && json.data?.draft_id) {
+                    activeUserDraftId = parseInt(json.data.draft_id, 10);
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('draft_id', String(activeUserDraftId));
+                    window.history.replaceState({}, '', url.toString());
+                    const hora = new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
+                    if (stTxt) stTxt.innerHTML = `<i class="fas fa-check-circle" style="color:#34D399;"></i> Guardado en tu Bóveda (${hora}).`;
+                } else {
+                    alert(json.error || 'No se pudo guardar el borrador.');
+                }
+            } catch (e) {
+                alert('Error de conexión al guardar el borrador.');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-bookmark"></i> Guardar Borrador'; }
+            }
+        }
+
+        function cleanupSavedUserDraftOnEmit() {
+            try { localStorage.removeItem('sn_anon_draft_' + CURRENT_TEMPLATE.slug); } catch (e) {}
+            if (activeUserDraftId > 0 && IS_USER_LOGGED_IN) {
+                fetch('api/index.php?action=delete_user_draft', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ draft_id: activeUserDraftId })
+                }).catch(() => {});
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (activeUserDraftId > 0 && IS_USER_LOGGED_IN) {
+                try {
+                    const res = await fetch(`api/index.php?action=get_user_draft&draft_id=${activeUserDraftId}`);
+                    const json = await res.json();
+                    if (json.success && json.data?.draft) {
+                        const d = json.data.draft;
+                        setTimeout(() => {
+                            applyWizardSnapshot(d.form_data, parseInt(d.step_actual || '1', 10));
+                            const stTxt = document.getElementById('userDraftStatusText');
+                            if (stTxt) stTxt.innerHTML = '<i class="fas fa-history" style="color:#38BDF8;"></i> Borrador recuperado desde tu Bóveda.';
+                        }, 180);
+                    }
+                } catch (e) {}
+            } else if (!IS_USER_LOGGED_IN) {
+                try {
+                    const raw = localStorage.getItem('sn_anon_draft_' + CURRENT_TEMPLATE.slug);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed?.snap) {
+                            setTimeout(() => {
+                                applyWizardSnapshot(parsed.snap, parseInt(parsed.step || '1', 10));
+                                const stTxt = document.getElementById('userDraftStatusText');
+                                if (stTxt) stTxt.innerHTML = '<i class="fas fa-history" style="color:#38BDF8;"></i> Avance recuperado de este navegador.';
+                            }, 180);
+                        }
+                    }
+                } catch (e) {}
+            }
+        });
+    </script>
+    <script src="assets/js/mobile-nav.js?v=20270101_5" defer></script>
 </body>
 </html>

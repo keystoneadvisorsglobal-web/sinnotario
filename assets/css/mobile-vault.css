@@ -440,6 +440,32 @@
         gap: 8px !important;
         padding: 0.8rem 0.95rem !important;
     }
+
+    /* Tabs de Bóveda (mi-cuenta.php) y barra Guardar Borrador en móvil (SOL-0531) */
+    .portal-tabs {
+        display: flex !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        gap: 6px !important;
+        white-space: nowrap !important;
+        padding-bottom: 4px !important;
+    }
+
+    .portal-tabs .tab-btn {
+        flex: 0 0 auto !important;
+        font-size: 0.82rem !important;
+        padding: 0.58rem 0.85rem !important;
+    }
+
+    #userDraftSaveBar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+    }
+
+    #btnSaveUserDraft {
+        width: 100% !important;
+        justify-content: center !important;
+    }
 }
 
 /* Ajustes específicos para portada Next.js (index.html) en móvil <= 640px */

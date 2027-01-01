@@ -1330,6 +1330,79 @@ try {
             break;
 
         // ==========================================
+        // ENDPOINTS BORRADORES EN PROGRESO (SOL-0531)
+        // ==========================================
+        case 'save_user_draft':
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') jsonResponse(false, null, 'Método no permitido', 405);
+            require_once __DIR__ . '/../src/Services/AuthService.php';
+            $user = AuthService::getCurrentUser();
+            if (!$user) jsonResponse(false, null, 'Debes iniciar sesión para guardar borradores en tu Bóveda.', 401);
+
+            $input = json_decode(file_get_contents('php://input'), true);
+            $draftId = (int)($input['draft_id'] ?? 0);
+            $slug = trim((string)($input['template_slug'] ?? ''));
+            $tplNombre = trim((string)($input['template_nombre'] ?? 'Instrumento Privado'));
+            $tituloPers = trim((string)($input['titulo_personalizado'] ?? $tplNombre));
+            $stepActual = max(1, min(4, (int)($input['step_actual'] ?? 1)));
+            $formDataJson = json_encode($input['form_data'] ?? [], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+
+            if ($slug === '') jsonResponse(false, null, 'Plantilla no especificada', 400);
+
+            if ($draftId > 0) {
+                $stChk = $pdo->prepare("SELECT id FROM user_drafts WHERE id = ? AND user_id = ?");
+                $stChk->execute([$draftId, $user['id']]);
+                if ($stChk->fetchColumn()) {
+                    $stUpd = $pdo->prepare("UPDATE user_drafts SET template_slug = ?, template_nombre = ?, titulo_personalizado = ?, step_actual = ?, form_data_json = ?, updated_at = datetime('now') WHERE id = ? AND user_id = ?");
+                    $stUpd->execute([$slug, $tplNombre, $tituloPers, $stepActual, $formDataJson, $draftId, $user['id']]);
+                    jsonResponse(true, ['draft_id' => $draftId, 'message' => 'Borrador actualizado en tu Bóveda.']);
+                }
+            }
+
+            $stIns = $pdo->prepare("INSERT INTO user_drafts (user_id, template_slug, template_nombre, titulo_personalizado, step_actual, form_data_json) VALUES (?, ?, ?, ?, ?, ?)");
+            $stIns->execute([$user['id'], $slug, $tplNombre, $tituloPers, $stepActual, $formDataJson]);
+            jsonResponse(true, ['draft_id' => (int)$pdo->lastInsertId(), 'message' => 'Borrador guardado en tu Bóveda.']);
+            break;
+
+        case 'list_user_drafts':
+            require_once __DIR__ . '/../src/Services/AuthService.php';
+            $user = AuthService::getCurrentUser();
+            if (!$user) jsonResponse(false, null, 'Acceso no autorizado', 401);
+
+            $stList = $pdo->prepare("SELECT id, template_slug, template_nombre, titulo_personalizado, step_actual, created_at, updated_at FROM user_drafts WHERE user_id = ? ORDER BY updated_at DESC, id DESC");
+            $stList->execute([$user['id']]);
+            jsonResponse(true, ['drafts' => $stList->fetchAll(PDO::FETCH_ASSOC)]);
+            break;
+
+        case 'get_user_draft':
+            require_once __DIR__ . '/../src/Services/AuthService.php';
+            $user = AuthService::getCurrentUser();
+            if (!$user) jsonResponse(false, null, 'Acceso no autorizado', 401);
+
+            $draftId = (int)($_GET['draft_id'] ?? 0);
+            $stGet = $pdo->prepare("SELECT * FROM user_drafts WHERE id = ? AND user_id = ? LIMIT 1");
+            $stGet->execute([$draftId, $user['id']]);
+            $row = $stGet->fetch(PDO::FETCH_ASSOC);
+            if (!$row) jsonResponse(false, null, 'Borrador no encontrado', 404);
+
+            $row['form_data'] = json_decode((string)$row['form_data_json'], true) ?: [];
+            unset($row['form_data_json']);
+            jsonResponse(true, ['draft' => $row]);
+            break;
+
+        case 'delete_user_draft':
+            if ($_SERVER['REQUEST_METHOD'] !== 'POST') jsonResponse(false, null, 'Método no permitido', 405);
+            require_once __DIR__ . '/../src/Services/AuthService.php';
+            $user = AuthService::getCurrentUser();
+            if (!$user) jsonResponse(false, null, 'Acceso no autorizado', 401);
+
+            $input = json_decode(file_get_contents('php://input'), true);
+            $draftId = (int)($input['draft_id'] ?? 0);
+            $stDel = $pdo->prepare("DELETE FROM user_drafts WHERE id = ? AND user_id = ?");
+            $stDel->execute([$draftId, $user['id']]);
+            jsonResponse(true, ['deleted' => $stDel->rowCount() > 0]);
+            break;
+
+        // ==========================================
         // ENDPOINTS B2B EMPRESAS (SOL-0063)
         // ==========================================
 

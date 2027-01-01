@@ -758,7 +758,7 @@ if ($vaultCompRow) {
             color: #94A3B8;
         }
     </style>
-    <link rel="stylesheet" href="assets/css/mobile-vault.css?v=20270101_2">
+    <link rel="stylesheet" href="assets/css/mobile-vault.css?v=20270101_5">
 </head>
 <body>
 
@@ -917,6 +917,9 @@ if ($vaultCompRow) {
             <button type="button" class="tab-btn active" id="tabBtnDocs" onclick="showPortalTab('docs')">
                 <i class="fas fa-file-contract"></i> Mis Documentos (<span id="tabCountDocs">0</span>)
             </button>
+            <button type="button" class="tab-btn" id="tabBtnDrafts" onclick="showPortalTab('drafts')">
+                <i class="fas fa-bookmark"></i> Borradores (<span id="tabCountDrafts">0</span>)
+            </button>
             <button type="button" class="tab-btn" id="tabBtnProfile" onclick="showPortalTab('profile')">
                 <i class="fas fa-user-cog"></i> Mis Datos &amp; Empresa
             </button>
@@ -949,6 +952,19 @@ if ($vaultCompRow) {
                     <a href="/#catalogo" class="btn-new-doc"><i class="fas fa-plus"></i> Iniciar Trámite</a>
                     <a href="subir-documento.php" class="btn-upload-doc"><i class="fas fa-file-upload" style="color:#38BDF8;"></i> Subir Documento</a>
                 </div>
+            </div>
+        </div>
+
+        <!-- TAB 1B: BORRADORES EN PROGRESO (SOL-0531) -->
+        <div id="portalSectionDrafts" style="display:none;">
+            <div id="draftsContainer"></div>
+            <div id="draftsEmpty" class="empty-boveda" style="display:none;">
+                <i class="fas fa-bookmark"></i>
+                <h3 style="font-family:var(--font-display); color:#FFFFFF; font-size:1.3rem; margin:0 0 0.5rem;">No tienes borradores incompletos guardados</h3>
+                <p style="color:#94A3B8; max-width:500px; margin:0 auto 1.4rem; font-size:0.9rem; line-height:1.55;">
+                    Mientras redactas cualquier trámite puedes presionar <strong>Guardar Borrador</strong> para retomarlo cuando consigas los datos faltantes.
+                </p>
+                <a href="/#catalogo" class="btn-new-doc"><i class="fas fa-plus"></i> Redactar Trámite</a>
             </div>
         </div>
 
@@ -1339,6 +1355,86 @@ if ($vaultCompRow) {
             }
         });
     </script>
-    <script src="assets/js/mobile-nav.js?v=20270101_2" defer></script>
+    <script src="assets/js/mobile-nav.js?v=20270101_5" defer></script>
+    <script>
+        // SOL-0531: Carga y gestión de Borradores en Progreso
+        const origShowPortalTab = typeof showPortalTab === 'function' ? showPortalTab : null;
+        window.showPortalTab = function(tab) {
+            const sDocs = document.getElementById('portalSectionDocs');
+            const sDrafts = document.getElementById('portalSectionDrafts');
+            const sProf = document.getElementById('portalSectionProfile');
+            const bDocs = document.getElementById('tabBtnDocs');
+            const bDrafts = document.getElementById('tabBtnDrafts');
+            const bProf = document.getElementById('tabBtnProfile');
+            [sDocs, sDrafts, sProf].forEach(el => { if (el) el.style.display = 'none'; });
+            [bDocs, bDrafts, bProf].forEach(el => { if (el) el.classList.remove('active'); });
+            if (tab === 'drafts') {
+                if (sDrafts) sDrafts.style.display = 'block';
+                if (bDrafts) bDrafts.classList.add('active');
+            } else if (tab === 'profile') {
+                if (sProf) sProf.style.display = 'block';
+                if (bProf) bProf.classList.add('active');
+            } else {
+                if (sDocs) sDocs.style.display = 'block';
+                if (bDocs) bDocs.classList.add('active');
+            }
+        };
+
+        async function loadUserDrafts() {
+            const cont = document.getElementById('draftsContainer');
+            const empty = document.getElementById('draftsEmpty');
+            const cntEl = document.getElementById('tabCountDrafts');
+            if (!cont || !empty) return;
+            try {
+                const res = await fetch('api/index.php?action=list_user_drafts');
+                const json = await res.json();
+                const drafts = (json.success && json.data?.drafts) ? json.data.drafts : [];
+                if (cntEl) cntEl.textContent = drafts.length;
+                if (!drafts.length) {
+                    cont.innerHTML = '';
+                    empty.style.display = 'block';
+                    return;
+                }
+                empty.style.display = 'none';
+                cont.innerHTML = drafts.map(d => `
+                    <div class="doc-card">
+                        <div class="doc-card-head">
+                            <div>
+                                <div class="doc-meta-top">
+                                    <span class="badge-status badge-pendiente"><i class="fas fa-pen-to-square"></i> Paso ${parseInt(d.step_actual || 1, 10)} de 4</span>
+                                    <span style="color:#94A3B8; font-size:0.78rem;"><i class="far fa-clock"></i> ${escapeVaultHtml(d.updated_at || '')}</span>
+                                </div>
+                                <h3 class="doc-title">${escapeVaultHtml(d.titulo_personalizado || d.template_nombre || 'Borrador')}</h3>
+                                <div style="font-size:0.82rem; color:#94A3B8;">Plantilla: ${escapeVaultHtml(d.template_nombre || d.template_slug)}</div>
+                            </div>
+                        </div>
+                        <div class="doc-card-actions" style="margin-top:0.9rem;">
+                            <a href="redactar.php?slug=${encodeURIComponent(d.template_slug)}&draft_id=${d.id}" class="btn-new-doc" style="text-decoration:none;">
+                                <i class="fas fa-play"></i> Continuar Editando
+                            </a>
+                            <button type="button" onclick="deleteUserDraft(${d.id})" class="btn-upload-doc" style="border-color:rgba(239,68,68,0.45); color:#FCA5A5; cursor:pointer;">
+                                <i class="fas fa-trash-alt"></i> Eliminar
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (e) {}
+        }
+
+        async function deleteUserDraft(draftId) {
+            if (!confirm('¿Eliminar este borrador guardado?')) return;
+            try {
+                const res = await fetch('api/index.php?action=delete_user_draft', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ draft_id: draftId })
+                });
+                const json = await res.json();
+                if (json.success) loadUserDrafts();
+            } catch (e) {}
+        }
+
+        document.addEventListener('DOMContentLoaded', loadUserDrafts);
+    </script>
 </body>
 </html>
