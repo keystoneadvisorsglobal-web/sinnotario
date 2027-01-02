@@ -490,6 +490,18 @@ if ($order) {
             }
         }
     </style>
+<?php
+$compScheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$compHost = $_SERVER['HTTP_HOST'] ?? 'sinnotario.cl';
+$compBaseUrl = $compScheme . '://' . $compHost;
+?>
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Comprobante Electrónico SII | SinNotario.cl">
+    <meta property="og:description" content="Comprobante de pago electrónico y respaldo tributario emitido en SinNotario.cl.">
+    <meta property="og:image" content="<?= htmlspecialchars($compBaseUrl) ?>/assets/logos/sinnotario-og-banner.png">
+    <meta property="og:image:secure_url" content="<?= htmlspecialchars($compBaseUrl) ?>/assets/logos/sinnotario-og-banner.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
 </head>
 <body>
     <div class="sn-vault-backdrop"></div>

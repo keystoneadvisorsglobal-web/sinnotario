@@ -86,16 +86,30 @@ if (
 
 // Si no está autenticado, interceptar y mostrar la pantalla elegante de mantención y acceso exclusivo
 ?>
+<?php
+$gateScheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$gateHost = $_SERVER['HTTP_HOST'] ?? 'sinnotario.cl';
+$gateBaseUrl = $gateScheme . '://' . $gateHost;
+?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SinNotario.cl — Plataforma LegalTech en Construcción</title>
+    <title>SinNotario.cl | Bóveda Legal Digital y Firma Electrónica</title>
     <meta name="robots" content="noindex, nofollow">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="SinNotario.cl | Bóveda Legal Digital y Firma Electrónica">
+    <meta property="og:description" content="Firma contratos y documentos legales 100% online en Chile bajo Ley N° 19.799 con respaldo criptográfico SHA-256.">
+    <meta property="og:image" content="<?= htmlspecialchars($gateBaseUrl) ?>/assets/logos/sinnotario-og-banner.png">
+    <meta property="og:image:secure_url" content="<?= htmlspecialchars($gateBaseUrl) ?>/assets/logos/sinnotario-og-banner.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
     <!-- Google Search Console Verification -->
     <meta name="google-site-verification" content="G9FGSpS5XFq1EUAuNHjU851fTtlZTa__hJJ34rW1kyY" />
-    <link rel="icon" type="image/png" sizes="32x32" href="assets/logos/cropped-sinnotario-logo2-32x32.png">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="alternate icon" type="image/png" sizes="32x32" href="assets/logos/cropped-sinnotario-logo2-32x32.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -292,7 +306,7 @@ if (
 
     <!-- Header -->
     <header class="gate-header">
-        <img src="assets/logos/sinnotario-logo.png" alt="SinNotario.cl">
+        <img src="assets/logos/sinnotario-vault-horizontal-dark.png" alt="SinNotario.cl" style="filter:none; height:44px;">
         <div class="badge-dev">
             <span class="badge-pulse"></span>
             <span>Acceso Privado &bull; Próximo Lanzamiento</span>
